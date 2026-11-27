@@ -117,6 +117,9 @@ Key implementation points:
     synchronization, and event-loop state
 - JSON wrappers:
   - `JsonParse`, `JsonStringify`
+  - `JsonParse` is a port of Haxe's `haxe.format.JsonParser`: text that is
+    not exactly one JSON value throws, through `Throw`, the String that
+    `--interp` throws, such as `Invalid char 34 at position 3`.
 - System wrappers (`runtime/hxrt/sys.go`):
   - `SysGetCwd`, `SysChangeCwd`, `SysArgs`, `SysGetEnv`, `SysPutEnv`,
     `SysSetEnvironment`, typed environment entries, `SysSleep`, `SysTime`,

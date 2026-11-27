@@ -187,16 +187,116 @@ func TestJsonParseDecodesIntegralNumbersAsHaxeInt(t *testing.T) {
 	}
 }
 
-// TestJsonParseRejectsWhatUnmarshalRejects keeps the "null on invalid
-// document" result while numbers are decoded from their text.
-func TestJsonParseRejectsWhatUnmarshalRejects(t *testing.T) {
-	for _, text := range []string{"", "   ", "1 2", "[1] x", "{\"a\":}", "01", "1.", ".5", "+1", "-", "1e", "NaN"} {
-		if got := JsonParse(StringFromLiteral(text)); got != nil {
-			t.Fatalf("JsonParse(%q) = %#v, want nil", text, got)
-		}
+// TestJsonParseThrowsHaxeJsonParserErrors checks hxrt.JsonParse against
+// `--interp` (haxe_go-c5st): text that is not exactly one JSON value throws
+// the String that Haxe's JsonParser throws, with the position in characters.
+func TestJsonParseThrowsHaxeJsonParserErrors(t *testing.T) {
+	for _, test := range []struct {
+		text string
+		want string
+	}{
+		{text: `{"""a": 1}`, want: "error: Invalid char 34 at position 3"},
+		{text: "[1,", want: "error: Invalid char null at position 3"},
+		{text: "1 2", want: "error: Invalid char 50 at position 2"},
+		{text: "", want: "error: Invalid char null at position 0"},
+		{text: "   ", want: "error: Invalid char null at position 3"},
+		{text: "[1] x", want: "error: Invalid char 120 at position 4"},
+		{text: `{"a":}`, want: "error: Invalid char 125 at position 5"},
+		{text: "[1,]", want: "error: Invalid char 93 at position 3"},
+		{text: `{"a":1,}`, want: "error: Invalid char 125 at position 7"},
+		{text: "{,}", want: "error: Invalid char 44 at position 1"},
+		{text: `{"a"}`, want: "error: Invalid char 125 at position 4"},
+		{text: `{"a":1 "b":2}`, want: "error: Invalid char 34 at position 7"},
+		{text: ".5", want: "error: Invalid char 46 at position 0"},
+		{text: "+1", want: "error: Invalid char 43 at position 0"},
+		{text: "NaN", want: "error: Invalid char 78 at position 0"},
+		{text: "tru", want: "error: Invalid char 116 at position 0"},
+		{text: "nulx", want: "error: Invalid char 110 at position 0"},
+		{text: "truex", want: "error: Invalid char 120 at position 4"},
+		{text: "01", want: "error: Invalid number at position 0: 01"},
+		{text: "-01", want: "error: Invalid number at position 0: -01"},
+		{text: "1.", want: "error: Invalid number at position 0: 1."},
+		{text: "-", want: "error: Invalid number at position 0: -"},
+		{text: "1e", want: "error: Invalid number at position 0: 1e"},
+		{text: "1e5+", want: "error: Invalid number at position 0: 1e5+"},
+		{text: "0e5", want: "error: Invalid number at position 0: 0e"},
+		{text: "0.0e3", want: "error: Invalid number at position 0: 0.0e"},
+		{text: `"abc`, want: "error: Unclosed string"},
+		{text: `"\u12"`, want: "error: Unclosed string"},
+		{text: `"a\x"`, want: `error: Invalid escape sequence \x at position 3`},
+		{text: `"\uD800\x"`, want: `error: Invalid escape sequence \x at position 8`},
+		{text: `"a\`, want: "error: Null Access"},
+		{text: `"\uD800\`, want: "error: Null Access"},
+		{text: `"\uZZZZ"`, want: "error: Null Access"},
+		{text: `"\u"`, want: "error: Null Access"},
+		{text: `"\uD800\uZZZZ"`, want: "error: Invalid operation: null - 56320"},
+		// Positions and character codes count Unicode characters.
+		{text: "é", want: "error: Invalid char 233 at position 0"},
+		{text: `"é" x`, want: "error: Invalid char 120 at position 4"},
+		{text: `["😀", x]`, want: "error: Invalid char 120 at position 6"},
+		{text: `"\é"`, want: `error: Invalid escape sequence \é at position 2`},
+		{text: "-é", want: "error: Invalid number at position 0: -é"},
+		{text: "0é", want: "error: Invalid char 233 at position 1"},
+	} {
+		t.Run(test.text, func(t *testing.T) {
+			if got := dynamicOutcome(func() any { return JsonParse(StringFromLiteral(test.text)) }); got != test.want {
+				t.Fatalf("JsonParse(%q) = %q, want %q", test.text, got, test.want)
+			}
+		})
 	}
+
+	// The thrown value is a Haxe String, so `catch (e:String)` receives it.
+	func() {
+		defer func() {
+			failure, ok := recover().(HaxeException)
+			if !ok {
+				t.Fatal("JsonParse(invalid) did not throw a Haxe value")
+			}
+			if text, ok := failure.Value.(*string); !ok || text == nil {
+				t.Fatalf("JsonParse(invalid) threw %#v (%T), want *string", failure.Value, failure.Value)
+			}
+		}()
+		JsonParse(StringFromLiteral("[1,"))
+	}()
+
 	if got := JsonParse(StringFromLiteral(" 7 \n")); got != 7 {
 		t.Fatalf("JsonParse(padded) = %#v, want 7", got)
+	}
+}
+
+// TestJsonParseAcceptsWhatHaxeJsonParserAccepts checks the values of text
+// that Haxe's JsonParser reads differently from encoding/json: a raw control
+// character in a string, `1.e5`, and its handling of `\u` escapes.
+func TestJsonParseAcceptsWhatHaxeJsonParserAccepts(t *testing.T) {
+	for _, test := range []struct {
+		text string
+		want string
+	}{
+		{text: "\"a\nb\"", want: "S:a\nb"},
+		{text: "\"\t\"", want: "S:\t"},
+		{text: "1.e5", want: "F:100000"},
+		{text: "-1.e-5", want: "F:-1e-05"},
+		{text: "true ", want: "B:true"},
+		{text: "null", want: "null"},
+		{text: `"\u00e9"`, want: "S:é"},
+		{text: `"\/\\\"\b\f\n\r\t"`, want: "S:/\\\"\b\f\n\r\t"},
+		{text: `"\uD83D\uDE00x"`, want: "S:😀x"},
+		{text: `"\uD800"`, want: "S:\uFFFD"},
+		{text: `"\uD800\n"`, want: "S:\uFFFD\n"},
+		{text: `"\uD800\u0041"`, want: "S:\uFFFD"},
+		{text: `"\uD800abc"`, want: "S:\uFFFDabc"},
+		{text: `"\uD800abc\n"`, want: "S:abc\uFFFD\n"},
+		{text: `"\u00zz"`, want: "S:\x00"},
+		{text: `"\u00é9x"`, want: "S:\x00x"},
+		{text: `"é\u00e9é"`, want: "S:ééé"},
+		{text: "\n\t {\"a\" : [ 1 , 2 ] } \r\n", want: "?:{a: [1,2]}"},
+		{text: `{"a":1,"a":2}`, want: "?:{a: 2}"},
+	} {
+		t.Run(test.text, func(t *testing.T) {
+			if got := dynamicOutcome(func() any { return JsonParse(StringFromLiteral(test.text)) }); got != test.want {
+				t.Fatalf("JsonParse(%q) = %q, want %q", test.text, got, test.want)
+			}
+		})
 	}
 }
 

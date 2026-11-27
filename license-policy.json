@@ -5,9 +5,9 @@
   "approval": {
     "decidedBy": "Marcelo Serpa",
     "authority": "project-copyright-owner",
-    "decisionDate": "2026-07-20",
-    "decisionRecord": "beads:haxe_go-vfp.4.11#generated-output-license-approval-2026-07-20",
-    "scopeSha256": "56e4dc13b3676562cd2ed6ac23f1706141a2098fdd67f408ceba026d84848c8a"
+    "decisionDate": "2026-11-30",
+    "decisionRecord": "beads:haxe_go-c5st#hxrt-haxe-stdlib-derived-approval-2026-11-30",
+    "scopeSha256": "2734121a8eed15457a2c6ac7cc2ab1652afcebdca9a1502f0593ed863b07e549"
   },
   "shippedSourcePatterns": [
     "LICENSE",
@@ -64,7 +64,7 @@
     },
     {
       "id": "reflaxe-go-hxrt",
-      "provenance": "repository-authored",
+      "provenance": "mixed-repository-authored-and-haxe-standard-library-derived",
       "sourcePatterns": [
         "runtime/hxrt/*.go"
       ],
@@ -80,9 +80,13 @@
         {
           "path": "licenses/HAXE-GO-GENERATED-MIT.txt",
           "sha256": "6889cefcfdc5bf1b6fb9fc4807b0ae080db219ca3c82208c9455c1cf7e81ef94"
+        },
+        {
+          "path": "licenses/HAXE-STDLIB-MIT.txt",
+          "sha256": "61c9e5c8ca48e1f6e27f66cc6fb2eb11865a08672e1c793a13cfdaa89ad1bb74"
         }
       ],
-      "generatedOutputTreatment": "GPL-3.0-only-in-repository-MIT-in-generated-projects"
+      "generatedOutputTreatment": "GPL-3.0-only-in-repository-MIT-in-generated-projects-Haxe-derived-portions-MIT"
     },
     {
       "id": "reflaxe-framework",
@@ -168,9 +172,10 @@
     {
       "id": "copied-hxrt-source",
       "origin": "runtime/hxrt Go files copied verbatim into generated modules",
-      "licenseTreatment": "MIT",
+      "licenseTreatment": "MIT-upstream-and-project-generated-output-grant",
       "requiredArtifacts": [
-        "LICENSES/HAXE-GO-GENERATED-MIT.txt"
+        "LICENSES/HAXE-GO-GENERATED-MIT.txt",
+        "LICENSES/HAXE-STDLIB-MIT.txt"
       ]
     },
     {
@@ -193,7 +198,7 @@
       {
         "sourcePath": "LICENSING.md",
         "packagePath": "LICENSING.md",
-        "sha256": "133c8bd4dbc9ba545f2b03eb34ba38a6278fa306038cb5df83c8a278b48a6ece"
+        "sha256": "14e1abee4f6931cb8bcab1bac0b9c714d52659ff036d59d418350d12be0dfef7"
       },
       {
         "sourcePath": "license-policy.json",
