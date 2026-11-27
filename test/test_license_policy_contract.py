@@ -175,10 +175,10 @@ class LicensePolicyContractTest(unittest.TestCase):
             {
                 "decidedBy": "Marcelo Serpa",
                 "authority": "project-copyright-owner",
-                "decisionDate": "2026-07-20",
+                "decisionDate": "2026-11-30",
                 "decisionRecord": (
-                    "beads:haxe_go-vfp.4.11#"
-                    "generated-output-license-approval-2026-07-20"
+                    "beads:haxe_go-c5st#"
+                    "hxrt-haxe-stdlib-derived-approval-2026-11-30"
                 ),
                 "scopeSha256": canonical_scope_digest(policy),
             },
@@ -193,25 +193,35 @@ class LicensePolicyContractTest(unittest.TestCase):
             outputs["lowered-user-program"]["licenseTreatment"],
         )
         self.assertEqual([], outputs["lowered-user-program"]["requiredArtifacts"])
-        for output_id in (
-            "compiler-emitted-framework-support",
-            "copied-hxrt-source",
-        ):
-            self.assertEqual("MIT", outputs[output_id]["licenseTreatment"])
-            self.assertEqual(
-                ["LICENSES/HAXE-GO-GENERATED-MIT.txt"],
-                outputs[output_id]["requiredArtifacts"],
-            )
         self.assertEqual(
-            "MIT-upstream-and-project-generated-output-grant",
-            outputs["lowered-haxe-standard-library"]["licenseTreatment"],
+            "MIT", outputs["compiler-emitted-framework-support"]["licenseTreatment"]
         )
         self.assertEqual(
-            [
-                "LICENSES/HAXE-GO-GENERATED-MIT.txt",
-                "LICENSES/HAXE-STDLIB-MIT.txt",
-            ],
-            outputs["lowered-haxe-standard-library"]["requiredArtifacts"],
+            ["LICENSES/HAXE-GO-GENERATED-MIT.txt"],
+            outputs["compiler-emitted-framework-support"]["requiredArtifacts"],
+        )
+        # hxrt/json.go ports Haxe's JsonParser.hx, so copied runtime files carry
+        # both licence texts, as lowered standard-library output does.
+        for output_id in ("copied-hxrt-source", "lowered-haxe-standard-library"):
+            self.assertEqual(
+                "MIT-upstream-and-project-generated-output-grant",
+                outputs[output_id]["licenseTreatment"],
+            )
+            self.assertEqual(
+                [
+                    "LICENSES/HAXE-GO-GENERATED-MIT.txt",
+                    "LICENSES/HAXE-STDLIB-MIT.txt",
+                ],
+                outputs[output_id]["requiredArtifacts"],
+            )
+        hxrt = next(
+            component
+            for component in policy["components"]
+            if component["id"] == "reflaxe-go-hxrt"
+        )
+        self.assertEqual(
+            "mixed-repository-authored-and-haxe-standard-library-derived",
+            hxrt["provenance"],
         )
 
         audit = run_verifier(ROOT, mode="audit")

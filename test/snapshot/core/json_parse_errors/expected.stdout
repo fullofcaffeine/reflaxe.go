@@ -1,0 +1,10 @@
+{"""a": 1} => Invalid char 34 at position 3
+[1, => Invalid char null at position 3
+1 2 => Invalid char 50 at position 2
+ => Invalid char null at position 0
+01 => Invalid number at position 0: 01
+"abc => Unclosed string
+"a\x" => Invalid escape sequence \x at position 3
+["é", x] => Invalid char 120 at position 6
+Dynamic: Invalid char 34 at position 3
+haxe.Exception: Invalid char 125 at position 7

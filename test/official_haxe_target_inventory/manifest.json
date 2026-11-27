@@ -134,7 +134,7 @@
     },
     {
       "path": "unit/TestJson.hx",
-      "reason": "generated Go does not recover structural fields from parsed JSON values"
+      "reason": "awaiting promotion: its last JSON assertion passes with the JsonParser port, and haxe_go-jv1o fixed the --dce full Reflect_field failure; haxe_go-3l16 promotes it"
     },
     {
       "path": "unit/TestMacro.hx",
