@@ -718,6 +718,14 @@
       "id": "unit.issues.Issue3376.test"
     },
     {
+      "assertions": 8,
+      "id": "unit.issues.Issue3377.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3377.testAtry"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue3380.test"
     },
@@ -760,6 +768,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue3460.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3461.test"
     },
     {
       "assertions": 1,
@@ -860,6 +872,10 @@
     {
       "assertions": 4,
       "id": "unit.issues.Issue3616.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3635.test"
     },
     {
       "assertions": 3,
@@ -1328,6 +1344,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue4987.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4988.test"
     },
     {
       "assertions": 1,
@@ -1930,6 +1950,10 @@
       "id": "unit.issues.Issue7298.test"
     },
     {
+      "assertions": 8,
+      "id": "unit.issues.Issue7335.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue7359.test"
     },
@@ -1983,7 +2007,15 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue7536.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue7540.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue7546.test"
     },
     {
       "assertions": 1,
@@ -2603,5 +2635,5 @@
     }
   ],
   "schemaVersion": 1,
-  "sha256": "33963f192031a60c24aef5efda0d5a39a23cf82acb3a53961f5402233d606451"
+  "sha256": "9e1adb723f7c73e921fc33d294dac7df6eb13b5d0273d08a0ade104a5844e0a1"
 }

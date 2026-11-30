@@ -855,12 +855,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue3377.go:31:25: _g.length undefined (type any has no field or method length)",
-      "path": "unit/issues/Issue3377.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "panic: (hxrt.HaxeException) 0x140000127d0",
       "path": "unit/issues/Issue3389.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -881,12 +875,6 @@
     {
       "evidence": "./module_unit_issues_issue3447.go:29:39: cannot convert f2 (variable of interface type any) to type float64: need type assertion",
       "path": "unit/issues/Issue3447.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3461.go:30:43: b.value undefined (type any has no field or method value)",
-      "path": "unit/issues/Issue3461.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -937,12 +925,6 @@
       "path": "unit/issues/Issue3607.hx",
       "reason": "isolated owner fails its upstream runtime contract",
       "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3635.go:47:5: dB.key undefined (type any has no field or method key)",
-      "path": "unit/issues/Issue3635.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
@@ -1309,12 +1291,6 @@
       "path": "unit/issues/Issue4986.hx",
       "reason": "isolated owner fails its upstream runtime contract",
       "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4988.go:36:8: nil.nonExistent undefined (type untyped nil has no field or method nonExistent)",
-      "path": "unit/issues/Issue4988.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue5009.go:26:2: invalid operation: cannot call unit__issues__misc___Issue5009Assert__Issue5009Assert_Impl__ASSert (variable of interface type any): any is not a function",
@@ -1881,12 +1857,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue7335.go:27:7: data.foo undefined (type any has no field or method foo)",
-      "path": "unit/issues/Issue7335.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue7367.go:33:56: cannot use x (variable of interface type any) as map[string]any value in argument to unit__issues___Issue7367__Bar_Impl__getBar: need type assertion",
       "path": "unit/issues/Issue7367.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1895,18 +1865,6 @@
     {
       "evidence": "./module_unit_issues_issue7394.go:28:53: cannot use b (variable of interface type any) as map[string]any value in argument to unit__issues___Issue7394__Bar_Impl__compare: need type assertion",
       "path": "unit/issues/Issue7394.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7536.go:29:32: url.query undefined (type any has no field or method query)",
-      "path": "unit/issues/Issue7536.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7546.go:27:24: instance.field undefined (type any has no field or method field)",
-      "path": "unit/issues/Issue7546.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
