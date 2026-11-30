@@ -1,0 +1,1 @@
+go.NativeAnyMap.get must be called directly

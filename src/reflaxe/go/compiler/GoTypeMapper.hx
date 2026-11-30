@@ -114,9 +114,9 @@ class GoTypeMapper {
 		}
 		var nativePointerElement = nativePointerElementType(type);
 		if (nativePointerElement != null) {
-			var nativeElement = nativeScalarPointerElementGoType(nativePointerElement);
+			var nativeElement = nativePointerElementGoType(nativePointerElement);
 			if (nativeElement == null)
-				Context.fatalError("go.NativePointer supports only Int, String, and Bool", Context.currentPos());
+				Context.fatalError(NATIVE_POINTER_ELEMENT_ERROR, Context.currentPos());
 			return "*" + nativeElement;
 		}
 		if (isNativeStringSliceType(type)) {
@@ -675,9 +675,9 @@ class GoTypeMapper {
 		}
 		var nativePointerElement = nativePointerElementType(type);
 		if (nativePointerElement != null) {
-			var nativeElement = nativeScalarPointerElementGoType(nativePointerElement);
+			var nativeElement = nativePointerElementGoType(nativePointerElement);
 			if (nativeElement == null)
-				Context.fatalError("go.NativePointer supports only Int, String, and Bool", Context.currentPos());
+				Context.fatalError(NATIVE_POINTER_ELEMENT_ERROR, Context.currentPos());
 			return "*" + nativeElement;
 		}
 		if (isNativeStringSliceType(type)) {
@@ -943,7 +943,7 @@ class GoTypeMapper {
 	}
 
 	/**
-		What: Resolves the element of an explicit native scalar pointer carrier.
+		What: Resolves the element of an explicit native pointer carrier.
 		Why: The Go ABI must use the declared element type at every type position,
 			not infer a destination from the expression passed to a variadic call.
 		How: Admit only go.NativePointer with one type parameter; other types do
@@ -957,15 +957,26 @@ class GoTypeMapper {
 		};
 	}
 
+	/** The diagnostic for a `go.NativePointer` element outside the admitted set. */
+	public static final NATIVE_POINTER_ELEMENT_ERROR = "go.NativePointer supports only Int, String, Bool, and go.NativeAnyMap";
+
 	/**
-		What: Maps the admitted Haxe scalar elements to native Go element types.
+		What: Maps the admitted `go.NativePointer` elements to native Go element
+		types: `Int`, `String` and `Bool` to `int`, `string` and `bool`, and
+		`go.NativeAnyMap` to `map[string]any`.
 		Why: A broader mapping could silently produce the wrong pointer destination
-			for a Go API that mutates through its exact scalar ABI.
-		How: Reject nullable and non-scalar elements before Go type emission.
+			for a Go API that writes through its exact ABI. Go decoders such as
+			`json.Unmarshal` fill a `*map[string]any`, so the native map is the one
+			admitted element that is not a scalar.
+		How: Reject nullable scalars and every other element before Go type
+			emission. A native map is already nullable (a nil Go map), so
+			`Null<go.NativeAnyMap>` maps like the map itself.
 	**/
-	public static function nativeScalarPointerElementGoType(type:Type):Null<String> {
+	public static function nativePointerElementGoType(type:Type):Null<String> {
 		if (isNullablePrimitiveType(type))
 			return null;
+		if (isNativeAnyMapType(type))
+			return "map[string]any";
 		return switch (Context.follow(type)) {
 			case TAbstract(abstractRef, _):
 				switch (declarationPath(abstractRef)) {

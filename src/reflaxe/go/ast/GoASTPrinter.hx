@@ -408,14 +408,14 @@ class GoASTPrinter {
 			case GoBoolLiteral(value): value ? "true" : "false";
 			case GoStringLiteral(value): '"' + escapeString(value) + '"';
 			case GoNil: "nil";
-			case GoSelector(target, field): printExpr(target) + "." + field;
+			case GoSelector(target, field): printPrimaryExpr(target) + "." + field;
 			case GoInstantiate(target, arguments):
-				printExpr(target) + "[" + [for (argument in arguments) argument.render()].join(", ") + "]";
-			case GoIndex(target, index): printExpr(target) + "[" + printExpr(index) + "]";
+				printPrimaryExpr(target) + "[" + [for (argument in arguments) argument.render()].join(", ") + "]";
+			case GoIndex(target, index): printPrimaryExpr(target) + "[" + printExpr(index) + "]";
 			case GoSlice(target, start, end):
 				var startCode = start == null ? "" : printExpr(start);
 				var endCode = end == null ? "" : printExpr(end);
-				printExpr(target) + "[" + startCode + ":" + endCode + "]";
+				printPrimaryExpr(target) + "[" + startCode + ":" + endCode + "]";
 			case GoCompositeLiteral(typeName, elements):
 				if (!typeName.supportsCompositeLiteral()) {
 					throw 'Invalid Go composite literal type "' + typeName.render() + '"';
@@ -447,21 +447,37 @@ class GoASTPrinter {
 				out.toString();
 			case GoRaw(code): code;
 			case GoTypeAssert(inner, typeName):
-				printExpr(inner) + ".(" + typeName.render() + ")";
+				printPrimaryExpr(inner) + ".(" + typeName.render() + ")";
 			case GoRecvExpr(channel):
 				"<-" + printExpr(channel);
 			case GoUnary(op, inner): op.token() + printExpr(inner);
 			case GoBinary(op, left, right): "(" + printExpr(left) + " " + op.token() + " " + printExpr(right) + ")";
 			case GoCall(callee, args):
 				var renderedArgs = [for (arg in args) printExpr(arg)].join(", ");
-				printExpr(callee) + "(" + renderedArgs + ")";
+				printPrimaryExpr(callee) + "(" + renderedArgs + ")";
 			case GoVariadicCall(callee, args):
 				if (args.length == 0)
 					throw "Invalid Go variadic call: missing final slice argument";
 				var renderedArgs = [for (arg in args) printExpr(arg)];
 				renderedArgs[renderedArgs.length - 1] += "...";
-				printExpr(callee) + "(" + renderedArgs.join(", ") + ")";
+				printPrimaryExpr(callee) + "(" + renderedArgs.join(", ") + ")";
 		}
+	}
+
+	/**
+		What: Renders the operand of a selector, index, slice, type assertion,
+		instantiation or call.
+		Why: Go applies those suffixes to a primary expression only, so a unary
+		operand needs parentheses: the AST `(*p)[k]` printed as `*p[k]` would
+		read as `*(p[k])`.
+		How: Parenthesize unary and receive expressions; binary expressions
+		already print with their own parentheses.
+	**/
+	static function printPrimaryExpr(expr:GoExpr):String {
+		return switch (expr) {
+			case GoUnary(_, _) | GoRecvExpr(_): "(" + printExpr(expr) + ")";
+			case _: printExpr(expr);
+		};
 	}
 
 	/** Render a condition without the redundant outer binary parentheses. */
