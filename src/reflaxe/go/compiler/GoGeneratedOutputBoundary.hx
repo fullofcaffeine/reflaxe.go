@@ -96,6 +96,9 @@ abstract GoOutputRelativePath(String) {
 	The configured root itself may have symlinked ancestors, but may not itself be a
 	symlink. Concurrent hostile filesystem mutation is outside this process-local
 	guard; untrusted Haxe compilation remains explicitly outside product admission.
+	Every use of a destination inspects the filesystem again; only the spelling of
+	paths, which the filesystem cannot change, is computed once (see
+	`componentPaths`).
 **/
 class GoGeneratedOutputBoundary {
 	public static inline final MANAGED_FILE_METADATA = "_GeneratedFiles.json";
@@ -104,6 +107,12 @@ class GoGeneratedOutputBoundary {
 	final canonicalRoot:String;
 	final reservedPaths:Map<String, Bool>;
 	final managedPaths:Map<String, Bool>;
+
+	/** The result of `componentPaths`, by the relative destination it was computed for. */
+	final componentPathsByDestination:Map<String, Array<String>> = [];
+
+	/** The result of `normalizeFilesystemPath`, by the resolved path it was computed for. */
+	final normalizedResolvedPaths:Map<String, String> = [];
 
 	public function new(configuredRoot:String, ?callerOwnedPaths:Array<String>) {
 		reservedPaths = [];
@@ -399,10 +408,10 @@ class GoGeneratedOutputBoundary {
 	}
 
 	function assertDestinationSafe(relative:GoOutputRelativePath):Void {
-		var current = outputRoot;
-		final segments = relative.segments();
-		for (index in 0...segments.length) {
-			current = Path.join([current, segments[index]]);
+		final components = componentPaths(relative);
+		final last = components.length - 1;
+		for (index in 0...components.length) {
+			final current = components[index];
 			try {
 				if (isSymbolicLink(current)) {
 					throw new GoOutputPathError(SymbolicLink, "a destination component is a symbolic link");
@@ -410,13 +419,13 @@ class GoGeneratedOutputBoundary {
 				if (!FileSystem.exists(current)) {
 					continue;
 				}
-				if (index < segments.length - 1 && !FileSystem.isDirectory(current)) {
+				if (index < last && !FileSystem.isDirectory(current)) {
 					throw new GoOutputPathError(InvalidDestination, "a destination parent is not a directory");
 				}
-				if (index == segments.length - 1 && FileSystem.isDirectory(current)) {
+				if (index == last && FileSystem.isDirectory(current)) {
 					throw new GoOutputPathError(InvalidDestination, "a file destination is already a directory");
 				}
-				final canonical = normalizeFilesystemPath(FileSystem.fullPath(current));
+				final canonical = normalizedResolvedPath(FileSystem.fullPath(current));
 				if (!isWithin(canonical, canonicalRoot)) {
 					throw new GoOutputPathError(InvalidDestination, "a destination resolves outside the configured root");
 				}
@@ -426,6 +435,53 @@ class GoGeneratedOutputBoundary {
 				throw new GoOutputPathError(InvalidDestination, "a destination component could not be resolved");
 			}
 		}
+	}
+
+	/**
+		What: The absolute path of each component of `relative` below the output
+		root, from the first segment to the whole destination, spelled as
+		`Path.join` spells it.
+
+		Why: An existing-module commit checks each destination several times
+		(preflight, staging, install, and the final verification). Joining and
+		normalizing these strings in the macro interpreter took longer than the
+		filesystem checks themselves: on the BeadsHX bootstrap compile, about 70%
+		of 2,574 checks and 1.1 s.
+
+		How: The spelling depends only on the output root, which is fixed for the
+		boundary, and on `relative`, so the first call computes it and later calls
+		reuse it. `assertDestinationSafe` still inspects every component on the
+		filesystem on every call.
+	**/
+	function componentPaths(relative:GoOutputRelativePath):Array<String> {
+		final key = relative.toString();
+		final known = componentPathsByDestination.get(key);
+		if (known != null) {
+			return known;
+		}
+		final paths:Array<String> = [];
+		var current = outputRoot;
+		for (segment in relative.segments()) {
+			current = Path.join([current, segment]);
+			paths.push(current);
+		}
+		componentPathsByDestination.set(key, paths);
+		return paths;
+	}
+
+	/**
+		`normalizeFilesystemPath(resolved)`, computed once per `resolved` spelling.
+		`resolved` comes from a new `FileSystem.fullPath` call on every check; only
+		its normalization, a pure string function, is reused.
+	**/
+	function normalizedResolvedPath(resolved:String):String {
+		final known = normalizedResolvedPaths.get(resolved);
+		if (known != null) {
+			return known;
+		}
+		final normalized = normalizeFilesystemPath(resolved);
+		normalizedResolvedPaths.set(resolved, normalized);
+		return normalized;
 	}
 
 	function absolutePath(relative:GoOutputRelativePath):String {
