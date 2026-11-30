@@ -6840,12 +6840,15 @@ class GoCompiler {
 						var concreteDowncast = lowerConcreteClassDowncastExpr(castExpr, inner.t, expr.t);
 						if (concreteDowncast != null) {
 							castExpr = concreteDowncast;
-						} else if (isInterfaceType(inner.t) && !isInterfaceType(expr.t)) {
+						} else if (isInterfaceType(inner.t)
+							&& !isInterfaceType(expr.t)
+							&& interfaceViewSourceGoType(inner) != castGoType) {
 							// What: retain Haxe's proven interface-to-concrete nominal cast in Go.
 							// Why: multi-type abstracts such as Map store IMap but inline calls through
 							// their selected concrete implementation; dropping the cast leaves an
 							// interface receiver with a concrete-only method selector.
-							// How: use the ordinary Go type assertion for the concrete target type.
+							// How: use the ordinary Go type assertion for the concrete target type,
+							// unless the operand only views a value of that Go type as the interface.
 							castExpr = GoExpr.GoTypeAssert(castExpr, castGoType);
 						}
 					}
@@ -14382,6 +14385,34 @@ class GoCompiler {
 			return null;
 		}
 		return nominalValueRecovery.recover(expr, toClass);
+	}
+
+	/**
+		What: The Go type of the value that lowering `expr` produces when `expr`
+		only views a value as an interface, or the mapped Go type of `expr`
+		otherwise.
+
+		Why: An unchecked cast to an interface keeps its operand's Go value: the
+		`TCast` branch of `lowerExpr` leaves a typed (not `any`) operand unchanged
+		when the cast type is an interface. Haxe inlines `Map.copy()`
+		(`cast this.copy()`) as `cast (cast names.copy() : IMap) : Map`, so the
+		operand of the outer cast from `IMap` to the selected map is still the
+		`*haxe__ds__StringMap` that `copy` returned. A Go type assertion on that
+		value is invalid, because it is not an interface (haxe_go-mfa1).
+
+		How: Look through metadata, parentheses and unchecked casts to an
+		interface whose operand and cast types are not `any` in Go, and map the
+		type of the first other expression.
+	**/
+	function interfaceViewSourceGoType(expr:TypedExpr):String {
+		return switch (expr.expr) {
+			case TMeta(_, inner) | TParenthesis(inner):
+				interfaceViewSourceGoType(inner);
+			case TCast(inner, null) if (isInterfaceType(expr.t) && typeToGoType(expr.t) != "any" && typeToGoType(inner.t) != "any"):
+				interfaceViewSourceGoType(inner);
+			case _:
+				typeToGoType(expr.t);
+		};
 	}
 
 	/**
