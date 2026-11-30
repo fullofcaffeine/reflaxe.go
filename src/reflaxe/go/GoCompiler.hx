@@ -4721,11 +4721,22 @@ class GoCompiler {
 		compiler-owned dynamic field mechanism.
 		How: Record the usage as a source call to the member would, so the class and
 		its metadata adapters are emitted, then call the member's static symbol.
+		Dead-code elimination runs before this lowering. The staged members keep
+		themselves with `@:ifFeature` for every access that Haxe reports as dynamic;
+		report any other access here, at its source position, instead of emitting
+		Go that calls a removed function.
 	**/
 	function reflectSourceCall(member:String, arguments:Array<GoExpr>, pos:Position):GoExpr {
 		var owner = classFromType(Context.getType("Reflect"));
 		if (owner == null)
 			Context.fatalError("Missing source-owned Reflect class", pos);
+		if (owner.statics.get().filter(field -> field.name == member).length == 0) {
+			final removed = "Reflect." + member;
+			Context.error('Dead-code elimination removed $removed, which this dynamic field access needs. '
+				+ "Haxe reports this access as a structural read when the value's type is a typedef of Dynamic or nullable Dynamic. "
+				+ 'Type the value as Dynamic, or add --macro keep(\'$removed\').',
+				pos);
+		}
 		noteStaticStdlibFieldUsage(owner, member, pos);
 		return GoExpr.GoCall(GoExpr.GoIdent(staticSymbol(owner, member)), arguments);
 	}

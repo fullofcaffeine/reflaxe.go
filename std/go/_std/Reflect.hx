@@ -46,6 +46,22 @@ class Reflect {
 		return NativeReflect.lookupMethod(o, field).found;
 	}
 
+	/**
+		What: Reads `field` of `o` in the lookup order of the class comment.
+
+		Why `@:ifFeature`: the compiler lowers `o.f` on a `Dynamic` value, and a
+		field of a `Dynamic` element (`d[0].f`), to a call of this member. Haxe's
+		dead-code elimination runs before that lowering and cannot see the call, so
+		`--dce full` removed the member when nothing named `Reflect` and the Go
+		build failed with `undefined: Reflect_field`.
+
+		How: Keep the member only when the elimination reports one of those
+		accesses. It reports `o.f` as `dynamic_read`, also when `o.f` is the target
+		of an assignment, and `d[0]` as `dynamic_array_read`; it reports the
+		structural `.f` of `d[0].f` only as an anonymous read. Default dead-code
+		elimination keeps the whole staged class, so this changes nothing there.
+	**/
+	@:ifFeature("dynamic_read", "dynamic_array_read")
 	public static function field(o:Dynamic, field:String):Dynamic {
 		if (o == null)
 			return null;
@@ -74,6 +90,20 @@ class Reflect {
 		return nativeMethod.found ? nativeMethod.value : null;
 	}
 
+	/**
+		What: Writes `field` of `o`; a null `o` raises `Null Access` as in `--interp`.
+
+		Why `@:ifFeature`: the compiler lowers `o.f = v`, `o.f += v`, `o.f++` and
+		the same updates of a field of a `Dynamic` element (`d[0].f = v`) to a call
+		of this member after dead-code elimination has run (see `field`).
+
+		How: Keep the member for a reported `dynamic_write`, and also for
+		`dynamic_read` and `dynamic_array_read`: the elimination reports `o.f++`
+		and `o.f--` only as a read of `o.f`, and `d[0].f = v` only as a read of
+		`d[0]`. A program with dynamic reads and no writes therefore keeps this
+		small member too.
+	**/
+	@:ifFeature("dynamic_write", "dynamic_read", "dynamic_array_read")
 	public static function setField(o:Dynamic, field:String, value:Dynamic):Void {
 		if (o == null)
 			throw "Null Access";
