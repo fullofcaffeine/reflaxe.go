@@ -47,7 +47,7 @@
   "blockedOwnerFiles": [
     {
       "path": "blocked-issues.json",
-      "sha256": "d0a5169bb3fcdb26272c11aa4ac69b7089b9a7c499206c02f1c0e24bbc23900a"
+      "sha256": "9cd91b00ee124ea5f5f2b05daceeb3b6104d7e17d49592f31074cab064ac1956"
     }
   ],
   "reviewedZeroRuntimeOwnerFiles": [
@@ -62,7 +62,7 @@
     {"path": "unitstd/Array.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
     {"path": "unitstd/EvaluationOrder.unit.hx", "reason": "generated Go erases dynamically accessed ordered fields"},
     {"path": "unitstd/Lambda.unit.hx", "reason": "generated Go treats void and null function expressions as callable values"},
-    {"path": "unitstd/Map.unit.hx", "reason": "staged MapKeyValueIterator expects keys on haxe.IMap"},
+    {"path": "unitstd/Map.unit.hx", "reason": "generated Go passes a concrete IntMap where the structural iterable carrier is expected"},
     {"path": "unitstd/Math.unit.hx", "reason": "generated Go emits constant division by zero and confuses Math type values with the Go package"},
     {"path": "unitstd/Reflect.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
     {"path": "unitstd/Std.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
@@ -70,7 +70,7 @@
     {"path": "unitstd/StringBuf.unit.hx", "reason": "the generated target fails an upstream runtime assertion"},
     {"path": "unitstd/StringTools.unit.hx", "reason": "generated Go retains unsupported utest dynamic-comparison paths"},
     {"path": "unitstd/Type.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
-    {"path": "unitstd/Unicode.unit.hx", "reason": "staged MapKeyValueIterator expects get on haxe.IMap"},
+    {"path": "unitstd/Unicode.unit.hx", "reason": "generated Go references haxe.crypto.BaseCode.encode after dead-code elimination removed it"},
     {"path": "unitstd/UnicodeString.unit.hx", "reason": "generated Go retains unsupported utest dynamic-comparison paths"},
     {"path": "unitstd/haxe/DynamicAccess.unit.hx", "reason": "generated Go erases dynamic object fields"},
     {"path": "unitstd/haxe/EnumFlags.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
@@ -80,11 +80,8 @@
     {"path": "unitstd/haxe/atomic/AtomicObject.unit.hx", "reason": "the generated target fails an upstream runtime assertion"},
     {"path": "unitstd/haxe/crypto/Crc32.unit.hx", "reason": "generated Go references a missing Crc32 implementation symbol"},
     {"path": "unitstd/haxe/crypto/Hmac.unit.hx", "reason": "generated Go references missing HashMethod enum symbols"},
-    {"path": "unitstd/haxe/ds/BalancedTree.unit.hx", "reason": "staged MapKeyValueIterator expects get on haxe.IMap"},
     {"path": "unitstd/haxe/ds/EnumValueMap.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
-    {"path": "unitstd/haxe/ds/IntMap.unit.hx", "reason": "staged MapKeyValueIterator expects get on haxe.IMap"},
     {"path": "unitstd/haxe/ds/ObjectMap.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
-    {"path": "unitstd/haxe/ds/StringMap.unit.hx", "reason": "staged MapKeyValueIterator expects get on haxe.IMap"},
     {"path": "unitstd/haxe/ds/Vector.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
     {"path": "unitstd/haxe/io/Float32Array.unit.hx", "reason": "generated Go omits required Int-to-Float conversion for FPHelper"},
     {"path": "unitstd/haxe/io/Float64Array.unit.hx", "reason": "generated Go omits required Int-to-Float conversion for FPHelper"},
@@ -94,10 +91,6 @@
     {"path": "unitstd/haxe/io/UInt8Array.unit.hx", "reason": "generated runtime indexing panics instead of producing the expected Haxe behavior"},
     {"path": "unitstd/haxe/macro/ExprTools.unit.hx", "reason": "generated Go references missing macro enum and compiler-reflection symbols"},
     {"path": "unitstd/haxe/rtti/Rtti.unit.hx", "reason": "the isolated adapter does not yet stage required TestSpecification support types"},
-    {
-      "path": "unit/TestArrowFunctions.hx",
-      "reason": "target compilation fails because staged MapKeyValueIterator sees haxe.IMap without get"
-    },
     {
       "path": "unit/TestBasetypes.hx",
       "reason": "generated Go loses required abstract, dynamic, array, string, and iterator typing"
@@ -215,10 +208,6 @@
       "reason": "generated Go loses concrete values after generic identity and unserialization operations"
     },
     {
-      "path": "unit/TestSerializerCrossTarget.hx",
-      "reason": "target compilation fails because staged MapKeyValueIterator sees haxe.IMap without get"
-    },
-    {
       "path": "unit/TestType.hx",
       "reason": "generated Go loses class, abstract, field-list, and covariance typing"
     },
@@ -254,14 +243,14 @@
   ],
   "activeRuntimeBaselineFile": {
     "path": "active-runtime-baseline.json",
-    "sha256": "4ea4082ad318cb83c77fddc6b6a12be2a427d6a36b1e514bb401285181a8ad52"
+    "sha256": "9d6d79b594a58f7a8bcbea537ca28f4c3e255830b88b1c39b122b99ca372f866"
   },
   "classificationBaseline": {
     "counts": {
-      "active": 614,
-      "blocked": 473,
+      "active": 653,
+      "blocked": 434,
       "inapplicable": 124
     },
-    "sha256": "41b28e59bdcb92ff46f4d6a595967976f1ee03cf2e662f674f184c41174ffeca"
+    "sha256": "70d4d1fa8a276827c28232015ab2dd89eaadf04c7f4cabf6f90f769d53d0b860"
   }
 }

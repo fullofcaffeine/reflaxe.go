@@ -46,13 +46,13 @@ class OfficialHaxeTargetInventoryContractTest(unittest.TestCase):
         runtime_baseline = json.loads(
             (INVENTORY_ROOT / runtime_reference["path"]).read_text(encoding="utf-8")
         )
-        self.assertEqual(658, len(runtime_baseline["records"]))
+        self.assertEqual(701, len(runtime_baseline["records"]))
         self.assertEqual(
-            "9e1adb723f7c73e921fc33d294dac7df6eb13b5d0273d08a0ade104a5844e0a1",
+            "8123f31226ae5c38c8ee67505b3bc92753f7b676e7c563caf6860b8cbe8da42d",
             runtime_baseline["sha256"],
         )
         self.assertEqual(
-            {"active": 614, "blocked": 473, "inapplicable": 124},
+            {"active": 653, "blocked": 434, "inapplicable": 124},
             manifest["classificationBaseline"]["counts"],
         )
         self.assertRegex(manifest["classificationBaseline"]["sha256"], r"^[0-9a-f]{64}$")
@@ -62,7 +62,7 @@ class OfficialHaxeTargetInventoryContractTest(unittest.TestCase):
         self.assertEqual("blocked-issues.json", reference["path"])
         self.assertRegex(reference["sha256"], r"^[0-9a-f]{64}$")
         external = json.loads((INVENTORY_ROOT / reference["path"]).read_text(encoding="utf-8"))
-        self.assertEqual(395, len(external["records"]))
+        self.assertEqual(361, len(external["records"]))
         self.assertEqual(
             "06c590f6cf74abff8510bcb8fff9b3ae604067a7175d1a9d93c4aa9fa1908eb8",
             external["sourceProposalSha256"],

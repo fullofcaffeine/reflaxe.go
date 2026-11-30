@@ -57,18 +57,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue10083.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue10098.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue10124.go:118:12: cannot use []float64{…} (value of type []float64) as []any value in argument to rest",
       "path": "unit/issues/Issue10124.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -111,28 +99,16 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue10455.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue10565.go:67:32: func(hx_value_2 any) unit__issues___Issue10565__IReactContext {…}(hxrt.ObjectSource(context)).Consumer undefined (type unit__issues___Issue10565__IReactContext has no field or method Consumer)",
       "path": "unit/issues/Issue10565.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue10600.go:35:6: a.Get undefined (type any has no field or method Get)",
       "path": "unit/issues/Issue10600.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue10684.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue10709.go:72:38: undefined: haxe__ds__StringMap",
@@ -495,12 +471,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue2718.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2720.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -657,10 +627,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue2917.go:46:93: cannot use hx_lambda_source_1 (variable of type *haxe__ds__StringMap) as hxrt.Anonymous value in argument to hxrt.AnonymousGet: *haxe__ds__StringMap does not implement hxrt.Anonymous (missing method readField)",
       "path": "unit/issues/Issue2917.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "panic: (hxrt.HaxeException) 0x14000012450",
@@ -687,12 +657,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue2960.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue2963.go:63:17: x.k undefined (type any has no field or method k)",
       "path": "unit/issues/Issue2963.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -705,20 +669,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3023.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/vendor/reflaxe/src/reflaxe/ReflectCompiler.hx:175: characters 3-19 : Called from here",
       "path": "unit/issues/Issue3024.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3063.hx",
       "reason": "isolated owner fails target compilation",
       "stage": "haxe"
     },
@@ -811,12 +763,6 @@
       "path": "unit/issues/Issue3248.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:24: characters 19-23 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field keys",
-      "path": "unit/issues/Issue3292.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue3297.go:33:4: cannot use json (variable of interface type any) as map[string]any value in argument to func(hx_obj_56 map[string]any) *hxrt.Array {…}: need type assertion",
@@ -927,28 +873,10 @@
       "stage": "runtime"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3637.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue3639.go:52:52: cannot use func(x int) int {…} (value of type func(x int) int) as func(any) any value in argument to t_1.eachMember_IntIterator",
       "path": "unit/issues/Issue3639.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3702.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3725.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue3731.go:26:6: arr.push undefined (type *hxrt.Array has no field or method push, but does have method Push)",
@@ -957,19 +885,13 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3753.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue3762.go:66:10: keys.indexOf undefined (type *hxrt.Array has no field or method indexOf)",
       "path": "unit/issues/Issue3762.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/reflaxe/go/compiler/GoRecoveryAvailability.hx:235: characters 4-9 : Uncaught exception Unresolved recovery availability: local:haxe__ds__ObjectMap",
       "path": "unit/issues/Issue3777.hx",
       "reason": "isolated owner fails target compilation",
       "stage": "haxe"
@@ -985,12 +907,6 @@
       "path": "unit/issues/Issue3799.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3818.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue3822.go:26:6: arr.sort undefined (type *hxrt.Array has no field or method sort)",
@@ -1011,22 +927,16 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue3845.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue3852.go:38:11: invalid operation: func() float64 {…}() + d (mismatched types float64 and int)",
       "path": "unit/issues/Issue3852.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue3935.go:69:22: undefined: haxe__macro__ExprDef_EBreak",
       "path": "unit/issues/Issue3935.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue3967.go:76:4: cannot use x (variable of type *unit__issues___Issue3967__A) as map[string]any value in argument to func(hx_obj_63 map[string]any) func() *string {…}",
@@ -1053,12 +963,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4050.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue4089.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1071,16 +975,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue4096.go:48:33: hx_lambda_iterator_5.hasNext undefined (type hxrt.Anonymous has no field or method hasNext)",
       "path": "unit/issues/Issue4096.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4100.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue4122.go:26:41: cannot use any(123) (value of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
@@ -1167,12 +1065,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4473.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue4526.go:62:48: cannot use nil as int value in argument to New_unit__issues___Issue4526__Struct2",
       "path": "unit/issues/Issue4526.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1185,12 +1077,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4617.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue4649.go:25:31: invalid operation: unit__issues__Issue4649_v + 1 (mismatched types any and int)",
       "path": "unit/issues/Issue4649.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1201,12 +1087,6 @@
       "path": "unit/issues/Issue4668.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4675.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue4705.go:50:9: actual.sort undefined (type *hxrt.Array has no field or method sort)",
@@ -1231,12 +1111,6 @@
       "path": "unit/issues/Issue4751.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue4777.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue4798.go:27:10: invalid operation: cannot call this1 (variable of interface type any): any is not a function",
@@ -1449,12 +1323,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue5520.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue5555.go:78:10: cannot use o[\"value\"] (map index expression of interface type any) as int value in return statement: need type assertion",
       "path": "unit/issues/Issue5555.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1465,12 +1333,6 @@
       "path": "unit/issues/Issue5556.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue5569.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue5705.go:58:19: baseClass.z undefined (type *unit__issues__BaseClass_ has no field or method z)",
@@ -1501,12 +1363,6 @@
       "path": "unit/issues/Issue5894.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue5945.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue5957.go:75:6: this1 redeclared in this block",
@@ -1587,12 +1443,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue6257.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_unit_issues_issue6259.go:49:7: cannot use hxrt.StringFromLiteral(\"6259\") (value of type *string) as map[string]any value in argument to f(func() map[string]any {…}())",
       "path": "unit/issues/Issue6259.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1615,12 +1465,6 @@
       "path": "unit/issues/Issue6290.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue6291.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue6294.go:32:4: cannot use New_unit__issues___Issue6294__Foo() (value of type *unit__issues___Issue6294__Foo) as map[string]any value in argument to func(hx_obj_55 map[string]any) func() any {…}",
@@ -1657,12 +1501,6 @@
       "path": "unit/issues/Issue6379.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue6457.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue6480.go:74:29: invalid operation: o[\"counter\"] + 1 (mismatched types any and int)",
@@ -1773,12 +1611,6 @@
       "stage": "runtime"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue6833.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "panic: (hxrt.HaxeException) 0x1400012a3d0 [recovered]",
       "path": "unit/issues/Issue6871.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -1817,12 +1649,6 @@
     {
       "evidence": "<REDACTED:installed-package>/inventory-issues-09-b-b-b-b-a-a/unit/issues/Issue7132.hx:8: characters 3-30 : Unknown identifier : eq",
       "path": "unit/issues/Issue7132.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue7142.hx",
       "reason": "isolated owner fails target compilation",
       "stage": "haxe"
     },
@@ -1869,12 +1695,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue7579.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "./module_utest_assert.go:62:1: missing return",
       "path": "unit/issues/Issue7590.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1885,12 +1705,6 @@
       "path": "unit/issues/Issue7600.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue7642.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_unit_issues_issue7659.go:27:64: cannot use a (variable of interface type any) as *hxrt.Array value in argument to unit__issues___Issue7659__DummyAbstract_Impl__iterator: need type assertion",
@@ -2031,12 +1845,6 @@
       "stage": "runtime"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue8984.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]",
       "path": "unit/issues/Issue8986.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -2049,10 +1857,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue9026.go:65:93: cannot use hx_lambda_source_4 (variable of type *haxe__ds__ObjectMap) as hxrt.Anonymous value in argument to hxrt.AnonymousGet: *haxe__ds__ObjectMap does not implement hxrt.Anonymous (missing method readField)",
       "path": "unit/issues/Issue9026.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
@@ -2083,12 +1891,6 @@
       "path": "unit/issues/Issue9060.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue9144.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
@@ -2295,10 +2097,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
+      "evidence": "./module_unit_issues_issue9744.go:163:10: undefined: haxe__xml___Access__HasAttribAccess_Impl__resolve",
       "path": "unit/issues/Issue9744.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
+      "reason": "isolated owner generates Go that does not build",
+      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue9746.go:435:10: cannot use func() any {…}() (value of interface type any) as int value in return statement: need type assertion",
@@ -2341,12 +2143,6 @@
       "path": "unit/issues/Issue9836.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/.haxelib/reflaxe,go/0,0,0/src/haxe/iterators/MapKeyValueIterator.cross.hx:33: characters 32-35 : haxe.IMap<haxe.iterators.MapKeyValueIterator.K, haxe.iterators.MapKeyValueIterator.V> has no field get",
-      "path": "unit/issues/Issue9874.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
     },
     {
       "evidence": "<REDACTED:installed-package>/inventory-issues-12-b-b-b-a-a-a/unit/issues/Issue9883.hx:12: characters 10-21 : Unsupported expression :: TReturn({t: TInst(String,[]), pos: #pos(<REDACTED:installed-package>/inventory-issues-12-b-b-b-a-a-a/unit/issues/Issue9883.hx:12: characters 17-21), expr: TConst(TString(...",

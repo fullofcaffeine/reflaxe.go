@@ -12,11 +12,11 @@ score. The verified local baseline is:
 
 | Status | Owners | Meaning |
 | --- | ---: | --- |
-| Active | 614 | At least one positive upstream test method ran on generated Go. |
-| Blocked | 473 | The behavior applies, but a named compiler, generated-Go, runtime, environment, compile-only-observer, or typed-harness gap prevents a trustworthy pass. |
+| Active | 653 | At least one positive upstream test method ran on generated Go. |
+| Blocked | 434 | The behavior applies, but a named compiler, generated-Go, runtime, environment, compile-only-observer, or typed-harness gap prevents a trustworthy pass. |
 | Inapplicable | 124 | A source-by-source review found only another target's behavior, support code, or explicitly disabled behavior under the Go selection. |
 
-Those 614 active owners contain 658 runtime test methods and 1,935 upstream
+Those 653 active owners contain 701 runtime test methods and 2,381 upstream
 assertions. Seven additional applicable owners are compile-only regressions:
 they do compile as part of the pinned source authority, but the current active
 contract requires a runtime observation. They stay blocked until they have a
@@ -52,7 +52,7 @@ the inventory does not admit new public support; it also does not
 prove:
 
 - the `metal` convenience preset or explicit Go-native APIs;
-- all Haxe language behavior, including the 473 blocked owners;
+- all Haxe language behavior, including the 434 blocked owners;
 - public networking, runtime operations, or platforms not separately admitted;
 - Windows or macOS runtime behavior from a Linux result;
 - downstream packages, examples, diagnostics, or source maps.
