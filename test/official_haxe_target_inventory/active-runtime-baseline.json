@@ -6,6 +6,22 @@
       "id": "unit.TestArrowFunctions.testSyntax"
     },
     {
+      "assertions": 1,
+      "id": "unit.TestCasts.testCasts"
+    },
+    {
+      "assertions": 10,
+      "id": "unit.TestCasts.testInterfaces"
+    },
+    {
+      "assertions": 8,
+      "id": "unit.TestFieldVariance.test"
+    },
+    {
+      "assertions": 6,
+      "id": "unit.TestGADT.testBasic"
+    },
+    {
       "assertions": 90,
       "id": "unit.TestIO.test"
     },
@@ -22,8 +38,36 @@
       "id": "unit.TestLocalStatic.testBasic"
     },
     {
+      "assertions": 31,
+      "id": "unit.TestLocals.testCapture"
+    },
+    {
+      "assertions": 8,
+      "id": "unit.TestLocals.testIncrDecr"
+    },
+    {
+      "assertions": 10,
+      "id": "unit.TestLocals.testParallelCapture"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.TestLocals.testPossibleBug"
+    },
+    {
+      "assertions": 13,
+      "id": "unit.TestLocals.testScope"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.TestLocals.testSubCapture"
+    },
+    {
       "assertions": 1,
       "id": "unit.TestNaN.testNanIfs"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.TestNull.test"
     },
     {
       "assertions": 12,
@@ -48,6 +92,10 @@
     {
       "assertions": 5,
       "id": "unit.TestNumericSuffixes.testIntSuffixes"
+    },
+    {
+      "assertions": 63,
+      "id": "unit.TestOps.testOps"
     },
     {
       "assertions": 3,
@@ -88,6 +136,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue10032.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue10041.test"
     },
     {
       "assertions": 2,
@@ -200,6 +252,10 @@
     {
       "assertions": 6,
       "id": "unit.issues.Issue10568.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue10600.test"
     },
     {
       "assertions": 1,
@@ -430,6 +486,10 @@
       "id": "unit.issues.Issue2343.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue2380.test"
+    },
+    {
       "assertions": 4,
       "id": "unit.issues.Issue2396.test"
     },
@@ -480,6 +540,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue2645.test"
+    },
+    {
+      "assertions": 12,
+      "id": "unit.issues.Issue2646.test"
     },
     {
       "assertions": 1,
@@ -548,6 +612,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue2960.test"
+    },
+    {
+      "assertions": 4,
+      "id": "unit.issues.Issue2963.test"
     },
     {
       "assertions": 2,
@@ -648,6 +716,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue3115.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3118.test"
     },
     {
       "assertions": 1,
@@ -844,6 +916,10 @@
     {
       "assertions": 6,
       "id": "unit.issues.Issue3504.test"
+    },
+    {
+      "assertions": 10,
+      "id": "unit.issues.Issue3512.test"
     },
     {
       "assertions": 2,
@@ -1076,6 +1152,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue4001.test"
+    },
+    {
+      "assertions": 4,
+      "id": "unit.issues.Issue4014.test"
     },
     {
       "assertions": 4,
@@ -1550,6 +1630,14 @@
       "id": "unit.issues.Issue5221.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue5226.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue523.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue5231.test"
     },
@@ -1599,6 +1687,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue5290.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue5293.test"
     },
     {
@@ -1636,6 +1728,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue5466.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5469.test"
     },
     {
       "assertions": 1,
@@ -1708,6 +1804,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue5742.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5757.test"
     },
     {
       "assertions": 1,
@@ -1816,6 +1916,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue6195.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6211.test"
     },
     {
       "assertions": 1,
@@ -1942,6 +2046,10 @@
       "id": "unit.issues.Issue6606.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue6637.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue6643.test"
     },
@@ -2044,6 +2152,14 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue7007.test"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.issues.Issue7106.testClosure"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue7106.testStatic"
     },
     {
       "assertions": 1,
@@ -2682,6 +2798,10 @@
       "id": "unit.spec.TestEReg.test"
     },
     {
+      "assertions": 16,
+      "id": "unit.spec.TestEvaluationOrder.test"
+    },
+    {
       "assertions": 42,
       "id": "unit.spec.TestFloat.test"
     },
@@ -2706,8 +2826,16 @@
       "id": "unit.spec.haxe.TestCallStack.test"
     },
     {
+      "assertions": 39,
+      "id": "unit.spec.haxe.TestDynamicAccess.test"
+    },
+    {
       "assertions": 23,
       "id": "unit.spec.haxe.TestInt32.test"
+    },
+    {
+      "assertions": 6,
+      "id": "unit.spec.haxe.TestTemplate.test"
     },
     {
       "assertions": 9,
@@ -2807,5 +2935,5 @@
     }
   ],
   "schemaVersion": 1,
-  "sha256": "8123f31226ae5c38c8ee67505b3bc92753f7b676e7c563caf6860b8cbe8da42d"
+  "sha256": "93cec3752ded758f9ca8a7e611123a9b2c8952bdef8236ffc1823a766feb4569"
 }

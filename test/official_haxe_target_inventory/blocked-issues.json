@@ -33,12 +33,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue10041.go:25:159: haxe__rtti__Meta_getType(&hxrt__TypeClassValue{…}).mark undefined (type any has no field or method mark)",
-      "path": "unit/issues/Issue10041.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue10052.go:31:46: cannot index this1 (variable of interface type any)",
       "path": "unit/issues/Issue10052.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -101,12 +95,6 @@
     {
       "evidence": "./module_unit_issues_issue10565.go:67:32: func(hx_value_2 any) unit__issues___Issue10565__IReactContext {…}(hxrt.ObjectSource(context)).Consumer undefined (type unit__issues___Issue10565__IReactContext has no field or method Consumer)",
       "path": "unit/issues/Issue10565.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10600.go:35:6: a.Get undefined (type any has no field or method Get)",
-      "path": "unit/issues/Issue10600.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -279,12 +267,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2380.go:32:8: cls.test undefined (type any has no field or method test)",
-      "path": "unit/issues/Issue2380.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2401.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -383,12 +365,6 @@
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2640.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue2646.go:35:10: invalid operation: func(hx_obj_56 map[string]any) bool {…}(b) == nil (mismatched types bool and untyped nil)",
-      "path": "unit/issues/Issue2646.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -657,12 +633,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2963.go:63:17: x.k undefined (type any has no field or method k)",
-      "path": "unit/issues/Issue2963.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2990.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -707,12 +677,6 @@
     {
       "evidence": "./module_unit_issues_issue3113.go:33:4: cannot use t (variable of type *hxrt__TypeClassValue) as map[string]any value in argument to func(hx_obj_56 map[string]any) func(any, any) any {…}",
       "path": "unit/issues/Issue3113.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3118.go:58:12: hx_arr_56.Push undefined (type any has no field or method Push)",
-      "path": "unit/issues/Issue3118.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -837,12 +801,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue3512.go:26:32: cannot use unit__issues__Issue3512_getArr() (value of interface type any) as *hxrt.Array value in assignment: need type assertion",
-      "path": "unit/issues/Issue3512.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue3513.go:60:97: cannot use gen_1 (variable of interface type any) as func() *unit__issues___Issue3513__Either value in argument to unit__issues___Issue3513__LazyGenerator_Impl__next: need type assertion",
       "path": "unit/issues/Issue3513.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -953,12 +911,6 @@
     {
       "evidence": "./module_unit_issues_issue4002.go:38:12: v.a undefined (type any has no field or method a)",
       "path": "unit/issues/Issue4002.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4014.go:50:6: cannot use dyn (variable of interface type any) as *haxe___Int64_____Int64 value in assignment: need type assertion",
-      "path": "unit/issues/Issue4014.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1245,24 +1197,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue5226.go:70:15: this1.hasFrom undefined (type any has no field or method hasFrom)",
-      "path": "unit/issues/Issue5226.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue523.go:27:13: a.v.arr undefined (type any has no field or method arr)",
-      "path": "unit/issues/Issue523.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5290.go:28:12: invalid operation: nil == func(hx_obj_57 map[string]any) int {…}(options_1) (mismatched types untyped nil and int)",
-      "path": "unit/issues/Issue5290.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue5322.go:62:10: cannot use this1 (variable of interface type any) as *string value in return statement: need type assertion",
       "path": "unit/issues/Issue5322.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1311,12 +1245,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue5469.go:26:6: foo.bar undefined (type any has no field or method bar)",
-      "path": "unit/issues/Issue5469.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue5477.go:30:60: unit__issues__Issue5477_almostId(c).hash undefined (type any has no field or method hash)",
       "path": "unit/issues/Issue5477.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1343,12 +1271,6 @@
     {
       "evidence": "./module_utest_assert.go:111:1: missing return",
       "path": "unit/issues/Issue5737.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5757.go:25:123: haxe__rtti__Meta_getType(&hxrt__TypeClassValue{…}).rtti undefined (type any has no field or method rtti)",
-      "path": "unit/issues/Issue5757.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1429,12 +1351,6 @@
       "path": "unit/issues/Issue6208.hx",
       "reason": "isolated owner fails its upstream runtime contract",
       "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6211.go:27:17: d.test undefined (type any has no field or method test)",
-      "path": "unit/issues/Issue6211.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue6224.go:32:7: func(hx_value_57 any) *string {…}(s).indexOf undefined (type *string has no field or method indexOf)",
@@ -1557,12 +1473,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue6637.go:69:28: v.iterator undefined (type any has no field or method iterator)",
-      "path": "unit/issues/Issue6637.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue6674.go:28:31: cannot use func(response any) {…} (value of type func(response any)) as func(*string) value in argument to unit__issues__Issue6674_load",
       "path": "unit/issues/Issue6674.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1633,12 +1543,6 @@
       "path": "unit/issues/Issue7032.hx",
       "reason": "isolated owner fails its upstream runtime contract",
       "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7106.go:45:66: c2Dyn.getI undefined (type any has no field or method getI)",
-      "path": "unit/issues/Issue7106.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "OFFICIAL_HAXE_INVENTORY_RECORD\tunit.issues.Issue7115.testIs\tpass\t9",
