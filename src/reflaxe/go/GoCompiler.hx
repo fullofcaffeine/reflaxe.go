@@ -3839,8 +3839,9 @@ class GoCompiler {
 		default when it is null (`lowerNullablePrimitiveArgForDefault`). An Int argument
 		for a parameter that `typeParams` applies as Float is converted first, using
 		the declared parameter as its storage (see `lowerIntToFloatSlot`). A nullable
-		primitive value for an Int, Float or Bool parameter is recovered from its Go
-		`any` storage, as at returns and assignments (`recoverErasedPrimitiveForSlot`).
+		primitive value for an Int, Float or Bool parameter, and a `Dynamic` value for
+		a typed parameter, is recovered from its Go `any` storage, as at returns and
+		assignments (`recoverErasedValueForSlot`).
 	**/
 	function lowerConstructorArg(classType:ClassType, arg:TypedExpr, index:Int, ?typeParams:Array<Type>):GoExpr {
 		var paramType = emittedConstructorParamType(classType, index);
@@ -3863,7 +3864,7 @@ class GoCompiler {
 			return materializeExprWithPrefix(widened, appliedType).expr;
 		}
 		var stored = lowerStoredExprWithExpectedType(arg, paramType);
-		return materializeExprWithPrefix(recoverErasedPrimitiveForSlot(arg, paramType, stored), paramType).expr;
+		return materializeExprWithPrefix(recoverErasedValueForSlot(arg, paramType, stored), paramType).expr;
 	}
 
 	function lowerFunctionResults(returnType:Type):Array<GoType> {
@@ -13980,17 +13981,32 @@ class GoCompiler {
 		entering a Float slot (see `lowerIntToFloatSlot`).
 	**/
 	function lowerReturnedExprWithExpectedType(source:TypedExpr, targetType:Type, ?declaredStorage:Type):LoweredExprWithPrefix {
-		return recoverErasedPrimitiveForSlot(source, targetType, lowerStoredExprWithExpectedType(source, targetType, declaredStorage));
+		return recoverErasedValueForSlot(source, targetType, lowerStoredExprWithExpectedType(source, targetType, declaredStorage));
 	}
 
 	/**
-		Recovers an erased, non-narrowed primitive `source` already lowered for a
-		concrete Int, Float or Bool `targetType`. A `Dynamic` source is converted
-		for every slot that `lowerDynamicSlotExpr` serves (also String,
-		`Null<Float>` and `Null<Bool>`), whatever expression produced it: a call
-		result is Go `any` too.
+		What: Recovers `source`, already lowered for `targetType`, from Go `any`
+		storage at a return, an `=` assignment or a constructor argument. An
+		erased, non-narrowed primitive is recovered for a concrete Int, Float or
+		Bool slot. A `Dynamic` (or `Any`) source is converted for every slot that
+		`lowerDynamicSlotExpr` serves (also String, `Null<Float>` and
+		`Null<Bool>`) and recovered for a reference slot: a class, interface,
+		enum, Array, Map or function value.
+
+		Why: Haxe adds no cast when a `Dynamic` value enters a typed slot, and a
+		call result is Go `any` like a local. Locals, call arguments and value
+		branches recover such a value with `coerceAnyExprToType`. Returns,
+		assignments and constructor arguments recovered it only for primitive
+		slots, so `return haxe.Json.parse(text)` from a function typed
+		`Array<Dynamic>` generated Go that did not build (haxe_go-n3y1).
+
+		How: Use `coerceAnyExprToType`, the recovery of a typed local. Three
+		`Dynamic` sources keep their lowered value: one for a structure slot,
+		which `upcastIfNeeded` recovered, an element of a shared Array, which
+		`lowerExprWithExpectedUpcast` recovered, and one that always throws and
+		so produces no value.
 	**/
-	function recoverErasedPrimitiveForSlot(source:TypedExpr, targetType:Type, lowered:LoweredExprWithPrefix):LoweredExprWithPrefix {
+	function recoverErasedValueForSlot(source:TypedExpr, targetType:Type, lowered:LoweredExprWithPrefix):LoweredExprWithPrefix {
 		var dynamicSource = isDynamicValueType(source.t) && dynamicSlotHelper(targetType) != null;
 		var recoverPrimitive = dynamicSource
 			|| (!isNullablePrimitiveType(targetType)
@@ -13998,9 +14014,11 @@ class GoCompiler {
 				&& !isSharedArrayElementExpr(source)
 				&& nonNullPrimitiveExprGoType(source) == null
 				&& (exprBackedByAny(source) || shouldForceAnyCoerce(source.t, targetType)));
+		var recoverDynamic = isDynamicValueType(source.t) && !isAnonymousObjectType(targetType) && !isSharedArrayElementExpr(source)
+			&& !exprAlwaysTerminates(source);
 		return {
 			prefix: lowered.prefix,
-			expr: recoverPrimitive ? coerceAnyExprToType(lowered.expr, source.t, targetType, true) : lowered.expr,
+			expr: recoverPrimitive || recoverDynamic ? coerceAnyExprToType(lowered.expr, source.t, targetType, true) : lowered.expr,
 			isStringLike: lowered.isStringLike
 		};
 	}
