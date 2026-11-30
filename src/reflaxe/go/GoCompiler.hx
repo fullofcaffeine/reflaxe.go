@@ -357,6 +357,17 @@ class GoCompiler {
 	final requiredNativeMapTypePairs:Map<String, NativeMapTypePair>;
 	final requiredNativeResultElementTypes:Map<String, Bool>;
 	var requiresStringValueErrorResultNormalization:Bool;
+
+	/**
+		What: True once lowering emits a call to a `tryRecv` channel helper.
+		Why: The `tryRecv` helpers construct `go.Result` and `go.Error`. A channel
+		program that never calls `Chan.tryRecv` can lose `go.Result` to `--dce full`,
+		and helpers that name it would not build.
+		How: The `Chan.tryRecv` body and typed `tryRecv` calls set it; the helper
+		declarations include the `tryRecv` helpers only when it is set.
+	**/
+	var requiresGoChanTryRecvShims:Bool;
+
 	final externImportPaths:Map<String, Bool>;
 	final externImportPackages:Map<String, String>;
 	final reservedGoNames:Map<String, Bool> = [];
@@ -469,6 +480,7 @@ class GoCompiler {
 		requiredNativeMapTypePairs = new Map<String, NativeMapTypePair>();
 		requiredNativeResultElementTypes = new Map<String, Bool>();
 		requiresStringValueErrorResultNormalization = false;
+		requiresGoChanTryRecvShims = false;
 		externImportPaths = new Map<String, Bool>();
 		externImportPackages = new Map<String, String>();
 		usedExternClassPaths = new Map<String, Bool>();
@@ -622,6 +634,7 @@ class GoCompiler {
 		resetRequiredNativeMapTypePairs();
 		resetRequiredNativeResultElementTypes();
 		requiresStringValueErrorResultNormalization = false;
+		requiresGoChanTryRecvShims = false;
 		resetExternImportPaths();
 		buildStaticFunctionInfoTable(classes);
 		requiresTypeValueSupport = false;
@@ -2443,8 +2456,12 @@ class GoCompiler {
 				GoStmt.GoRaw("\treturn recvValue.Interface()"),
 				GoStmt.GoRaw("}"),
 				GoStmt.GoRaw("return defaultValue")
-			]),
-			GoDecl.GoFuncDecl("go__concurrency_tryRecv", null, [
+			])
+		];
+		// `tryRecv` constructs `go.Result`, which `--dce full` removes from a program
+		// that never calls `Chan.tryRecv`; see `requiresGoChanTryRecvShims`.
+		if (requiresGoChanTryRecvShims) {
+			decls.push(GoDecl.GoFuncDecl("go__concurrency_tryRecv", null, [
 				{
 					name: "channel",
 					typeName: "any"
@@ -2466,7 +2483,9 @@ class GoCompiler {
 				GoStmt.GoRaw("\treturn New_go___Result(recvValue.Interface(), nil)"),
 				GoStmt.GoRaw("}"),
 				GoStmt.GoRaw("return New_go___Result(nil, New_go___Error(hxrt.StringFromLiteral(\"empty\")))")
-			]),
+			]));
+		}
+		decls = decls.concat([
 			GoDecl.GoFuncDecl("go__concurrency_close", null, [
 				{
 					name: "channel",
@@ -2485,7 +2504,7 @@ class GoCompiler {
 					typeName: "func()"
 				}
 			], [], spawnBody)
-		];
+		]);
 		if (useTypedGoConcurrencySpecialization()) {
 			decls = decls.concat(lowerTypedGoConcurrencyShimDecls());
 		}
@@ -2600,36 +2619,38 @@ class GoCompiler {
 				])
 			]));
 
-			decls.push(GoDecl.GoFuncDecl(tryRecvName, null, [{name: "channel", typeName: "any"}], ["*go___Result"], [
-				GoStmt.GoSelect([
-					{
-						clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent("value"), GoExpr.GoIdent("received"),
-							GoExpr.GoRecvExpr(GoExpr.GoTypeAssert(GoExpr.GoIdent("channel"), chanType)), true),
-						body: [
-							GoStmt.GoIf(GoExpr.GoUnary("!", GoExpr.GoIdent("received")), [
+			if (requiresGoChanTryRecvShims) {
+				decls.push(GoDecl.GoFuncDecl(tryRecvName, null, [{name: "channel", typeName: "any"}], ["*go___Result"], [
+					GoStmt.GoSelect([
+						{
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent("value"), GoExpr.GoIdent("received"),
+								GoExpr.GoRecvExpr(GoExpr.GoTypeAssert(GoExpr.GoIdent("channel"), chanType)), true),
+							body: [
+								GoStmt.GoIf(GoExpr.GoUnary("!", GoExpr.GoIdent("received")), [
+									GoStmt.GoReturn(GoExpr.GoCall(GoExpr.GoIdent("New_go___Result"), [
+										GoExpr.GoNil,
+										GoExpr.GoCall(GoExpr.GoIdent("New_go___Error"), [
+											GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [GoExpr.GoStringLiteral("closed")])
+										])
+									]))
+								], null),
+								GoStmt.GoReturn(GoExpr.GoCall(GoExpr.GoIdent("New_go___Result"), [GoExpr.GoIdent("value"), GoExpr.GoNil]))
+							]
+						},
+						{
+							clause: GoSelectClause.GoSelectDefault,
+							body: [
 								GoStmt.GoReturn(GoExpr.GoCall(GoExpr.GoIdent("New_go___Result"), [
 									GoExpr.GoNil,
 									GoExpr.GoCall(GoExpr.GoIdent("New_go___Error"), [
-										GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [GoExpr.GoStringLiteral("closed")])
+										GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [GoExpr.GoStringLiteral("empty")])
 									])
 								]))
-							], null),
-							GoStmt.GoReturn(GoExpr.GoCall(GoExpr.GoIdent("New_go___Result"), [GoExpr.GoIdent("value"), GoExpr.GoNil]))
-						]
-					},
-					{
-						clause: GoSelectClause.GoSelectDefault,
-						body: [
-							GoStmt.GoReturn(GoExpr.GoCall(GoExpr.GoIdent("New_go___Result"), [
-								GoExpr.GoNil,
-								GoExpr.GoCall(GoExpr.GoIdent("New_go___Error"), [
-									GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [GoExpr.GoStringLiteral("empty")])
-								])
-							]))
-						]
-					}
-				])
-			]));
+							]
+						}
+					])
+				]));
+			}
 
 			decls.push(GoDecl.GoFuncDecl(closeName, null, [{name: "channel", typeName: "any"}], [], [
 				GoStmt.GoExprStmt(GoExpr.GoCall(GoExpr.GoIdent("close"), [GoExpr.GoTypeAssert(GoExpr.GoIdent("channel"), chanType)]))
@@ -8576,6 +8597,7 @@ class GoCompiler {
 
 		if (isStaticCall(callee, "Go", ["go"], "__chanTryRecv")) {
 			requireStdlibShimGroup("go_concurrency");
+			requiresGoChanTryRecvShims = true;
 			var channel = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoNil;
 			return {
 				expr: GoExpr.GoCall(GoExpr.GoIdent("go__concurrency_tryRecv"), [channel]),
@@ -9397,6 +9419,7 @@ class GoCompiler {
 					isStringLike: isStringType(returnType)
 				};
 			case "tryRecv":
+				requiresGoChanTryRecvShims = true;
 				return {
 					expr: GoExpr.GoCall(GoExpr.GoIdent(nativeChanShimName("go__concurrency_tryRecv", elementGoType)), [channelNative]),
 					isStringLike: false
