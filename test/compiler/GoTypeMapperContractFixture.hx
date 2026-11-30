@@ -51,6 +51,8 @@ class GoTypeMapperContractFixture<T:{x:Int}, U> {
 	public var anyMap:go.NativeAnyMap;
 	public var anyValue:go.NativeAny;
 	public var anySlice:go.NativeSlice<go.NativeAny>;
+	public var intPointer:go.NativePointer<Int>;
+	public var anyMapPointer:go.NativePointer<go.NativeAnyMap>;
 	public var nativeInt64:go.NativeInt64;
 	public var nativeUintptr:go.NativeUintptr;
 	public var nativeUint32:go.NativeUint32;

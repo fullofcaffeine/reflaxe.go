@@ -243,14 +243,21 @@ First-class `(T,error)` interop pattern:
 - Compiler lowering wraps the Go multi-return call into `go.Result<T>` automatically.
 - See `examples/interop_smoke` and `test/semantic_diff/go_value_error_result_contract`.
 
-Native scalar pointer destinations:
+Native pointer destinations:
 
 - Use `go.NativePointer<Int>`, `go.NativePointer<String>`, or
   `go.NativePointer<Bool>` when a Go API writes through `*int`, `*string`, or
   `*bool`. For example, `fmt.Sscan` accepts destinations through `...any`.
-- `NativePointer.of(value)` copies a scalar into its own addressable Go storage;
+- Use `go.NativePointer<go.NativeAnyMap>` (Go `*map[string]any`) when a Go
+  decoder such as `json.Unmarshal` fills a map through its address. See
+  [Reading native `any` data](#reading-native-any-data).
+- `NativePointer.of(value)` copies the value into its own addressable Go storage;
   `pointer.get()` reads the value after the native call. It does not change the
-  Haxe local that supplied the initial value. A String read is a detached snapshot.
+  Haxe local that supplied the initial value. A String read is a detached
+  snapshot. A native map is a Go reference, so the storage holds the same map:
+  a decoder that adds entries to a non-nil map adds them to that map, and one
+  that replaces the map, for example with nil for JSON `null`, changes only the
+  storage. Read the decoded map with `get()`.
 - Call `of` and `get` directly. Their method values, other element types, and
   nullable scalar elements are not supported. The `...any` extern parameter
   remains `haxe.Rest<Dynamic>` because that is the Go signature; this carrier
@@ -321,9 +328,69 @@ template.execute(writer, data);  // extern parameter typed go.NativeAny
   rejects other types, including `Null<T>`. A null carrier is not a Go zero
   value and fails with Go's nil pointer dereference. `ofValue` is an explicit
   call, not an implicit cast.
-- A `NativeAny` holds Go data only: pass it to Go, do not read it back as a
-  Haxe value. Call the constructors and `set` directly; method values are not
-  supported.
+- Call the constructors and the `NativeAnyMap` methods directly; method values
+  are not supported.
+
+#### Reading native `any` data
+
+Go decoders such as `encoding/json` and `gopkg.in/yaml.v3` fill a
+`map[string]interface{}`, and Go code reads it with a comma-ok index and a
+comma-ok type assertion. `go.NativeAnyMap` and `go.NativeAny` have the same
+reads, with typed results:
+
+| Go | Haxe | Result |
+| --- | --- | --- |
+| `var root map[string]interface{}` and `&root` | `NativePointer.of((null : NativeAnyMap))` | `go.NativePointer<go.NativeAnyMap>` (`*map[string]any`) |
+| `_, ok := m[key]` | `m.exists(key)` | `Bool`; true also for a stored nil |
+| `m[key]` | `m.get(key)` | `go.NativeAny`; Go nil for an absent key |
+| `s, ok := val.(string)` | `val.asString()` | `Null<String>`; null unless the value is a Go `string` |
+| `n, ok := val.(map[string]interface{})` | `val.asMap()` | `Null<go.NativeAnyMap>`; the stored map itself, not a copy |
+| `val == nil` | `val == null` | `Bool` |
+
+This port of a Go function that decodes JSON and reads one key has no
+`Dynamic` or `Any`:
+
+```haxe
+@:go.import("encoding/json") @:go.package("json")
+extern class JsonPkg {
+	// json.Unmarshal(data []byte, v any) error; Go accepts the map's address as v.
+	@:go.name("Unmarshal")
+	static function unmarshal(data:NativeSlice<NativeByte>, target:NativePointer<NativeAnyMap>):Null<NativeError>;
+}
+
+@:go.import("fmt") @:go.package("fmt")
+extern class FmtPkg {
+	// fmt.Sprint with one operand formats it with %v.
+	@:go.name("Sprint") static function sprint(value:NativeAny):String;
+}
+
+static function value(data:NativeSlice<NativeByte>, key:String):String {
+	final root = NativePointer.of((null : NativeAnyMap)); // var root map[string]interface{}
+	if (JsonPkg.unmarshal(data, root) != null)            // json.Unmarshal(data, &root)
+		return "";
+	final map = root.get();
+	if (!map.exists(key))                                 // val, ok := root[key]; if !ok
+		return "";
+	final found = map.get(key);
+	final text = found.asString();                        // if s, ok := val.(string); ok
+	return text != null ? text : FmtPkg.sprint(found);    // fmt.Sprintf("%v", val)
+}
+```
+
+- `exists` and `get` read a null (nil) map as an empty map, as Go does.
+  `set` on a nil map fails as in Go.
+- `get` gives the same Go nil for an absent key and for a stored nil, such as
+  JSON `null`; only `exists` tells them apart.
+- `asString` matches only the Go type `string`, as Go's assertion does. A
+  named string type such as `json.Number` gives null; format it, or bind its
+  Go methods through a precise extern.
+- `asMap` matches only `map[string]any`. `encoding/json` and `yaml.v3` store
+  nested objects with that type; a decoder that stores
+  `map[interface{}]interface{}` (such as `yaml.v2`) gives null.
+- A value of another Go type, such as `float64`, `bool` or `[]any`, has no
+  typed read yet. Format it with a Go API that takes a `go.NativeAny`, such as
+  `fmt.Sprint`, which prints `%v`.
+- See `test/snapshot/go_native/native_any_map_reads` for the full contract.
 
 ### Exact native scalar carriers
 

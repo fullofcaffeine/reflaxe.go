@@ -8448,7 +8448,7 @@ class GoCompiler {
 			return nativeScalarConversionCall;
 		}
 
-		var nativeAnyCall = lowerNativeAnyCall(callee, args);
+		var nativeAnyCall = lowerNativeAnyCall(callee, args, returnType);
 		if (nativeAnyCall != null) {
 			return nativeAnyCall;
 		}
@@ -8912,21 +8912,24 @@ class GoCompiler {
 	}
 
 	/**
-		What: Creates and reads the three admitted native scalar pointer carriers.
-		Why: Variadic Go APIs mutate destinations by pointer; ordinary Haxe scalars
-		are boxed by value and cannot receive those writes.
+		What: Creates and reads the admitted native pointer carriers: `*int`,
+		`*string`, `*bool` and `*map[string]any`.
+		Why: Variadic Go APIs mutate destinations by pointer, and Go decoders such
+		as `json.Unmarshal` fill a `*map[string]any`; ordinary Haxe values are
+		boxed by value and cannot receive those writes.
 		How: Copy the initial native value into an addressable Go parameter and
 		return its escaping pointer. Reads dereference it; String reads copy into
 		a new Haxe string carrier so later native writes do not mutate snapshots.
+		A native map is a reference, so its pointer starts with the same map.
 	**/
 	function lowerNativePointerCall(callee:TypedExpr, args:Array<TypedExpr>, returnType:Type):Null<LoweredExpr> {
 		if (isStaticCall(callee, "NativePointer", ["go"], "of")) {
 			if (args.length != 1)
-				Context.fatalError("go.NativePointer.of expects one scalar value", callee.pos);
+				Context.fatalError("go.NativePointer.of expects one value", callee.pos);
 			final elementType = GoTypeMapper.nativePointerElementType(returnType);
-			final nativeType = elementType == null ? null : GoTypeMapper.nativeScalarPointerElementGoType(elementType);
+			final nativeType = elementType == null ? null : GoTypeMapper.nativePointerElementGoType(elementType);
 			if (nativeType == null)
-				Context.fatalError("go.NativePointer supports only Int, String, and Bool", callee.pos);
+				Context.fatalError(GoTypeMapper.NATIVE_POINTER_ELEMENT_ERROR, callee.pos);
 			final lowered = lowerExprWithPrefix(args[0]);
 			final input = nativeType == "string" ? GoExpr.GoUnary(GoUnaryOperator.Dereference,
 				GoExpr.GoCall(GoExpr.GoIdent("hxrt.StdString"), [lowered.expr])) : lowered.expr;
@@ -8945,9 +8948,9 @@ class GoCompiler {
 					if (args.length != 0)
 						Context.fatalError("go.NativePointer.get expects no arguments", callee.pos);
 					final elementType = GoTypeMapper.nativePointerElementType(target.t);
-					final nativeType = elementType == null ? null : GoTypeMapper.nativeScalarPointerElementGoType(elementType);
+					final nativeType = elementType == null ? null : GoTypeMapper.nativePointerElementGoType(elementType);
 					if (nativeType == null)
-						Context.fatalError("go.NativePointer supports only Int, String, and Bool", callee.pos);
+						Context.fatalError(GoTypeMapper.NATIVE_POINTER_ELEMENT_ERROR, callee.pos);
 					final lowered = lowerExprWithPrefix(target);
 					final nativeValue = GoExpr.GoUnary(GoUnaryOperator.Dereference, lowered.expr);
 					final result = nativeType == "string" ? GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [nativeValue]) : nativeValue;
@@ -8961,30 +8964,45 @@ class GoCompiler {
 	}
 
 	/**
-		What: Lowers the `go.NativeAny` constructors and `go.NativeAnyMap.set`.
+		What: Lowers the `go.NativeAny` constructors and reads, and the
+		`go.NativeAnyMap` methods `set`, `get` and `exists`.
 		Why: Go APIs that read data through reflection, such as text/template and
 		encoding/json, must see the Go values that Go code would store in its
-		`map[string]any`, not Haxe carriers such as `*string`.
+		`map[string]any`, not Haxe carriers such as `*string`. Go decoders fill
+		such a map, and Haxe code reads it back the way Go code does.
 		How: `NativeAny` is an abstract over `Any`, so its value is a Go `any`.
 		`ofString` stores the Go string (`*hxrt.StdString(x)`), `ofFloat` a
 		`float64`, also for an untyped integer constant, `ofValue` the Go value
 		behind a pointer-backed `@:go.struct` or `@:go.valueType` extern carrier
 		(`*t`), and `nil` the nil interface; the other constructors already hold
 		their Go value. `ofValue` accepts any Haxe type, so its argument type is
-		checked here. `set` in
-		an expression position assigns inside a function literal; a statement
-		`set` is lowered by `lowerNativeAnyMapSet` directly.
+		checked here. `asString` and `asMap` are Go type assertions (see
+		`lowerNativeAnyRead`). `set` in an expression position assigns inside a
+		function literal; a statement `set` is lowered by `lowerNativeAnyMapSet`
+		directly. `get` and `exists` are Go map index reads (see
+		`lowerNativeAnyMapRead`).
 	**/
-	function lowerNativeAnyCall(callee:TypedExpr, args:Array<TypedExpr>):Null<LoweredExpr> {
-		if (nativeAnyMapSetTarget(callee) != null) {
-			return {
-				expr: GoExpr.GoCall(GoExpr.GoFuncLiteral([], [], lowerNativeAnyMapSet(callee, args)), []),
-				isStringLike: false
+	function lowerNativeAnyCall(callee:TypedExpr, args:Array<TypedExpr>, returnType:Type):Null<LoweredExpr> {
+		final mapCall = nativeAnyMapCall(callee);
+		if (mapCall != null) {
+			return switch (mapCall.method) {
+				case "set":
+					{
+						expr: GoExpr.GoCall(GoExpr.GoFuncLiteral([], [], lowerNativeAnyMapSet(callee, args)), []),
+						isStringLike: false
+					};
+				case "get" | "exists":
+					lowerNativeAnyMapRead(mapCall.target, mapCall.method, args, returnType, callee.pos);
+				case _:
+					null;
 			};
 		}
 		final constructor = nativeAnyConstructorName(callee);
 		if (constructor == null) {
 			return null;
+		}
+		if (constructor == "asString" || constructor == "asMap") {
+			return lowerNativeAnyRead(constructor, args, returnType, callee.pos);
 		}
 		if (constructor == "nil") {
 			if (args.length != 0)
@@ -9070,15 +9088,65 @@ class GoCompiler {
 		return classType.pack.join(".") == "go._NativeAny" && classType.name == "NativeAny_Impl_";
 	}
 
-	/** Returns the map of a direct `go.NativeAnyMap.set` call, or null. */
-	function nativeAnyMapSetTarget(callee:TypedExpr):Null<TypedExpr> {
+	/** Returns the map and the method name of a direct `go.NativeAnyMap` method call, or null. */
+	function nativeAnyMapCall(callee:TypedExpr):Null<{target:TypedExpr, method:String}> {
 		return switch (callee.expr) {
-			case TField(target, FInstance(_, _, field)) if (field.get().name == "set" && GoTypeMapper.isNativeAnyMapType(target.t)):
-				target;
+			case TField(target, FInstance(_, _, field)) if (GoTypeMapper.isNativeAnyMapType(target.t)):
+				{target: target, method: field.get().name};
 			case TMeta(_, inner) | TParenthesis(inner):
-				nativeAnyMapSetTarget(inner);
+				nativeAnyMapCall(inner);
 			case _:
 				null;
+		};
+	}
+
+	/** Returns the map of a direct `go.NativeAnyMap.set` call, or null. */
+	function nativeAnyMapSetTarget(callee:TypedExpr):Null<TypedExpr> {
+		final call = nativeAnyMapCall(callee);
+		return call != null && call.method == "set" ? call.target : null;
+	}
+
+	/**
+		What: Lowers the map, the Go string key and, for `set`, the value of one
+		`go.NativeAnyMap` call, with the statements that must run before them.
+		Why: Haxe evaluates the receiver and the arguments in source order. When a
+		later operand needs statements first, an earlier operand read after those
+		statements could see a changed value.
+		How: Lower the operands in source order. When a later operand has
+		statements, bind the earlier operands to locals before those statements.
+	**/
+	function lowerNativeAnyMapOperands(target:TypedExpr, key:TypedExpr, value:Null<TypedExpr>):{
+		prefix:Array<GoStmt>,
+		map:GoExpr,
+		key:GoExpr,
+		value:Null<GoExpr>
+	} {
+		final map = lowerExprWithPrefix(target);
+		final loweredKey = lowerExprWithPrefix(key);
+		final loweredValue = value == null ? null : lowerExprWithPrefix(value);
+		final valuePrefix = loweredValue == null ? [] : loweredValue.prefix;
+		final statements = map.prefix.copy();
+		var mapExpr = map.expr;
+		var keyExpr = nativeGoStringValue(loweredKey.expr);
+		if (loweredKey.prefix.length > 0 || valuePrefix.length > 0) {
+			final mapName = freshTempName("hx_native_map");
+			statements.push(GoStmt.GoVarDecl(mapName, "map[string]any", mapExpr, true));
+			mapExpr = GoExpr.GoIdent(mapName);
+		}
+		for (statement in loweredKey.prefix)
+			statements.push(statement);
+		if (valuePrefix.length > 0) {
+			final keyName = freshTempName("hx_native_key");
+			statements.push(GoStmt.GoVarDecl(keyName, "string", keyExpr, true));
+			keyExpr = GoExpr.GoIdent(keyName);
+		}
+		for (statement in valuePrefix)
+			statements.push(statement);
+		return {
+			prefix: statements,
+			map: mapExpr,
+			key: keyExpr,
+			value: loweredValue == null ? null : loweredValue.expr
 		};
 	}
 
@@ -9087,36 +9155,79 @@ class GoCompiler {
 		assignment `map[key] = value`, with the key as a Go string.
 		Why: Go has no map-set call, and an assignment is a statement, so the
 		ordinary call lowering cannot express it.
-		How: Lower the map, the key and the value in source order. When a later
-		operand needs statements first, bind the earlier operands to locals so
-		they still run first.
+		How: Lower the operands in source order (`lowerNativeAnyMapOperands`),
+		then assign.
 	**/
 	function lowerNativeAnyMapSet(callee:TypedExpr, args:Array<TypedExpr>):Array<GoStmt> {
 		final target = nativeAnyMapSetTarget(callee);
 		if (target == null || args.length != 2)
 			Context.fatalError("go.NativeAnyMap.set expects one key and one value", callee.pos);
-		final map = lowerExprWithPrefix(target);
-		final key = lowerExprWithPrefix(args[0]);
-		final value = lowerExprWithPrefix(args[1]);
-		final statements = map.prefix.copy();
-		var mapExpr = map.expr;
-		var keyExpr = nativeGoStringValue(key.expr);
-		if (key.prefix.length > 0 || value.prefix.length > 0) {
+		final operands = lowerNativeAnyMapOperands(target, args[0], args[1]);
+		return operands.prefix.concat([GoStmt.GoAssign(GoExpr.GoIndex(operands.map, operands.key), operands.value)]);
+	}
+
+	/**
+		What: Lowers `map.get(key)` and `map.exists(key)` on a `go.NativeAnyMap`.
+		Why: A Go map has no methods. Go code reads an entry with the index
+		expression `map[key]`, which gives the nil interface for an absent key,
+		and tests presence with the comma-ok form `_, ok := map[key]`, which is a
+		statement. A stored nil and an absent key read the same value, so only
+		the comma-ok form tells them apart.
+		How: `get` is the index expression. `exists` passes the map and the key to
+		a function literal that runs the comma-ok read and returns `ok`. Both read
+		a nil map as an empty map, as Go does.
+	**/
+	function lowerNativeAnyMapRead(target:TypedExpr, method:String, args:Array<TypedExpr>, returnType:Type, pos:Position):LoweredExpr {
+		if (args.length != 1)
+			Context.fatalError("go.NativeAnyMap." + method + " expects one key", pos);
+		final operands = lowerNativeAnyMapOperands(target, args[0], null);
+		final read = if (method == "get") {
+			GoExpr.GoIndex(operands.map, operands.key);
+		} else {
 			final mapName = freshTempName("hx_native_map");
-			statements.push(GoStmt.GoVarDecl(mapName, "map[string]any", mapExpr, true));
-			mapExpr = GoExpr.GoIdent(mapName);
-		}
-		for (statement in key.prefix)
-			statements.push(statement);
-		if (value.prefix.length > 0) {
 			final keyName = freshTempName("hx_native_key");
-			statements.push(GoStmt.GoVarDecl(keyName, "string", keyExpr, true));
-			keyExpr = GoExpr.GoIdent(keyName);
-		}
-		for (statement in value.prefix)
-			statements.push(statement);
-		statements.push(GoStmt.GoAssign(GoExpr.GoIndex(mapExpr, keyExpr), value.expr));
-		return statements;
+			final foundName = freshTempName("hx_native_found");
+			GoExpr.GoCall(GoExpr.GoFuncLiteral([{name: mapName, typeName: "map[string]any"}, {name: keyName, typeName: "string"}], ["bool"], [
+				GoStmt.GoMultiAssign(["_", foundName], GoExpr.GoIndex(GoExpr.GoIdent(mapName), GoExpr.GoIdent(keyName)), true),
+				GoStmt.GoReturn(GoExpr.GoIdent(foundName))
+			]), [operands.map, operands.key]);
+		};
+		return materializeExprWithPrefix({prefix: operands.prefix, expr: read, isStringLike: false}, returnType);
+	}
+
+	/**
+		What: Lowers the `go.NativeAny` reads `value.asString()` and
+		`value.asMap()`.
+		Why: Go code narrows an `any` with a type assertion such as
+		`s, ok := val.(string)`. Haxe has no such assertion for a Go value, and a
+		Haxe String is a `*string` carrier, not a Go `string`.
+		How: Pass the value to a function literal that runs the comma-ok
+		assertion. `asString` returns the address of a copy of the Go string, which
+		is a Haxe String, or nil when the value is not a Go `string`. `asMap`
+		returns the asserted `map[string]any`, or the nil map, which is Haxe null;
+		the map is the stored map itself, not a copy.
+	**/
+	function lowerNativeAnyRead(method:String, args:Array<TypedExpr>, returnType:Type, pos:Position):LoweredExpr {
+		if (args.length != 1)
+			Context.fatalError("go.NativeAny." + method + " expects no arguments", pos);
+		final value = lowerExprWithPrefix(args[0]);
+		final valueName = freshTempName("hx_native_any");
+		final read = if (method == "asString") {
+			final textName = freshTempName("hx_native_string");
+			final okName = freshTempName("hx_native_ok");
+			GoExpr.GoCall(GoExpr.GoFuncLiteral([{name: valueName, typeName: "any"}], ["*string"], [
+				GoStmt.GoMultiAssign([textName, okName], GoExpr.GoTypeAssert(GoExpr.GoIdent(valueName), "string"), true),
+				GoStmt.GoIf(GoExpr.GoUnary(GoUnaryOperator.LogicalNot, GoExpr.GoIdent(okName)), [GoStmt.GoReturn(GoExpr.GoNil)], null),
+				GoStmt.GoReturn(GoExpr.GoUnary(GoUnaryOperator.AddressOf, GoExpr.GoIdent(textName)))
+			]), [value.expr]);
+		} else {
+			final mapName = freshTempName("hx_native_map");
+			GoExpr.GoCall(GoExpr.GoFuncLiteral([{name: valueName, typeName: "any"}], ["map[string]any"], [
+				GoStmt.GoMultiAssign([mapName, "_"], GoExpr.GoTypeAssert(GoExpr.GoIdent(valueName), "map[string]any"), true),
+				GoStmt.GoReturn(GoExpr.GoIdent(mapName))
+			]), [value.expr]);
+		};
+		return materializeExprWithPrefix({prefix: value.prefix, expr: read, isStringLike: method == "asString"}, returnType);
 	}
 
 	/**

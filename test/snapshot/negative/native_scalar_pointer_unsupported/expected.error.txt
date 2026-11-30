@@ -1,1 +1,1 @@
-go.NativePointer supports only Int, String, and Bool
+go.NativePointer supports only Int, String, Bool, and go.NativeAnyMap

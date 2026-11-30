@@ -22,9 +22,13 @@ package go;
 	Call them directly; method values are not supported. A null String becomes
 	"null", as it does at every Go `string` parameter; use `nil()` for Go `nil`.
 
-	A `NativeAny` holds Go data only. Pass it to Go; do not read it back as a
-	Haxe value. A `Dynamic` value unifies with this type without conversion and
-	keeps its Haxe carrier, so convert typed values instead of passing Dynamic.
+	A `NativeAny` holds Go data. Read it back only through its typed reads:
+	`asString` and `asMap` narrow it as Go's comma-ok type assertion does, and
+	give null for any other Go type. Format any other value with a Go API, such
+	as an extern over `fmt.Sprint` that takes a `NativeAny`. Compare it with
+	null to test for Go nil. A `Dynamic` value unifies with this type without
+	conversion and keeps its Haxe carrier, so convert typed values instead of
+	passing Dynamic; a Haxe String in a `Dynamic` is not a Go `string`.
 	`Any` is the honest storage for a Go `any`, and it stays inside this
 	explicit go.* boundary.
 **/
@@ -74,4 +78,32 @@ abstract NativeAny(Any) {
 
 	/** The Go nil interface, as Go code stores `nil` in a map. */
 	public static extern function nil():NativeAny;
+
+	/**
+		The Go `string` that this value holds, as a Haxe String, or null when it
+		holds any other Go type or Go nil.
+
+		Why: Go code narrows an `any` with `s, ok := val.(string)`. A Haxe String
+		is a `*string` carrier, not a Go `string`, so a Haxe cast or
+		`Std.isOfType` cannot answer for Go data.
+
+		How: The compiler lowers the call to that comma-ok type assertion and
+		returns a copy of the string. As in Go, only the type `string` matches:
+		a named string type such as `json.Number` gives null.
+	**/
+	public extern function asString():Null<String>;
+
+	/**
+		The Go `map[string]any` that this value holds, or null when it holds any
+		other Go type or Go nil.
+
+		Why: Go decoders such as `encoding/json` and `gopkg.in/yaml.v3` store a
+		nested object as a `map[string]interface{}` inside the outer map, and Go
+		code reads it with `m, ok := val.(map[string]interface{})`.
+
+		How: The compiler lowers the call to that comma-ok type assertion. The
+		result is the stored map itself, not a copy, so `set` on it changes the
+		nested map. A nil map stored in the value also gives null.
+	**/
+	public extern function asMap():Null<NativeAnyMap>;
 }

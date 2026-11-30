@@ -261,6 +261,8 @@ class GoTypeMapperContract {
 		require(goType(get(fixture, "anyMap")) == "map[string]any", "go.NativeAnyMap carrier");
 		require(goType(get(fixture, "anyValue")) == "any", "go.NativeAny carrier");
 		require(goType(get(fixture, "anySlice")) == "[]any", "go.NativeSlice<go.NativeAny> carrier");
+		require(goType(get(fixture, "intPointer")) == "*int", "go.NativePointer<Int> carrier");
+		require(goType(get(fixture, "anyMapPointer")) == "*map[string]any", "go.NativePointer<go.NativeAnyMap> carrier");
 		for (field => expected in [
 			"nativeInt64" => {carrier: "NativeInt64", goType: "int64"},
 			"nativeUintptr" => {carrier: "NativeUintptr", goType: "uintptr"},
