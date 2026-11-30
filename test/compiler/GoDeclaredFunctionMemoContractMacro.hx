@@ -27,5 +27,25 @@ class GoDeclaredFunctionMemoContractMacro {
 			});
 		return fields;
 	}
+
+	/**
+		Adds `public function shared(step:Int = value)`, an `override` when
+		`isOverride` is true, at one position that is the same in every class it
+		builds and differs from the position of `addMade`.
+	**/
+	public static function addShared(value:Int, isOverride:Bool):Array<Field> {
+		final fields = Context.getBuildFields();
+		fields.push({
+			name: "shared",
+			access: isOverride ? [APublic, AOverride] : [APublic],
+			pos: Context.makePosition({file: "GoDeclaredFunctionMemoContractMacro.hx", min: 2, max: 3}),
+			kind: FFun({
+				args: [{name: "step", type: macro :Int, value: macro $v{value}}],
+				ret: macro :Int,
+				expr: macro return step * $v{value}
+			})
+		});
+		return fields;
+	}
 	#end
 }

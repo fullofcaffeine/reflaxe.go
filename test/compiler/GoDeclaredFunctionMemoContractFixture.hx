@@ -40,6 +40,22 @@ class MemoChild extends GoDeclaredFunctionMemoContractFixture {
 	}
 }
 
+/** Inherits `apply` from `MemoChild` and `hook` and `count` from the base class without declaring them. */
+class MemoGrandChild extends MemoChild {}
+
+/** Gets a generated instance `shared` at the same position as the override in `MemoSharedOverride`. */
+@:build(GoDeclaredFunctionMemoContractMacro.addShared(12, false))
+class MemoSharedBase {
+	public function new() {}
+}
+
+/** Overrides the generated `shared` of `MemoSharedBase` with a generated `shared` at the same position. */
+@:build(GoDeclaredFunctionMemoContractMacro.addShared(13, true))
+class MemoSharedOverride extends MemoSharedBase {}
+
+/** Inherits the override of `shared` from `MemoSharedOverride` without declaring it. */
+class MemoSharedViewer extends MemoSharedOverride {}
+
 /** Two overloads share their class and name. */
 class MemoOverloads {
 	public overload extern inline static function pick(value:Int, step:Int = 6):Int {

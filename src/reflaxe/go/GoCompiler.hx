@@ -344,7 +344,7 @@ class GoCompiler {
 	final outputIdentity:GoOutputIdentity;
 	final staticFunctionInfos:Map<String, FunctionInfo>;
 
-	/** Declared functions of callees and static methods, decoded once per method; see `GoDeclaredFunctionMemo`. */
+	/** Declared functions of callees and of the methods that class lowering emits, decoded once per method; see `GoDeclaredFunctionMemo`. */
 	final declaredFunctions:GoDeclaredFunctionMemo;
 
 	final localFunctionScopes:Array<Map<String, FunctionInfo>>;
@@ -2984,7 +2984,7 @@ class GoCompiler {
 					});
 				case FMethod(_):
 					if (field.name != "new") {
-						var methodFunc = unwrapFunction(field.expr());
+						var methodFunc = declaredFunctions.get(classType, field);
 						if (methodFunc != null) {
 							instanceMethods.push({
 								name: field.name,
@@ -3082,7 +3082,7 @@ class GoCompiler {
 					var loweredValue = valueExpr == null ? null : lowerStaticInitializer(valueExpr, field.type);
 					decls.push(GoDecl.GoGlobalVarDecl(symbol, scalarGoType(field.type), loweredValue));
 				case FMethod(_):
-					var func = unwrapFunction(field.expr());
+					var func = declaredFunctions.get(classType, field);
 					if (func != null) {
 						decls.push(lowerFunctionDecl(symbol, func, null, classType.module, field.type));
 					}
@@ -3520,7 +3520,7 @@ class GoCompiler {
 						if (field.name == "new") {
 							continue;
 						}
-						var methodFunc = unwrapFunction(field.expr());
+						var methodFunc = declaredFunctions.get(current, field);
 						if (methodFunc == null) {
 							continue;
 						}
@@ -7506,8 +7506,9 @@ class GoCompiler {
 					break;
 				}
 		}
+		// `sourceClass` declares or inherits `field`; see `GoDeclaredFunctionMemo` for that key.
 		var value = isOrdinaryMethod(field) ? lowerBoundFunctionValue(source, sourceClass, sourceType, field.name, selector,
-			unwrapFunction(field.expr())) : GoExpr.GoSelector(source, selector);
+			declaredFunctions.get(sourceClass, field)) : GoExpr.GoSelector(source, selector);
 		if (isDynamicMethod(field))
 			value = GoExpr.GoCall(GoExpr.GoIdent("hxrt.ReadDynamicFunction"), [value]);
 

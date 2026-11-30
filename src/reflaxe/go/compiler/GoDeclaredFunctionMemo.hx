@@ -11,24 +11,33 @@ import haxe.macro.Type.TFunc;
 	method: the `TFunc` that the `decode` function given to the constructor
 	returns for it, or null.
 
-	Why: `GoCompiler.resolveFunctionInfo` reads the declared function of the
-	callee of every call to apply source default arguments, and
-	`buildStaticFunctionInfoTable` reads every static method of the project. Each
-	read decoded the whole method body with `ClassField.expr()`, also when the
-	static table already held the answer. On the BeadsHX bootstrap compile that
-	was 9,090 calls and 8,413 decoded bodies, 2.1-2.5 s of the compile. Reflaxe
-	compiles after typing, filters, and DCE are finished, so the typed AST of a
-	method does not change during the compilation, and its first decode gives the
-	answer of every later one.
+	Why: `ClassField.expr()` decodes the whole method body from the Haxe
+	compiler again on every call. `GoCompiler.resolveFunctionInfo` reads the
+	declared function of the callee of every call to apply source default
+	arguments, and `buildStaticFunctionInfoTable` reads every static method of
+	the project. Class lowering then read every method again: the body of each
+	static and instance method it emits, each method of a class and of all its
+	superclasses for the class's dispatch interface, and each method that
+	structural lowering binds. On the BeadsHX bootstrap compile the callee
+	lookups decoded 8,413 bodies before they used this memo, and class lowering
+	decoded 4,720 more before it did. Reflaxe compiles after typing, filters, and DCE are finished, so the typed
+	AST of a method does not change during the compilation, and its first
+	decode gives the answer of every later one.
 
-	How: A method is identified by its declaring class (module and name), its
-	name, and the offsets of its source position. A static and an instance field
-	of one class cannot share a name, and overloads (`overload extern inline`)
-	share their class and name but not their position in the class's file, so two
-	methods never share a key, also when a macro generates them at one position. The first `get` for a key
+	How: A method is identified by the class it is asked through (module and
+	name), its name, and the offsets of its source position. That class is the
+	one that declares the method, or, for structural lowering, a class that
+	inherits it: looking a name up in a class's own fields and then in its
+	superclasses always finds the same field. A static and an instance field of
+	one class cannot share a name, also when the instance field is inherited,
+	and overloads (`overload extern inline`) share their class and name but not
+	their position in the class's file, so two methods never share a key, also
+	when a macro generates them at one position. The first `get` for a key
 	decodes the field and keeps the result, also null; later calls return the
 	kept result. The kept `TFunc` objects are shared, so callers must only read
-	them, as `GoCompiler` does.
+	them, as `GoCompiler` does: lowering names locals by their variable ids,
+	which are the same in every decode of a method, and never changes the
+	typed AST it reads.
 **/
 class GoDeclaredFunctionMemo {
 	final decode:ClassField->Null<TFunc>;
@@ -38,7 +47,7 @@ class GoDeclaredFunctionMemo {
 		this.decode = decode;
 	}
 
-	/** The declared function of `field`, a static or instance field declared by `owner`. */
+	/** The declared function of `field`, a static or instance field that `owner` declares or inherits. */
 	public function get(owner:ClassType, field:ClassField):Null<TFunc> {
 		final key = keyOf(owner, field);
 		if (functions.exists(key)) {
