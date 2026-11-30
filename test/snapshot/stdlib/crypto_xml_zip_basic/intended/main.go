@@ -121,12 +121,6 @@ func hxrt_typeCreateEmpty__haxe__iterators__ArrayIterator() *haxe__iterators__Ar
 	return instance
 }
 
-func hxrt_typeCreateEmpty__haxe__iterators__MapKeyValueIterator() *haxe__iterators__MapKeyValueIterator {
-	instance := &haxe__iterators__MapKeyValueIterator{}
-	instance.__hx_this = instance
-	return instance
-}
-
 func hxrt_typeCreateEmpty__haxe__iterators__StringIterator() *haxe__iterators__StringIterator {
 	instance := &haxe__iterators__StringIterator{}
 	instance.__hx_this = instance
@@ -351,8 +345,6 @@ func hxrt_typeCreateClassInstance(className string, args []any) (any, bool) {
 		return nil, false
 	case "haxe.iterators.ArrayIterator":
 		return hxrt_typeCallAny(New_haxe__iterators__ArrayIterator, args)
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt_typeCallAny(New_haxe__iterators__MapKeyValueIterator, args)
 	case "haxe.iterators.StringIterator":
 		return hxrt_typeCallAny(New_haxe__iterators__StringIterator, args)
 	case "haxe.iterators.StringKeyValueIterator":
@@ -392,8 +384,6 @@ func hxrt_typeCreateClassEmptyInstance(className string) (any, bool) {
 		return hxrt_typeCreateEmpty__haxe__io__Bytes(), true
 	case "haxe.iterators.ArrayIterator":
 		return hxrt_typeCreateEmpty__haxe__iterators__ArrayIterator(), true
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt_typeCreateEmpty__haxe__iterators__MapKeyValueIterator(), true
 	case "haxe.iterators.StringIterator":
 		return hxrt_typeCreateEmpty__haxe__iterators__StringIterator(), true
 	case "haxe.iterators.StringKeyValueIterator":
@@ -782,11 +772,6 @@ func Type_getClass(o any) any {
 			return nil
 		}
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral("haxe.iterators.ArrayIterator")}
-	case *haxe__iterators__MapKeyValueIterator:
-		if value == nil {
-			return nil
-		}
-		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral("haxe.iterators.MapKeyValueIterator")}
 	case *haxe__iterators__StringIterator:
 		if value == nil {
 			return nil
@@ -915,8 +900,6 @@ func Type_getSuperClass(c any) any {
 		return nil
 	case "haxe.iterators.ArrayIterator":
 		return nil
-	case "haxe.iterators.MapKeyValueIterator":
-		return nil
 	case "haxe.iterators.StringIterator":
 		return nil
 	case "haxe.iterators.StringKeyValueIterator":
@@ -996,8 +979,6 @@ func Type_getClassFields(c any) *hxrt.Array {
 		return hxrt.NewArray(hxrt.StringFromLiteral("doubleToI64"), hxrt.StringFromLiteral("floatToI32"), hxrt.StringFromLiteral("i32ToFloat"), hxrt.StringFromLiteral("i64ToDouble"))
 	case "haxe.iterators.ArrayIterator":
 		return hxrt.NewArray()
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt.NewArray()
 	case "haxe.iterators.StringIterator":
 		return hxrt.NewArray()
 	case "haxe.iterators.StringKeyValueIterator":
@@ -1069,8 +1050,6 @@ func Type_getInstanceFields(c any) *hxrt.Array {
 		return hxrt.NewArray()
 	case "haxe.iterators.ArrayIterator":
 		return hxrt.NewArray(hxrt.StringFromLiteral("array"), hxrt.StringFromLiteral("current"), hxrt.StringFromLiteral("hasNext"), hxrt.StringFromLiteral("next"))
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt.NewArray(hxrt.StringFromLiteral("hasNext"), hxrt.StringFromLiteral("keys"), hxrt.StringFromLiteral("map"), hxrt.StringFromLiteral("next"))
 	case "haxe.iterators.StringIterator":
 		return hxrt.NewArray(hxrt.StringFromLiteral("hasNext"), hxrt.StringFromLiteral("next"), hxrt.StringFromLiteral("offset"), hxrt.StringFromLiteral("s"))
 	case "haxe.iterators.StringKeyValueIterator":
@@ -1149,8 +1128,6 @@ func Type_resolveClass(name *string) any {
 	case "haxe.io.FPHelper":
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
 	case "haxe.iterators.ArrayIterator":
-		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
-	case "haxe.iterators.MapKeyValueIterator":
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
 	case "haxe.iterators.StringIterator":
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
@@ -1616,8 +1593,6 @@ func hx_is_of_type_token(hx_value any, hx_type any) bool {
 			return hx_is_nominal_haxe__io__Bytes(hx_value)
 		case "haxe.iterators.ArrayIterator":
 			return hx_is_nominal_haxe__iterators__ArrayIterator(hx_value)
-		case "haxe.iterators.MapKeyValueIterator":
-			return hx_is_nominal_haxe__iterators__MapKeyValueIterator(hx_value)
 		case "haxe.iterators.StringIterator":
 			return hx_is_nominal_haxe__iterators__StringIterator(hx_value)
 		case "haxe.iterators.StringKeyValueIterator":
@@ -1729,39 +1704,6 @@ func hx_recover_callable_b9d17ba0(value any) *hxrt.Function[func() *string] {
 				}
 				return hx_value_5.(*string)
 			}(hxrt.FunctionCall(source)())
-		})
-	default:
-		hxrt.Throw(hxrt.StringFromLiteral("Invalid function value"))
-		return nil
-	}
-}
-
-func hx_recover_callable_c5309b43(value any) *hxrt.Function[func() any] {
-	if value == nil {
-		return nil
-	}
-	switch exact := value.(type) {
-	case *hxrt.Function[func() any]:
-		return exact
-	}
-	origin := hxrt.FunctionOrigin(value)
-	if origin == nil {
-		return nil
-	}
-	switch source := origin.(type) {
-	case *hxrt.Function[func() bool]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() any]:
-		return source
-	case *hxrt.Function[func() *string]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() hxrt.Anonymous]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
 		})
 	default:
 		hxrt.Throw(hxrt.StringFromLiteral("Invalid function value"))
@@ -1950,16 +1892,6 @@ func hx_is_nominal_haxe__iterators__ArrayIterator(value any) bool {
 	value = hxrt.ObjectSource(value)
 	switch source := value.(type) {
 	case *haxe__iterators__ArrayIterator:
-		return (source != nil)
-	default:
-		return false
-	}
-}
-
-func hx_is_nominal_haxe__iterators__MapKeyValueIterator(value any) bool {
-	value = hxrt.ObjectSource(value)
-	switch source := value.(type) {
-	case *haxe__iterators__MapKeyValueIterator:
 		return (source != nil)
 	default:
 		return false

@@ -263,191 +263,145 @@ func hx_structural_recover(value any) hxrt.Anonymous {
 				return false
 			})
 		}(source)
-	case *haxe__iterators__MapKeyValueIterator:
-		return func(hx_structural_source_21 *haxe__iterators__MapKeyValueIterator) hxrt.Anonymous {
+	case *haxe__ds__IntMap:
+		return func(hx_structural_source_21 *haxe__ds__IntMap) hxrt.Anonymous {
 			return hxrt.NewAnonymousView(hx_structural_source_21, func(name string) hxrt.AnonymousField {
 				switch name {
-				case "map":
-					return hxrt.AnonymousField{Value: hx_structural_source_21.map_, Found: true}
-				case "keys":
-					return hxrt.AnonymousField{Value: hx_structural_source_21.keys, Found: true}
-				case "hasNext":
-					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() bool] {
-						hx_receiver_24 := hx_structural_source_21
-						return hxrt.BoundFunction(func() bool {
-							return hx_receiver_24.__hx_this.hasNext()
-						}, func() any {
-							return hx_receiver_24.__hx_this
-						}, "hasNext")
-					}(), Found: true}
-				case "next":
-					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() hxrt.Anonymous] {
-						hx_receiver_25 := hx_structural_source_21
-						return hxrt.BoundFunction(func() hxrt.Anonymous {
-							return hx_receiver_25.__hx_this.next()
-						}, func() any {
-							return hx_receiver_25.__hx_this
-						}, "next")
-					}(), Found: true}
-				}
-				return hxrt.AnonymousField{}
-			}, func(name string, incoming any) bool {
-				switch name {
-				case "map":
-					hx_structural_source_21.map_ = func(hx_value_22 any) haxe__IMap {
-						if hx_value_22 == nil {
-							var hx_zero_23 haxe__IMap
-							return hx_zero_23
-						}
-						return hx_value_22.(haxe__IMap)
-					}(hxrt.ObjectSource(incoming))
-					return true
-				case "keys":
-					hx_structural_source_21.keys = hx_structural_recover(incoming)
-					return true
-				}
-				return false
-			})
-		}(source)
-	case *haxe__ds__IntMap:
-		return func(hx_structural_source_26 *haxe__ds__IntMap) hxrt.Anonymous {
-			return hxrt.NewAnonymousView(hx_structural_source_26, func(name string) hxrt.AnonymousField {
-				switch name {
 				case "h":
-					return hxrt.AnonymousField{Value: hx_structural_source_26.h, Found: true}
+					return hxrt.AnonymousField{Value: hx_structural_source_21.h, Found: true}
 				case "set":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(int, any)] {
-						hx_receiver_29 := hx_structural_source_26
+						hx_receiver_24 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key int, value any) {
-							hx_receiver_29.__hx_this.set(key, value)
+							hx_receiver_24.__hx_this.set(key, value)
 						}, func() any {
-							return hx_receiver_29.__hx_this
+							return hx_receiver_24.__hx_this
 						}, "set")
 					}(), Found: true}
 				case "get":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(int) any] {
-						hx_receiver_30 := hx_structural_source_26
+						hx_receiver_25 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key int) any {
-							return hx_receiver_30.__hx_this.get(key)
+							return hx_receiver_25.__hx_this.get(key)
 						}, func() any {
-							return hx_receiver_30.__hx_this
+							return hx_receiver_25.__hx_this
 						}, "get")
 					}(), Found: true}
 				case "exists":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(int) bool] {
-						hx_receiver_31 := hx_structural_source_26
+						hx_receiver_26 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key int) bool {
-							return hx_receiver_31.__hx_this.exists(key)
+							return hx_receiver_26.__hx_this.exists(key)
 						}, func() any {
-							return hx_receiver_31.__hx_this
+							return hx_receiver_26.__hx_this
 						}, "exists")
 					}(), Found: true}
 				case "remove":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(int) bool] {
-						hx_receiver_32 := hx_structural_source_26
+						hx_receiver_27 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key int) bool {
-							return hx_receiver_32.__hx_this.remove(key)
+							return hx_receiver_27.__hx_this.remove(key)
 						}, func() any {
-							return hx_receiver_32.__hx_this
+							return hx_receiver_27.__hx_this
 						}, "remove")
 					}(), Found: true}
 				case "keys":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() hxrt.Anonymous] {
-						hx_receiver_33 := hx_structural_source_26
+						hx_receiver_28 := hx_structural_source_21
 						return hxrt.BoundFunction(func() hxrt.Anonymous {
-							return hx_receiver_33.__hx_this.keys()
+							return hx_receiver_28.__hx_this.keys()
 						}, func() any {
-							return hx_receiver_33.__hx_this
+							return hx_receiver_28.__hx_this
 						}, "keys")
 					}(), Found: true}
 				case "iterator":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() hxrt.Anonymous] {
-						hx_receiver_34 := hx_structural_source_26
+						hx_receiver_29 := hx_structural_source_21
 						return hxrt.BoundFunction(func() hxrt.Anonymous {
-							return hx_receiver_34.__hx_this.iterator()
+							return hx_receiver_29.__hx_this.iterator()
 						}, func() any {
-							return hx_receiver_34.__hx_this
+							return hx_receiver_29.__hx_this
 						}, "iterator")
 					}(), Found: true}
 				case "keyValueIterator":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() hxrt.Anonymous] {
-						hx_receiver_35 := hx_structural_source_26
+						hx_receiver_30 := hx_structural_source_21
 						return hxrt.BoundFunction(func() hxrt.Anonymous {
-							return hx_receiver_35.__hx_this.keyValueIterator()
+							return hx_receiver_30.__hx_this.keyValueIterator()
 						}, func() any {
-							return hx_receiver_35.__hx_this
+							return hx_receiver_30.__hx_this
 						}, "keyValueIterator")
 					}(), Found: true}
 				case "getIMap":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(any) any] {
-						hx_receiver_36 := hx_structural_source_26
+						hx_receiver_31 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key any) any {
-							return hx_receiver_36.__hx_this.getIMap(key)
+							return hx_receiver_31.__hx_this.getIMap(key)
 						}, func() any {
-							return hx_receiver_36.__hx_this
+							return hx_receiver_31.__hx_this
 						}, "getIMap")
 					}(), Found: true}
 				case "setIMap":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(any, any)] {
-						hx_receiver_37 := hx_structural_source_26
+						hx_receiver_32 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key any, value any) {
-							hx_receiver_37.__hx_this.setIMap(key, value)
+							hx_receiver_32.__hx_this.setIMap(key, value)
 						}, func() any {
-							return hx_receiver_37.__hx_this
+							return hx_receiver_32.__hx_this
 						}, "setIMap")
 					}(), Found: true}
 				case "existsIMap":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(any) bool] {
-						hx_receiver_38 := hx_structural_source_26
+						hx_receiver_33 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key any) bool {
-							return hx_receiver_38.__hx_this.existsIMap(key)
+							return hx_receiver_33.__hx_this.existsIMap(key)
 						}, func() any {
-							return hx_receiver_38.__hx_this
+							return hx_receiver_33.__hx_this
 						}, "existsIMap")
 					}(), Found: true}
 				case "removeIMap":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func(any) bool] {
-						hx_receiver_39 := hx_structural_source_26
+						hx_receiver_34 := hx_structural_source_21
 						return hxrt.BoundFunction(func(key any) bool {
-							return hx_receiver_39.__hx_this.removeIMap(key)
+							return hx_receiver_34.__hx_this.removeIMap(key)
 						}, func() any {
-							return hx_receiver_39.__hx_this
+							return hx_receiver_34.__hx_this
 						}, "removeIMap")
 					}(), Found: true}
 				case "copyIMap":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() haxe__IMap] {
-						hx_receiver_40 := hx_structural_source_26
+						hx_receiver_35 := hx_structural_source_21
 						return hxrt.BoundFunction(func() haxe__IMap {
-							return hx_receiver_40.__hx_this.copyIMap()
+							return hx_receiver_35.__hx_this.copyIMap()
 						}, func() any {
-							return hx_receiver_40.__hx_this
+							return hx_receiver_35.__hx_this
 						}, "copyIMap")
 					}(), Found: true}
 				case "copy":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() *haxe__ds__IntMap] {
-						hx_receiver_41 := hx_structural_source_26
+						hx_receiver_36 := hx_structural_source_21
 						return hxrt.BoundFunction(func() *haxe__ds__IntMap {
-							return hx_receiver_41.__hx_this.copy()
+							return hx_receiver_36.__hx_this.copy()
 						}, func() any {
-							return hx_receiver_41.__hx_this
+							return hx_receiver_36.__hx_this
 						}, "copy")
 					}(), Found: true}
 				case "toString":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func() *string] {
-						hx_receiver_42 := hx_structural_source_26
+						hx_receiver_37 := hx_structural_source_21
 						return hxrt.BoundFunction(func() *string {
-							return hx_receiver_42.__hx_this.toString()
+							return hx_receiver_37.__hx_this.toString()
 						}, func() any {
-							return hx_receiver_42.__hx_this
+							return hx_receiver_37.__hx_this
 						}, "toString")
 					}(), Found: true}
 				case "clear":
 					return hxrt.AnonymousField{Value: func() *hxrt.Function[func()] {
-						hx_receiver_43 := hx_structural_source_26
+						hx_receiver_38 := hx_structural_source_21
 						return hxrt.BoundFunction(func() {
-							hx_receiver_43.__hx_this.clear()
+							hx_receiver_38.__hx_this.clear()
 						}, func() any {
-							return hx_receiver_43.__hx_this
+							return hx_receiver_38.__hx_this
 						}, "clear")
 					}(), Found: true}
 				}
@@ -455,12 +409,12 @@ func hx_structural_recover(value any) hxrt.Anonymous {
 			}, func(name string, incoming any) bool {
 				switch name {
 				case "h":
-					hx_structural_source_26.h = func(hx_value_27 any) *hxrt.IntMapCell {
-						if hx_value_27 == nil {
-							var hx_zero_28 *hxrt.IntMapCell
-							return hx_zero_28
+					hx_structural_source_21.h = func(hx_value_22 any) *hxrt.IntMapCell {
+						if hx_value_22 == nil {
+							var hx_zero_23 *hxrt.IntMapCell
+							return hx_zero_23
 						}
-						return hx_value_27.(*hxrt.IntMapCell)
+						return hx_value_22.(*hxrt.IntMapCell)
 					}(incoming)
 					return true
 				}
@@ -523,64 +477,6 @@ func hx_recover_callable_7838dc94(value any) *hxrt.Function[func() hxrt.Anonymou
 	case *hxrt.Function[func() *string]:
 		return hxrt.ProjectFunction(source, func() hxrt.Anonymous {
 			return hx_structural_recover(hxrt.FunctionCall(source)())
-		})
-	default:
-		hxrt.Throw(hxrt.StringFromLiteral("Invalid function value"))
-		return nil
-	}
-}
-
-func hx_recover_callable_c5309b43(value any) *hxrt.Function[func() any] {
-	if value == nil {
-		return nil
-	}
-	switch exact := value.(type) {
-	case *hxrt.Function[func() any]:
-		return exact
-	}
-	origin := hxrt.FunctionOrigin(value)
-	if origin == nil {
-		return nil
-	}
-	switch source := origin.(type) {
-	case *hxrt.Function[func() bool]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() hxrt.Anonymous]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() any]:
-		return source
-	case *hxrt.Function[func() int]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() *haxe__iterators__HashMapKeyValueIterator]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() *haxe__ds__HashMap]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func()]:
-		return hxrt.ProjectFunction(source, func() any {
-			hxrt.FunctionCall(source)()
-			return nil
-		})
-	case *hxrt.Function[func() haxe__IMap]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() *haxe__ds__IntMap]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
-		})
-	case *hxrt.Function[func() *string]:
-		return hxrt.ProjectFunction(source, func() any {
-			return hxrt.FunctionCall(source)()
 		})
 	default:
 		hxrt.Throw(hxrt.StringFromLiteral("Invalid function value"))

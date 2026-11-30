@@ -1,0 +1,152 @@
+package main
+
+import "snapshot/hxrt"
+
+type I_haxe__ds__StringMap interface {
+	set(key *string, value any)
+	get(key *string) any
+	exists(key *string) bool
+	remove(key *string) bool
+	keys() hxrt.Anonymous
+	keyValueIterator() hxrt.Anonymous
+	getIMap(key any) any
+	setIMap(key any, value any)
+	existsIMap(key any) bool
+	removeIMap(key any) bool
+	copyIMap() haxe__IMap
+	copy() *haxe__ds__StringMap
+}
+
+type haxe__ds__StringMap struct {
+	__hx_this I_haxe__ds__StringMap
+	h         *hxrt.StringMapCell
+}
+
+func (self *haxe__ds__StringMap) HxFunctionReceiver() any {
+	return self.__hx_this
+}
+
+func New_haxe__ds__StringMap() *haxe__ds__StringMap {
+	return hx_init_haxe__ds__StringMap(hx_alloc_haxe__ds__StringMap(nil))
+}
+
+func hx_alloc_haxe__ds__StringMap(owner any) *haxe__ds__StringMap {
+	self := &haxe__ds__StringMap{}
+	if owner == nil {
+		self.__hx_this = self
+	} else {
+		self.__hx_this = owner.(I_haxe__ds__StringMap)
+	}
+	return self
+}
+
+func hx_init_haxe__ds__StringMap(self *haxe__ds__StringMap) *haxe__ds__StringMap {
+	self.h = hxrt.StringMapNew()
+	return self
+}
+
+func (self *haxe__ds__StringMap) set(key *string, value any) {
+	hxrt.StringMapSet(self.h, key, value)
+}
+
+func (self *haxe__ds__StringMap) get(key *string) any {
+	return hxrt.StringMapGet(self.h, key)
+}
+
+func (self *haxe__ds__StringMap) exists(key *string) bool {
+	return hxrt.StringMapExists(self.h, key)
+}
+
+func (self *haxe__ds__StringMap) remove(key *string) bool {
+	return hxrt.StringMapRemove(self.h, key)
+}
+
+func (self *haxe__ds__StringMap) keys() hxrt.Anonymous {
+	keys := hxrt.StringMapKeys(self.h)
+	index := 0
+	hx_obj_1 := map[string]any{}
+	hx_obj_1["hasNext"] = hxrt.NewFunction(func() bool {
+		return (index < len(keys))
+	})
+	hx_obj_1["next"] = hxrt.NewFunction(func() *string {
+		hx_post_2 := index
+		index = int(int32((index + 1)))
+		return keys[hx_post_2]
+	})
+	return hxrt.AnonymousFromMap(hx_obj_1)
+}
+
+func (self *haxe__ds__StringMap) keyValueIterator() hxrt.Anonymous {
+	_gthis := self
+	keys := self.__hx_this.keys()
+	hx_obj_3 := map[string]any{}
+	hx_obj_3["hasNext"] = hxrt.NewFunction(func() bool {
+		return func() bool {
+			var hx_callable_4 *hxrt.Function[func() bool] = hx_recover_callable_cf6928b1(hxrt.AnonymousGet(keys, "hasNext"))
+			return hxrt.FunctionCall(hx_callable_4)()
+		}()
+	})
+	hx_obj_3["next"] = hxrt.NewFunction(func() hxrt.Anonymous {
+		key := func() *string {
+			var hx_callable_5 *hxrt.Function[func() *string] = hx_recover_callable_b9d17ba0(hxrt.AnonymousGet(keys, "next"))
+			return hxrt.FunctionCall(hx_callable_5)()
+		}()
+		hx_obj_6 := map[string]any{}
+		hx_obj_6["key"] = key
+		hx_obj_6["value"] = _gthis.__hx_this.get(key)
+		return hxrt.AnonymousFromMap(hx_obj_6)
+	})
+	return hxrt.AnonymousFromMap(hx_obj_3)
+}
+
+func (self *haxe__ds__StringMap) getIMap(key any) any {
+	return self.__hx_this.get(hxrt.DynamicToString(key))
+}
+
+func (self *haxe__ds__StringMap) setIMap(key any, value any) {
+	self.__hx_this.set(hxrt.DynamicToString(key), value)
+}
+
+func (self *haxe__ds__StringMap) existsIMap(key any) bool {
+	return func(hx_value_7 any) bool {
+		if hx_value_7 == nil {
+			var hx_zero_8 bool
+			return hx_zero_8
+		}
+		return hx_value_7.(bool)
+	}(self.__hx_this.exists(hxrt.DynamicToString(key)))
+}
+
+func (self *haxe__ds__StringMap) removeIMap(key any) bool {
+	return func(hx_value_9 any) bool {
+		if hx_value_9 == nil {
+			var hx_zero_10 bool
+			return hx_zero_10
+		}
+		return hx_value_9.(bool)
+	}(self.__hx_this.remove(hxrt.DynamicToString(key)))
+}
+
+func (self *haxe__ds__StringMap) copyIMap() haxe__IMap {
+	return hx_recover_class_haxe__ds__StringMap(self.__hx_this.copy())
+}
+
+func (self *haxe__ds__StringMap) copy() *haxe__ds__StringMap {
+	copied := New_haxe__ds__StringMap()
+	key := self.__hx_this.keys()
+	for func() bool {
+		var hx_callable_11 *hxrt.Function[func() bool] = hx_recover_callable_cf6928b1(hxrt.AnonymousGet(key, "hasNext"))
+		return hxrt.FunctionCall(hx_callable_11)()
+	}() {
+		key_1 := func() *string {
+			var hx_callable_12 *hxrt.Function[func() *string] = hx_recover_callable_b9d17ba0(hxrt.AnonymousGet(key, "next"))
+			return hxrt.FunctionCall(hx_callable_12)()
+		}()
+		copied.__hx_this.set(key_1, self.__hx_this.get(key_1))
+	}
+	return copied
+}
+
+func (self *haxe__ds__StringMap) HxClassName() string {
+	return "haxe.ds.StringMap"
+}

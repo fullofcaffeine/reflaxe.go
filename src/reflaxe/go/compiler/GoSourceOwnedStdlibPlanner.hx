@@ -228,9 +228,11 @@ class GoSourceOwnedStdlibPlanner {
 			case "haxe.ds.GenericStack":
 				requireSourceOwnedStdlibModule("haxe.ds.GenericStack");
 			case "haxe.ds.IntMap", "haxe.ds.ObjectMap", "haxe.ds.StringMap":
+				// The staged maps build their key/value iterators themselves. Require
+				// `MapKeyValueIterator` only through its own case below: typing it here,
+				// after `--dce full` removed the unused `IMap.get`/`keys`, fails.
 				requireSourceOwnedStdlibClass(fullClassName(classType));
 				requireSourceOwnedStdlibModule("haxe.Constraints");
-				requireSourceOwnedStdlibClass("haxe.iterators.MapKeyValueIterator");
 			case "haxe.ds.EnumValueMap":
 				requireSourceOwnedStdlibModule("haxe.ds.EnumValueMap");
 				requireSourceOwnedStdlibModule("haxe.Constraints");

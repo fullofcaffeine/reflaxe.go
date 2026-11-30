@@ -794,11 +794,6 @@ func hxrt__generated_method_field(obj any, key string) any {
 			return nil
 		}
 		receiver = value.__hx_this
-	case *haxe__iterators__MapKeyValueIterator:
-		if (value == nil) || (value.__hx_this == nil) {
-			return nil
-		}
-		receiver = value.__hx_this
 	default:
 		return nil
 	}
@@ -811,8 +806,6 @@ func hxrt__generated_method_field(obj any, key string) any {
 		return hxrt__generated_method_field__haxe__ValueException(value, key)
 	case *haxe__ds__IntMap:
 		return hxrt__generated_method_field__haxe__ds__IntMap(value, key)
-	case *haxe__iterators__MapKeyValueIterator:
-		return hxrt__generated_method_field__haxe__iterators__MapKeyValueIterator(value, key)
 	default:
 		return nil
 	}
@@ -1082,33 +1075,6 @@ func hxrt__generated_method_field__haxe__ds__IntMap(value *haxe__ds__IntMap, key
 	return nil
 }
 
-func hxrt__generated_method_field__haxe__iterators__MapKeyValueIterator(value *haxe__iterators__MapKeyValueIterator, key string) any {
-	if value == nil {
-		return nil
-	}
-	switch key {
-	case "hasNext":
-		return func() *hxrt.Function[func() bool] {
-			hx_receiver_1 := value
-			return hxrt.BoundFunction(func() bool {
-				return hx_receiver_1.__hx_this.hasNext()
-			}, func() any {
-				return hx_receiver_1.__hx_this
-			}, "hasNext")
-		}()
-	case "next":
-		return func() *hxrt.Function[func() hxrt.Anonymous] {
-			hx_receiver_1 := value
-			return hxrt.BoundFunction(func() hxrt.Anonymous {
-				return hx_receiver_1.__hx_this.next()
-			}, func() any {
-				return hx_receiver_1.__hx_this
-			}, "next")
-		}()
-	}
-	return nil
-}
-
 type Type struct {
 }
 
@@ -1140,12 +1106,6 @@ func hxrt_typeCreateEmpty__haxe___Int64_____Int64() *haxe___Int64_____Int64 {
 
 func hxrt_typeCreateEmpty__haxe__ds__IntMap() *haxe__ds__IntMap {
 	instance := &haxe__ds__IntMap{}
-	instance.__hx_this = instance
-	return instance
-}
-
-func hxrt_typeCreateEmpty__haxe__iterators__MapKeyValueIterator() *haxe__iterators__MapKeyValueIterator {
-	instance := &haxe__iterators__MapKeyValueIterator{}
 	instance.__hx_this = instance
 	return instance
 }
@@ -1318,8 +1278,6 @@ func hxrt_typeCreateClassInstance(className string, args []any) (any, bool) {
 		return hxrt_typeCallAny(New_haxe___Int64_____Int64, args)
 	case "haxe.ds.IntMap":
 		return hxrt_typeCallAny(New_haxe__ds__IntMap, args)
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt_typeCallAny(New_haxe__iterators__MapKeyValueIterator, args)
 	default:
 		return nil, false
 	}
@@ -1337,8 +1295,6 @@ func hxrt_typeCreateClassEmptyInstance(className string) (any, bool) {
 		return hxrt_typeCreateEmpty__haxe___Int64_____Int64(), true
 	case "haxe.ds.IntMap":
 		return hxrt_typeCreateEmpty__haxe__ds__IntMap(), true
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt_typeCreateEmpty__haxe__iterators__MapKeyValueIterator(), true
 	default:
 		return nil, false
 	}
@@ -1557,11 +1513,6 @@ func Type_getClass(o any) any {
 			return nil
 		}
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral("haxe.ds.IntMap")}
-	case *haxe__iterators__MapKeyValueIterator:
-		if value == nil {
-			return nil
-		}
-		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral("haxe.iterators.MapKeyValueIterator")}
 	default:
 		return nil
 	}
@@ -1625,8 +1576,6 @@ func Type_getSuperClass(c any) any {
 		return nil
 	case "haxe.ds.IntMap":
 		return nil
-	case "haxe.iterators.MapKeyValueIterator":
-		return nil
 	default:
 		return nil
 	}
@@ -1670,8 +1619,6 @@ func Type_getClassFields(c any) *hxrt.Array {
 		return hxrt.NewArray()
 	case "haxe.ds.IntMap":
 		return hxrt.NewArray()
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt.NewArray()
 	default:
 		return hxrt.NewArray()
 	}
@@ -1707,8 +1654,6 @@ func Type_getInstanceFields(c any) *hxrt.Array {
 		return hxrt.NewArray(hxrt.StringFromLiteral("high"), hxrt.StringFromLiteral("low"))
 	case "haxe.ds.IntMap":
 		return hxrt.NewArray(hxrt.StringFromLiteral("clear"), hxrt.StringFromLiteral("copy"), hxrt.StringFromLiteral("copyIMap"), hxrt.StringFromLiteral("exists"), hxrt.StringFromLiteral("existsIMap"), hxrt.StringFromLiteral("get"), hxrt.StringFromLiteral("getIMap"), hxrt.StringFromLiteral("h"), hxrt.StringFromLiteral("iterator"), hxrt.StringFromLiteral("keyValueIterator"), hxrt.StringFromLiteral("keys"), hxrt.StringFromLiteral("remove"), hxrt.StringFromLiteral("removeIMap"), hxrt.StringFromLiteral("set"), hxrt.StringFromLiteral("setIMap"), hxrt.StringFromLiteral("toString"))
-	case "haxe.iterators.MapKeyValueIterator":
-		return hxrt.NewArray(hxrt.StringFromLiteral("hasNext"), hxrt.StringFromLiteral("keys"), hxrt.StringFromLiteral("map"), hxrt.StringFromLiteral("next"))
 	default:
 		return hxrt.NewArray()
 	}
@@ -1751,8 +1696,6 @@ func Type_resolveClass(name *string) any {
 	case "haxe._Int64.___Int64":
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
 	case "haxe.ds.IntMap":
-		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
-	case "haxe.iterators.MapKeyValueIterator":
 		return &hxrt__TypeClassValue{name: hxrt.StringFromLiteral(rawName)}
 	default:
 		return nil
@@ -2039,11 +1982,6 @@ func reflaxe__go___internal__CompilerReflect_generatedField(object any, field *s
 			return nil
 		}
 		receiver = value.__hx_this
-	case *haxe__iterators__MapKeyValueIterator:
-		if (value == nil) || (value.__hx_this == nil) {
-			return nil
-		}
-		receiver = value.__hx_this
 	default:
 		return nil
 	}
@@ -2058,8 +1996,6 @@ func reflaxe__go___internal__CompilerReflect_generatedField(object any, field *s
 		return hxrt__generated_field_lookup__haxe___Int64_____Int64(value, key)
 	case *haxe__ds__IntMap:
 		return hxrt__generated_field_lookup__haxe__ds__IntMap(value, key)
-	case *haxe__iterators__MapKeyValueIterator:
-		return hxrt__generated_field_lookup__haxe__iterators__MapKeyValueIterator(value, key)
 	default:
 		return nil
 	}
@@ -2094,11 +2030,6 @@ func reflaxe__go___internal__CompilerReflect_hasGeneratedField(object any, field
 			return false
 		}
 		receiver = value.__hx_this
-	case *haxe__iterators__MapKeyValueIterator:
-		if (value == nil) || (value.__hx_this == nil) {
-			return false
-		}
-		receiver = value.__hx_this
 	default:
 		return false
 	}
@@ -2113,8 +2044,6 @@ func reflaxe__go___internal__CompilerReflect_hasGeneratedField(object any, field
 		return hxrt__generated_field_has__haxe___Int64_____Int64(value, key)
 	case *haxe__ds__IntMap:
 		return hxrt__generated_field_has__haxe__ds__IntMap(value, key)
-	case *haxe__iterators__MapKeyValueIterator:
-		return hxrt__generated_field_has__haxe__iterators__MapKeyValueIterator(value, key)
 	default:
 		return false
 	}
@@ -2149,11 +2078,6 @@ func reflaxe__go___internal__CompilerReflect_setGeneratedField(object any, field
 			return false
 		}
 		receiver = value.__hx_this
-	case *haxe__iterators__MapKeyValueIterator:
-		if (value == nil) || (value.__hx_this == nil) {
-			return false
-		}
-		receiver = value.__hx_this
 	default:
 		return false
 	}
@@ -2168,8 +2092,6 @@ func reflaxe__go___internal__CompilerReflect_setGeneratedField(object any, field
 		return hxrt__generated_field_set__haxe___Int64_____Int64(value, key, incoming)
 	case *haxe__ds__IntMap:
 		return hxrt__generated_field_set__haxe__ds__IntMap(value, key, incoming)
-	case *haxe__iterators__MapKeyValueIterator:
-		return hxrt__generated_field_set__haxe__iterators__MapKeyValueIterator(value, key, incoming)
 	default:
 		return false
 	}
@@ -2203,11 +2125,6 @@ func reflaxe__go___internal__CompilerReflect_generatedFields(object any) *hxrt.A
 			return nil
 		}
 		receiver = value.__hx_this
-	case *haxe__iterators__MapKeyValueIterator:
-		if (value == nil) || (value.__hx_this == nil) {
-			return nil
-		}
-		receiver = value.__hx_this
 	default:
 		return nil
 	}
@@ -2222,8 +2139,6 @@ func reflaxe__go___internal__CompilerReflect_generatedFields(object any) *hxrt.A
 		return hxrt.NewArray(hxrt.StringFromLiteral("high"), hxrt.StringFromLiteral("low"))
 	case *haxe__ds__IntMap:
 		return hxrt.NewArray(hxrt.StringFromLiteral("h"))
-	case *haxe__iterators__MapKeyValueIterator:
-		return hxrt.NewArray(hxrt.StringFromLiteral("map"), hxrt.StringFromLiteral("keys"))
 	default:
 		return nil
 	}
@@ -2518,67 +2433,6 @@ func hxrt__generated_field_set__haxe__ds__IntMap(value *haxe__ds__IntMap, key st
 		switch typed := incoming.(type) {
 		case *hxrt.IntMapCell:
 			value.h = typed
-			return true
-		default:
-			return false
-		}
-	}
-	return false
-}
-
-func hxrt__generated_field_lookup__haxe__iterators__MapKeyValueIterator(value *haxe__iterators__MapKeyValueIterator, key string) any {
-	if value == nil {
-		return nil
-	}
-	switch key {
-	case "keys":
-		return hxrt.ReadStoredField(value.keys)
-	case "map":
-		return hxrt.ReadStoredField(value.map_)
-	}
-	return nil
-}
-
-func hxrt__generated_field_has__haxe__iterators__MapKeyValueIterator(value *haxe__iterators__MapKeyValueIterator, key string) bool {
-	if value == nil {
-		return false
-	}
-	switch key {
-	case "keys":
-		return true
-	case "map":
-		return true
-	}
-	return false
-}
-
-func hxrt__generated_field_set__haxe__iterators__MapKeyValueIterator(value *haxe__iterators__MapKeyValueIterator, key string, incoming any) bool {
-	if value == nil {
-		return false
-	}
-	switch key {
-	case "keys":
-		if incoming == nil {
-			var zero hxrt.Anonymous
-			value.keys = zero
-			return true
-		}
-		switch typed := incoming.(type) {
-		case hxrt.Anonymous:
-			value.keys = typed
-			return true
-		default:
-			return false
-		}
-	case "map":
-		if incoming == nil {
-			var zero haxe__IMap
-			value.map_ = zero
-			return true
-		}
-		switch typed := incoming.(type) {
-		case haxe__IMap:
-			value.map_ = typed
 			return true
 		default:
 			return false
