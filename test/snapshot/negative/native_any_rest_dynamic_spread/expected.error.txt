@@ -1,0 +1,1 @@
+A haxe.Rest<go.NativeAny> spread must be an Array<go.NativeAny> or a haxe.Rest<go.NativeAny>, not Dynamic

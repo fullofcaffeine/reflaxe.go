@@ -12179,6 +12179,8 @@ class GoCompiler {
 		}
 		final exportError = errorCarrierExportFunction(elementType);
 		final values = restPackValues(source);
+		if (GoTypeMapper.isNativeAnyType(elementType))
+			rejectUnconvertedNativeAnyRestArgs(source, values);
 		if (values == null) {
 			final packed = normalizeExternCallArg(callee, lowerCallArgForParamType(source, paramType), paramType, paramIndex, source.t);
 			if (isStringType(elementType)) {
@@ -12205,6 +12207,86 @@ class GoCompiler {
 	**/
 	function lowerExternVariadicValue(callee:TypedExpr, value:TypedExpr, elementType:Type, paramIndex:Int):GoExpr {
 		return normalizeExternCallArg(callee, lowerCallArgForParamType(value, elementType), elementType, paramIndex, value.t);
+	}
+
+	/**
+		What: Refuses an argument of an imported `haxe.Rest<go.NativeAny>`
+		parameter (Go `...any`) that no `go.NativeAny` constructor converted.
+		Why: The constructors store the Go value that Go code passes, such as a
+		Go `string` or the `*int` of a `go.NativePointer<Int>`. Three source forms
+		reach the parameter without one: a `Dynamic` value, which unifies with
+		every type; an `Any` value, which converts through an unchecked cast; and
+		an explicit unchecked `cast`. Each keeps its Haxe carrier, so Go received
+		a `*string` or a Haxe class pointer, and a spread `Dynamic` failed only at
+		run time. Haxe typing refuses every other type without a constructor.
+		How: Peel metadata, parentheses and unchecked casts from each packed
+		value. Refuse a `Dynamic` or `Any` value, and a cast value whose own type
+		is not `go.NativeAny`; the `null` literal is Go nil. For a spread, check
+		the operand that the typer assigns to the pack in the same way. Only the
+		argument expressions themselves are inspected: a `Dynamic` value inside a
+		conditional branch, or one that became a `go.NativeAny` before the call,
+		is not found here.
+	**/
+	function rejectUnconvertedNativeAnyRestArgs(source:TypedExpr, values:Null<Array<TypedExpr>>):Void {
+		if (values != null) {
+			for (value in values) {
+				final peeled = peelUncheckedCasts(value);
+				switch (peeled.expr.expr) {
+					case TConst(TNull):
+						continue;
+					case _:
+				}
+				if (isDynamicOrAnyType(peeled.expr.t) || (peeled.viaCast && !GoTypeMapper.isNativeAnyType(peeled.expr.t)))
+					Context.fatalError(NATIVE_ANY_REST_VALUE_ERROR
+						+ haxe.macro.TypeTools.toString(peeled.expr.t)
+						+ "; a Dynamic or Any value, or a cast, keeps its Haxe carrier. Convert a typed value with a go.NativeAny constructor",
+						value.pos);
+			}
+			return;
+		}
+		var operand = peelUncheckedCasts(source).expr;
+		switch (operand.expr) {
+			case TBlock(exprs):
+				for (entry in exprs) {
+					switch (entry.expr) {
+						case TBinop(OpAssign, {expr: TLocal(_)}, right):
+							operand = peelUncheckedCasts(right).expr;
+						case _:
+					}
+				}
+			case _:
+		}
+		if (isDynamicOrAnyType(operand.t))
+			Context.fatalError(NATIVE_ANY_REST_SPREAD_ERROR + haxe.macro.TypeTools.toString(operand.t), source.pos);
+	}
+
+	static final NATIVE_ANY_REST_VALUE_ERROR = "A haxe.Rest<go.NativeAny> argument must be a go.NativeAny value, not ";
+	static final NATIVE_ANY_REST_SPREAD_ERROR = "A haxe.Rest<go.NativeAny> spread must be an Array<go.NativeAny> or a haxe.Rest<go.NativeAny>, not ";
+
+	/** Peels metadata, parentheses and unchecked casts, and tells whether a cast was among them. */
+	function peelUncheckedCasts(expr:TypedExpr):{expr:TypedExpr, viaCast:Bool} {
+		var current = expr;
+		var sawCast = false;
+		while (true) {
+			switch (current.expr) {
+				case TMeta(_, inner) | TParenthesis(inner):
+					current = inner;
+				case TCast(inner, null):
+					current = inner;
+					sawCast = true;
+				case _:
+					return {expr: current, viaCast: sawCast};
+			}
+		}
+	}
+
+	/** True for `Dynamic` and for the `Any` abstract, which hold a value without its static type. */
+	function isDynamicOrAnyType(type:Type):Bool {
+		return switch (Context.follow(type)) {
+			case TDynamic(_): true;
+			case TAbstract(abstractRef, _): GoTypeMapper.declarationPath(abstractRef) == "Any";
+			case _: false;
+		};
 	}
 
 	function isImportedExternVariadicCall(callee:TypedExpr):Bool {
