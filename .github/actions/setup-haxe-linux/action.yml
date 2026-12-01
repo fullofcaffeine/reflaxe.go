@@ -54,13 +54,34 @@ runs:
           return 1
         }
 
+        run_fallback() {
+          bash scripts/ci/setup-haxe-linux-fallback.sh
+          # The installer runs in a child bash, so its PATH export ends with it.
+          # It publishes haxe and neko through GITHUB_PATH and GITHUB_ENV, which
+          # the runner applies only to later steps; load them into this step so
+          # the warmup below can find the tools.
+          local dir line
+          if [[ -n "${GITHUB_PATH:-}" && -f "$GITHUB_PATH" ]]; then
+            while IFS= read -r dir; do
+              [[ -n "$dir" ]] && PATH="${dir}:${PATH}"
+            done < "$GITHUB_PATH"
+            export PATH
+          fi
+          if [[ -n "${GITHUB_ENV:-}" && -f "$GITHUB_ENV" ]]; then
+            while IFS= read -r line; do
+              [[ "$line" =~ ^(HAXE_STD_PATH|NEKOPATH|LD_LIBRARY_PATH)=(.*)$ ]] || continue
+              export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]}"
+            done < "$GITHUB_ENV"
+          fi
+        }
+
         if [[ "${SETUP_HAXE_OUTCOME:-success}" != "success" ]]; then
           echo "[haxe-setup] primary setup action outcome=${SETUP_HAXE_OUTCOME}; running fallback installer"
-          bash scripts/ci/setup-haxe-linux-fallback.sh
+          run_fallback
         fi
 
         if ! warmup_haxe; then
           echo "[haxe-setup] warmup failed after primary setup; running fallback installer"
-          bash scripts/ci/setup-haxe-linux-fallback.sh
+          run_fallback
           warmup_haxe
         fi
