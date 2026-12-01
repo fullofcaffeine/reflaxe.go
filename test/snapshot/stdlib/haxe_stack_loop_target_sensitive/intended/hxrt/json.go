@@ -267,13 +267,13 @@ func (p *jsonParser) parseValue() any {
 		case '[':
 			return p.parseArray()
 		case 't':
-			p.parseLiteral("rue")
+			p.parseLiteral("true")
 			return true
 		case 'f':
-			p.parseLiteral("alse")
+			p.parseLiteral("false")
 			return false
 		case 'n':
-			p.parseLiteral("ull")
+			p.parseLiteral("null")
 			return nil
 		case '"':
 			return StringFromLiteral(p.parseString())
@@ -349,12 +349,14 @@ func (p *jsonParser) parseArray() any {
 	}
 }
 
-// parseLiteral reads the rest of `true`, `false` or `null` after its first
-// letter. On a mismatch Haxe's parser reports the first letter.
-func (p *jsonParser) parseLiteral(rest string) {
+// parseLiteral reads the rest of the keyword `true`, `false` or `null`,
+// whose first letter the caller has already read. It takes the whole word so
+// that no truncated word appears in the source. On a mismatch Haxe's parser
+// reports the first letter.
+func (p *jsonParser) parseLiteral(keyword string) {
 	save := p.pos
-	for index := 0; index < len(rest); index++ {
-		if p.next() != int(rest[index]) {
+	for index := 1; index < len(keyword); index++ {
+		if p.next() != int(keyword[index]) {
 			p.pos = save
 			p.width = 1
 			p.invalidChar()
