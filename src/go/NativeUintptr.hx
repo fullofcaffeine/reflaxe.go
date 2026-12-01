@@ -28,4 +28,27 @@ extern class NativeUintptr {
 		Call directly; method values are not supported.
 	**/
 	public static function fromInt(value:Int):NativeUintptr;
+
+	/**
+		What: The address of a native byte buffer, as one argument of a raw system
+		call that reads or writes the buffer.
+
+		Why: Some kernel calls have no typed Go wrapper. Upstream Beads asks darwin
+		for a path with
+		`unix.Syscall(unix.SYS_FCNTL, fd, unix.F_GETPATH, uintptr(unsafe.Pointer(&buf[0])))`.
+		Rule 4 of Go's `unsafe.Pointer` rules keeps `buf` alive during the call only
+		when the conversion is written in that call's argument list. A `uintptr`
+		stored first is a plain number: the garbage collector can free the buffer
+		before the kernel writes into it.
+
+		How: Write the call as a whole argument of a static extern function bound to
+		`Syscall`, `Syscall6`, `RawSyscall` or `RawSyscall6` of package `syscall` or
+		`golang.org/x/sys/unix`. The compiler emits
+		`uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))` in place; a nil buffer
+		passes address 0. Any other use is a compile error: a local, a field, a
+		return value, an argument of another function, a part of a larger argument
+		expression, or a method value. The kernel may write at most
+		`buffer.length` bytes; pass that length when the call takes one.
+	**/
+	public static function syscallAddress(buffer:NativeSlice<NativeByte>):NativeUintptr;
 }

@@ -337,6 +337,26 @@ class GoTypeMapper {
 		};
 	}
 
+	/**
+		What: True when a Go function is a raw system call whose argument list may
+		hold `go.NativeUintptr.syscallAddress(buffer)`.
+		Why: Rule 4 of Go's `unsafe.Pointer` rules lets a call keep a buffer alive
+		through `uintptr(unsafe.Pointer(p))` only when that conversion is written
+		in the argument list of a function that Go's compiler marks for it: an
+		assembly body or `//go:uintptrkeepalive`. In Go 1.26 these are the `syscall`
+		functions below (assembly on darwin, `//go:uintptrkeepalive` on Linux) and
+		their `golang.org/x/sys/unix` trampolines (assembly on gc). An ordinary Go
+		function gets no such promise, so it must never receive the address.
+		How: Compare the exact import path and Go name. `Syscall9`, the
+		`...NoError` variants and Windows `SyscallN` exist only on some systems and
+		are left out until a consumer needs one; adding one needs a test that runs
+		it.
+	**/
+	public static function isRawSyscallFunction(importPath:String, goName:String):Bool {
+		return (importPath == "syscall" || importPath == "golang.org/x/sys/unix")
+			&& (goName == "Syscall" || goName == "Syscall6" || goName == "RawSyscall" || goName == "RawSyscall6");
+	}
+
 	/** The carrier class name of a `go.Native*` scalar type, such as `NativeUint32`, or null. */
 	public static function nativeScalarCarrierName(type:Type):Null<String> {
 		return switch (Context.follow(type)) {

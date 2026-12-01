@@ -8475,6 +8475,8 @@ class GoCompiler {
 			return injectedCall;
 		}
 
+		rejectSyscallAddressOutsideRawSyscall(callee);
+
 		var nativePointerCall = lowerNativePointerCall(callee, args, returnType);
 		if (nativePointerCall != null) {
 			return nativePointerCall;
@@ -8651,8 +8653,14 @@ class GoCompiler {
 		args = sourceArgs;
 		var functionInfo = resolveFunctionInfo(callee);
 		var loweredArgs = new Array<GoExpr>();
+		final rawSyscall = isRawSyscallExternCall(callee);
 		for (index in 0...args.length) {
 			var arg = args[index];
+			final syscallBuffer = rawSyscall ? syscallAddressBuffer(arg) : null;
+			if (syscallBuffer != null) {
+				loweredArgs.push(lowerSyscallAddressArgument(syscallBuffer));
+				continue;
+			}
 			var paramType = callParamType(callee.t, index);
 			var variadicPack = lowerExternVariadicRestArg(callee, arg, paramType, index);
 			if (variadicPack != null) {
@@ -9301,6 +9309,73 @@ class GoCompiler {
 			expr: conversion.toInt ? GoExpr.GoCall(GoExpr.GoIdent("int"), [lowered.expr]) : nativeUnsignedFromInt(conversion.goType, lowered.expr),
 			isStringLike: false
 		}, returnType);
+	}
+
+	/** The diagnostic for `go.NativeUintptr.syscallAddress` outside a raw system call's argument list. */
+	static final SYSCALL_ADDRESS_POSITION_ERROR = "go.NativeUintptr.syscallAddress must be a direct argument of a raw system call"
+		+ " (Syscall, Syscall6, RawSyscall or RawSyscall6 of package syscall or golang.org/x/sys/unix)."
+		+ " Go keeps the buffer alive only during that call, so the address cannot be stored, returned, or passed elsewhere";
+
+	/**
+		What: Refuses a `go.NativeUintptr.syscallAddress` call that `lowerCall`
+		reaches as an ordinary call.
+		Why: The admitted position, a whole argument of a raw system call, is
+		lowered by the argument loop of `lowerCall` and never arrives here. Every
+		other position would store or pass a plain number that no longer keeps the
+		buffer alive.
+		How: Stop compilation at the call with the position diagnostic.
+	**/
+	function rejectSyscallAddressOutsideRawSyscall(callee:TypedExpr):Void {
+		if (isStaticCall(callee, "NativeUintptr", ["go"], "syscallAddress"))
+			Context.fatalError(SYSCALL_ADDRESS_POSITION_ERROR, callee.pos);
+	}
+
+	/**
+		What: The buffer of a direct `go.NativeUintptr.syscallAddress(buffer)` call,
+		or null for any other expression.
+		Why: The address is admitted only as a whole argument of a raw system call;
+		parentheses and metadata do not change that position, so they are skipped.
+		How: Unwrap `TParenthesis` and `TMeta` only. A cast, block or condition is a
+		separate expression and stays refused.
+	**/
+	function syscallAddressBuffer(arg:TypedExpr):Null<TypedExpr> {
+		return switch (arg.expr) {
+			case TParenthesis(inner) | TMeta(_, inner): syscallAddressBuffer(inner);
+			case TCall(callee, [buffer]) if (isStaticCall(callee, "NativeUintptr", ["go"], "syscallAddress")): buffer;
+			case _: null;
+		};
+	}
+
+	/**
+		What: True for a direct call to a static extern function that is a raw Go
+		system call (`GoTypeMapper.isRawSyscallFunction`).
+		Why: Only such a call keeps a buffer alive through a pointer converted to
+		`uintptr` in its argument list.
+		How: Read the extern class's `@:go.import` path and the field's Go name.
+	**/
+	function isRawSyscallExternCall(callee:TypedExpr):Bool {
+		return switch (callee.expr) {
+			case TField(_, FStatic(classRef, fieldRef)): final classType = classRef.get(); final importPath = classType.isExtern ? externClassImportPath(classType) : null; importPath != null && GoTypeMapper.isRawSyscallFunction(importPath,
+					externFieldName(fieldRef.get()));
+			case _:
+				false;
+		};
+	}
+
+	/**
+		What: Lowers the buffer of `go.NativeUintptr.syscallAddress` to the Go
+		argument `uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))`.
+		Why: Rule 4 of Go's `unsafe.Pointer` rules: the conversion must be written
+		in the system call's argument list, never through a temporary.
+		`unsafe.SliceData` gives address 0 for a nil slice instead of the index
+		panic of `&buffer[0]`.
+		How: The caller places the result directly in the call's arguments. Only
+		the buffer expression is lowered; it may be any `[]byte` expression.
+	**/
+	function lowerSyscallAddressArgument(buffer:TypedExpr):GoExpr {
+		externImportPaths.set("unsafe", true);
+		final unsafeCall = (name:String, value:GoExpr) -> GoExpr.GoCall(GoExpr.GoSelector(GoExpr.GoIdent("unsafe"), name), [value]);
+		return GoExpr.GoCall(GoExpr.GoIdent("uintptr"), [unsafeCall("Pointer", unsafeCall("SliceData", lowerExpr(buffer).expr))]);
 	}
 
 	/**

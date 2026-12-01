@@ -274,7 +274,31 @@ class GoTypeMapperContract {
 			require(GoTypeMapper.nativeScalarCarrierGoType(expected.carrier) == expected.goType, "go." + expected.carrier + " Go type");
 			require(goType(get(fixture, field)) == expected.goType, "go." + expected.carrier + " carrier");
 		}
+		checkRawSyscallFunctions();
 		Sys.println("ok");
+	}
+
+	/**
+		`go.NativeUintptr.syscallAddress` is admitted only in the argument list of a
+		Go function that keeps a converted pointer alive during the call (rule 4 of
+		unsafe.Pointer). A near miss must stay refused: Go gives it no such promise.
+	**/
+	static function checkRawSyscallFunctions():Void {
+		for (importPath in ["syscall", "golang.org/x/sys/unix"])
+			for (goName in ["Syscall", "Syscall6", "RawSyscall", "RawSyscall6"])
+				require(GoTypeMapper.isRawSyscallFunction(importPath, goName), importPath + "." + goName + " is a raw system call");
+		for (miss in [
+			{importPath: "syscall", goName: "Syscall9"},
+			{importPath: "syscall", goName: "syscall"},
+			{importPath: "golang.org/x/sys/unix", goName: "SyscallNoError"},
+			{importPath: "golang.org/x/sys/windows", goName: "Syscall"},
+			{importPath: "unix", goName: "Syscall"},
+			{importPath: "runtime", goName: "FuncForPC"}
+		])
+			require(!GoTypeMapper.isRawSyscallFunction(miss.importPath, miss.goName), miss.importPath
+				+ "."
+				+ miss.goName
+				+ " is not admitted");
 	}
 	#end
 }

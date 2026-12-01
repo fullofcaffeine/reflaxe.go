@@ -520,6 +520,85 @@ typed adapters in a separate Haxe path. The ownership manifest rejects any
 unowned file at a generated path, even when its bytes already match. This rule
 prevents the generator from claiming and later deleting a user-owned file.
 
+### A byte buffer's address in a raw system call
+
+Some kernel calls have no typed Go wrapper. Go code then passes the address of
+a byte buffer as a `uintptr` argument of a raw system call. Upstream Beads asks
+darwin for the true path of a file this way:
+
+```go
+buf := make([]byte, unix.PathMax)
+unix.Syscall(unix.SYS_FCNTL, uintptr(fd), uintptr(unix.F_GETPATH), uintptr(unsafe.Pointer(&buf[0])))
+```
+
+`go.NativeUintptr.syscallAddress(buffer)` is the Haxe form of that last
+argument. The buffer is a `go.NativeSlice<go.NativeByte>` (Go `[]byte`).
+
+```haxe
+@:go.import("golang.org/x/sys/unix") @:go.package("unix")
+extern class UnixPkg {
+	@:go.name("SYS_FCNTL") static var sysFcntl(default, never):go.NativeUintptr;
+	@:go.name("F_GETPATH") static var fGetpath(default, never):go.NativeUintptr;
+
+	// Go: func Syscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err syscall.Errno)
+	@:go.name("Syscall") @:go.tupleReturn @:go.tupleValueResults("2")
+	static function syscall(trap:go.NativeUintptr, a1:go.NativeUintptr, a2:go.NativeUintptr, a3:go.NativeUintptr):SyscallResult;
+}
+
+// SyscallResult has the fields r1 and r2 (go.NativeUintptr) and err, a
+// @:go.valueType extern class for syscall.Errno.
+
+// Haxe: UnixPkg.syscall(UnixPkg.sysFcntl, file.fd(), UnixPkg.fGetpath, go.NativeUintptr.syscallAddress(buffer))
+// Go:   unix.Syscall(uintptr(unix.SYS_FCNTL), file.Fd(), uintptr(unix.F_GETPATH), uintptr(unsafe.Pointer(unsafe.SliceData(buffer))))
+```
+
+Why the position is fixed: rule 4 of Go's `unsafe.Pointer` rules keeps the
+buffer alive during the call only when the conversion to `uintptr` is written
+in the argument list of the system call. A `uintptr` stored first is a plain
+number, so Go can free or move the buffer before the kernel uses the address.
+
+The rules:
+
+- Write `syscallAddress(buffer)` as a whole argument of a static extern
+  function bound to `Syscall`, `Syscall6`, `RawSyscall` or `RawSyscall6` of
+  package `syscall` or `golang.org/x/sys/unix`. The compiler reads the
+  function from the extern's `@:go.import` and `@:go.name`. In Go 1.26 these
+  functions are assembly or `//go:uintptrkeepalive`, so Go's compiler keeps a
+  converted pointer alive for them. Parentheses around the argument are
+  allowed.
+- The compiler writes `uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))` in
+  place and imports `unsafe`. A nil buffer passes address 0. Other arguments
+  are unchanged. With `@:go.tupleReturn` the call is inside the usual result
+  function, and the conversion is still in the call's own argument list.
+- Any other use is a compile error: a local or field that stores the address,
+  a return value, an argument of a Haxe function or of another Go function
+  (such as `runtime.FuncForPC`), a part of a larger argument expression (such
+  as a condition or `toInt`), and a method value.
+- The compiler cannot check what the kernel writes. Allocate the size that the
+  call needs (`MAXPATHLEN`, 1024 bytes, for `F_GETPATH`), and pass
+  `buffer.length` when the call takes a length.
+- `go.*` has no `make([]byte, n)`. One way to get `n` zero bytes is
+  `hex.DecodeString(strings.Repeat("00", n))` through precise externs.
+- `syscall.Errno` is a named Go type: declare it as a `@:go.valueType` extern
+  and list its result in `@:go.tupleValueResults`. Haxe has no typed
+  `errno == 0` comparison for it yet. Check `r1` or the buffer instead, as
+  upstream's `bytes.IndexByte(buf, 0)` check does.
+- `Syscall9`, the `...NoError` variants and Windows `SyscallN` are not
+  admitted. Each needs a test that runs it before it joins the list in
+  `GoTypeMapper.isRawSyscallFunction`.
+
+This is an experimental `unsafe` boundary. No shipped example uses it, so
+generated example output keeps the zero-`unsafe` baseline of the
+[compiler debt ratchet](compiler-debt-ratchet.md).
+
+Evidence: `test/snapshot/go_native/native_syscall_buffer_address` calls
+getcwd(2) through `syscall.RawSyscall` on Linux and fcntl(`F_GETPATH`) through
+`syscall.Syscall` on darwin, and compares each path with
+`filepath.EvalSymlinks(os.Getwd())` (run it with
+`python3 test/run-snapshots.py --case go_native/native_syscall_buffer_address --runtime`).
+The `test/snapshot/negative/native_syscall_address_*` cases prove each refused
+form, and `npm run test:type-mapper` proves the list of admitted functions.
+
 ## Advanced Signature Boundary Policy
 
 Most Go APIs fit into one of three interop paths.
