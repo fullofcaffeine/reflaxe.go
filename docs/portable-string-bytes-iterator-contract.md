@@ -33,6 +33,37 @@ character lookup, code-point lookup, split, substring, and iteration.
 UTF-8 byte offset. For example, the emoji `😀` occupies four UTF-8 bytes but is
 one character under this source contract.
 
+### Bytes that are not valid UTF-8
+
+A String can also hold bytes that are not valid UTF-8. They come from
+`Bytes.toString`, `Bytes.getString`, files, processes, or Go APIs. haxe.go reads
+such a String the way Go's `for range` loop does:
+
+- each byte that does not start a valid UTF-8 sequence is one character, so
+  `length` and every index count it once;
+- `charAt`, `substr`, `substring`, `split`, `indexOf`, `lastIndexOf`,
+  `toUpperCase`, `toLowerCase`, concatenation, and `UnicodeString` keep that
+  byte unchanged, so `s.charAt(i) == s.substr(i, 1)` and
+  `s.split("").join("") == s` hold;
+- `split` and `indexOf` match whole characters only: a separator that is the
+  single byte 0x82 does not cut `€` (bytes E2 82 AC) at its middle byte;
+- `charCodeAt`, `StringTools.fastCodeAt`, and the String iterators return
+  0xFFFD (U+FFFD) for that byte, as Go's UTF-8 decoder does.
+
+Only a round trip through a code loses the byte: `String.fromCharCode(0xFFFD)`
+is the three-byte U+FFFD. To keep such bytes, copy characters with `charAt`,
+`substr`, or `split`, not through their codes. `Bytes.toString` keeps the bytes
+too; it does not replace them with U+FFFD.
+
+The Haxe interpreter cannot be the reference here. It stops with
+`Invalid_argument("UTF8.look")` on the first character method, and its
+`Bytes.toString` throws `Invalid string`. The snapshot
+`test/snapshot/core/string_invalid_utf8_bytes` and the runtime tests in
+`runtime/hxrt/string_invalid_utf8_test.go` hold this contract
+(`haxe_go-uq4h`).
+
+### Encoding boundaries
+
 There are two easily confused encoding boundaries:
 
 1. ordinary haxe.go `String` operations use the scalar/rune contract above;

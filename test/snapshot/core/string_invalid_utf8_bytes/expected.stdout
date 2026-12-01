@@ -1,0 +1,17 @@
+bytes=61ff62 length=3
+charAt=ff substr=ff substring=ff
+charAt.equals.substr=true
+charCodeAt=97,65533,98
+split.empty=61,ff,62 join=61ff62
+split.byte=61,62 split.b=61ff,
+indexOf=2,1,-1 lastIndexOf=1
+upper=41ff42 lower=61ff62
+cut.length=4 chars=c3a9,e2,82,e282ac
+cut.split=c3a9,e2,82,e282ac codes=233,65533,65533,8364
+cut.upper=c389e282e282ac
+cut.split.byte=c3a9e2,e282ac indexOf=2
+trim=61ff62 replace=61ff63
+urlDecode=61ff6241 fastCodeAt=65533
+unicode.charAt=ff substr=ff
+unicode.indexOf=1,-1 lastIndexOf=-1
+unicode.order=true,true,true,false

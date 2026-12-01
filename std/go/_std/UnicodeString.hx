@@ -219,15 +219,14 @@ abstract UnicodeString(String) from String to String {
 		return GoStringRuntime.length(this);
 	}
 
+	/**
+		Tells whether `str`, which has `needleLength` characters, starts at
+		character `candidate`. Characters are compared by their bytes, as
+		`String.indexOf` does: a byte that is not valid UTF-8 matches only
+		itself, not U+FFFD, which is the code `charCodeAt` reports for it.
+	**/
 	function matchesAt(str:String, needleLength:Int, candidate:Int):Bool {
-		var offset = 0;
-		while (offset < needleLength) {
-			if (GoStringRuntime.charCodeAt(this, candidate + offset) != GoStringRuntime.charCodeAt(str, offset)) {
-				return false;
-			}
-			offset++;
-		}
-		return true;
+		return GoStringRuntime.sliceCodePoints(this, candidate, candidate + needleLength) == str;
 	}
 
 	/** Tells whether `bytes` is a correctly encoded byte sequence. **/
@@ -304,25 +303,20 @@ abstract UnicodeString(String) from String to String {
 		return false;
 	}
 
+	/**
+		Orders two strings by code point, then by length.
+		The Go text is UTF-8, and UTF-8 byte order is code-point order, so the
+		String comparison gives that order without decoding characters. It also
+		orders bytes that are not valid UTF-8 by their value: they all report
+		the code U+FFFD, but only equal strings compare as 0.
+	**/
 	static function compare(a:UnicodeString, b:UnicodeString):Int {
 		var left:String = a;
 		var right:String = b;
-		var leftLength = GoStringRuntime.length(left);
-		var rightLength = GoStringRuntime.length(right);
-		var limit = leftLength < rightLength ? leftLength : rightLength;
-		var index = 0;
-		while (index < limit) {
-			var leftCode = GoStringRuntime.charCodeAt(left, index);
-			var rightCode = GoStringRuntime.charCodeAt(right, index);
-			if (leftCode < rightCode) {
-				return -1;
-			}
-			if (leftCode > rightCode) {
-				return 1;
-			}
-			index++;
+		if (left == right) {
+			return 0;
 		}
-		return leftLength < rightLength ? -1 : (leftLength > rightLength ? 1 : 0);
+		return left < right ? -1 : 1;
 	}
 
 	@:op(A < B)

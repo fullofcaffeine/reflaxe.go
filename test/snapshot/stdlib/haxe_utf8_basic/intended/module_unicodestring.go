@@ -33,40 +33,16 @@ func _UnicodeString__UnicodeString_Impl__charCodeAt(this1 *string, index int) an
 func _UnicodeString__UnicodeString_Impl__compare(a *string, b *string) int {
 	left := a
 	right := b
-	leftLength := hxrt.StringLengthStringPtr(left)
-	rightLength := hxrt.StringLengthStringPtr(right)
+	if hxrt.StringEqualStringPtr(left, right) {
+		return 0
+	}
 	var hx_if_1 int
-	if leftLength < rightLength {
-		hx_if_1 = leftLength
+	if hxrt.StringCompareStringPtr(left, right) < 0 {
+		hx_if_1 = -1
 	} else {
-		hx_if_1 = rightLength
+		hx_if_1 = 1
 	}
-	limit := hx_if_1
-	index := 0
-	for index < limit {
-		leftCode := hxrt.StringCharCodeAtStringPtr(left, index)
-		rightCode := hxrt.StringCharCodeAtStringPtr(right, index)
-		if leftCode < rightCode {
-			return -1
-		}
-		if leftCode > rightCode {
-			return 1
-		}
-		index = int(int32((index + 1)))
-	}
-	var hx_if_3 int
-	if leftLength < rightLength {
-		hx_if_3 = -1
-	} else {
-		var hx_if_2 int
-		if leftLength > rightLength {
-			hx_if_2 = 1
-		} else {
-			hx_if_2 = 0
-		}
-		hx_if_3 = hx_if_2
-	}
-	return hx_if_3
+	return hx_if_1
 }
 
 func _UnicodeString__UnicodeString_Impl__equal(a *string, b *string) bool {
@@ -87,13 +63,13 @@ func _UnicodeString__UnicodeString_Impl__greaterThanOrEqual(a *string, b *string
 
 func _UnicodeString__UnicodeString_Impl__indexOf(this1 *string, str *string, startIndex any) int {
 	total := hxrt.StringLengthStringPtr(this1)
-	var hx_if_4 int
+	var hx_if_2 int
 	if startIndex == nil {
-		hx_if_4 = 0
+		hx_if_2 = 0
 	} else {
-		hx_if_4 = startIndex.(int)
+		hx_if_2 = startIndex.(int)
 	}
-	start := hx_if_4
+	start := hx_if_2
 	if start < 0 {
 		start = int((hxrt.Int32Wrap(total) + hxrt.Int32Wrap(start)))
 		if start < 0 {
@@ -131,13 +107,13 @@ func _UnicodeString__UnicodeString_Impl__keyValueIterator(this1 *string) *haxe__
 
 func _UnicodeString__UnicodeString_Impl__lastIndexOf(this1 *string, str *string, startIndex any) int {
 	total := hxrt.StringLengthStringPtr(this1)
-	var hx_if_5 int
+	var hx_if_3 int
 	if startIndex == nil {
-		hx_if_5 = total
+		hx_if_3 = total
 	} else {
-		hx_if_5 = startIndex.(int)
+		hx_if_3 = startIndex.(int)
 	}
-	start := hx_if_5
+	start := hx_if_3
 	if start < 0 {
 		return -1
 	}
@@ -176,14 +152,7 @@ func _UnicodeString__UnicodeString_Impl__lessThanOrEqual(a *string, b *string) b
 }
 
 func _UnicodeString__UnicodeString_Impl__matchesAt(this1 *string, str *string, needleLength int, candidate int) bool {
-	offset := 0
-	for offset < needleLength {
-		if hxrt.StringCharCodeAtStringPtr(this1, int((hxrt.Int32Wrap(candidate)+hxrt.Int32Wrap(offset)))) != hxrt.StringCharCodeAtStringPtr(str, offset) {
-			return false
-		}
-		offset = int(int32((offset + 1)))
-	}
-	return true
+	return hxrt.StringEqualStringPtr(hxrt.StdString(hxrt.StringSliceCodePointsStringPtr(this1, candidate, int((hxrt.Int32Wrap(candidate)+hxrt.Int32Wrap(needleLength))))), str)
 }
 
 func _UnicodeString__UnicodeString_Impl__notEqual(a *string, b *string) bool {
@@ -204,13 +173,13 @@ func _UnicodeString__UnicodeString_Impl__substr(this1 *string, pos int, len_loca
 	}
 	end := total
 	if len_local != nil {
-		var hx_if_6 int
+		var hx_if_4 int
 		if len_local.(int) < 0 {
-			hx_if_6 = int((hxrt.Int32Wrap(total) + hxrt.Int32Wrap(len_local.(int))))
+			hx_if_4 = int((hxrt.Int32Wrap(total) + hxrt.Int32Wrap(len_local.(int))))
 		} else {
-			hx_if_6 = int((hxrt.Int32Wrap(start) + hxrt.Int32Wrap(len_local.(int))))
+			hx_if_4 = int((hxrt.Int32Wrap(start) + hxrt.Int32Wrap(len_local.(int))))
 		}
-		end = hx_if_6
+		end = hx_if_4
 		if end > total {
 			end = total
 		}
@@ -223,22 +192,22 @@ func _UnicodeString__UnicodeString_Impl__substr(this1 *string, pos int, len_loca
 
 func _UnicodeString__UnicodeString_Impl__substring(this1 *string, startIndex int, endIndex any) *string {
 	total := hxrt.StringLengthStringPtr(this1)
-	var hx_if_7 int
+	var hx_if_5 int
 	if startIndex < 0 {
-		hx_if_7 = 0
+		hx_if_5 = 0
 	} else {
-		hx_if_7 = startIndex
+		hx_if_5 = startIndex
 	}
-	start := hx_if_7
+	start := hx_if_5
 	end := total
 	if endIndex != nil {
-		var hx_if_8 int
+		var hx_if_6 int
 		if endIndex.(int) < 0 {
-			hx_if_8 = 0
+			hx_if_6 = 0
 		} else {
-			hx_if_8 = endIndex.(int)
+			hx_if_6 = endIndex.(int)
 		}
-		end = hx_if_8
+		end = hx_if_6
 		if start == end {
 			return hxrt.StringFromLiteral("")
 		}
@@ -264,9 +233,9 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 		pos := 0
 		max_local := bytes.length
 		for pos < max_local {
-			hx_post_9 := pos
+			hx_post_7 := pos
 			pos = int(int32((pos + 1)))
-			pos_1 := hx_post_9
+			pos_1 := hx_post_7
 			c := data[pos_1]
 			if c < 128 {
 			} else {
@@ -277,9 +246,9 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 						if int((hxrt.Int32Wrap(pos) + hxrt.Int32Wrap(1))) > max_local {
 							return false
 						}
-						hx_post_10 := pos
+						hx_post_8 := pos
 						pos = int(int32((pos + 1)))
-						pos_2 := hx_post_10
+						pos_2 := hx_post_8
 						c2 := data[pos_2]
 						if (c2 < 128) || (c2 > 191) {
 							return false
@@ -289,9 +258,9 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 							if int((hxrt.Int32Wrap(pos) + hxrt.Int32Wrap(2))) > max_local {
 								return false
 							}
-							hx_post_11 := pos
+							hx_post_9 := pos
 							pos = int(int32((pos + 1)))
-							pos_3 := hx_post_11
+							pos_3 := hx_post_9
 							c2_1 := data[pos_3]
 							if c == 224 {
 								if (c2_1 < 160) || (c2_1 > 191) {
@@ -302,9 +271,9 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 									return false
 								}
 							}
-							hx_post_12 := pos
+							hx_post_10 := pos
 							pos = int(int32((pos + 1)))
-							pos_4 := hx_post_12
+							pos_4 := hx_post_10
 							c3 := data[pos_4]
 							if (c3 < 128) || (c3 > 191) {
 								return false
@@ -320,9 +289,9 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 								if int((hxrt.Int32Wrap(pos) + hxrt.Int32Wrap(3))) > max_local {
 									return false
 								}
-								hx_post_13 := pos
+								hx_post_11 := pos
 								pos = int(int32((pos + 1)))
-								pos_5 := hx_post_13
+								pos_5 := hx_post_11
 								c2_2 := data[pos_5]
 								if c == 240 {
 									if (c2_2 < 144) || (c2_2 > 191) {
@@ -339,16 +308,16 @@ func _UnicodeString__UnicodeString_Impl__validate(bytes *haxe__io__Bytes, encodi
 										}
 									}
 								}
-								hx_post_14 := pos
+								hx_post_12 := pos
 								pos = int(int32((pos + 1)))
-								pos_6 := hx_post_14
+								pos_6 := hx_post_12
 								c3_1 := data[pos_6]
 								if (c3_1 < 128) || (c3_1 > 191) {
 									return false
 								}
-								hx_post_15 := pos
+								hx_post_13 := pos
 								pos = int(int32((pos + 1)))
-								pos_7 := hx_post_15
+								pos_7 := hx_post_13
 								c4 := data[pos_7]
 								if (c4 < 128) || (c4 > 191) {
 									return false

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -511,14 +512,40 @@ func StringLengthStringPtr(value *string) int {
 	return utf8.RuneCountInString(stringValueOrNullToken(value))
 }
 
+// storedCharacter returns the stored bytes of the character that starts at
+// byteIndex of raw, where ranging over raw gave utf8.RuneError.
+//
+// What: A byte that does not start a valid UTF-8 sequence comes back
+// unchanged; a real U+FFFD comes back as its three bytes.
+// Why: A String can hold any bytes (Bytes.toString, files, Go APIs). Haxe
+// requires `s.charAt(i) == s.substr(i, 1)`, and substr slices the stored
+// bytes, but `string(runeValue)` turned such a byte into U+FFFD
+// (haxe_go-uq4h).
+// How: Go decodes an invalid byte as RuneError with width 1, so the width is
+// decoded again to tell it from a real U+FFFD. Callers test for RuneError
+// first and keep `string(runeValue)` inline for every valid character.
+func storedCharacter(raw string, byteIndex int) string {
+	_, width := utf8.DecodeRuneInString(raw[byteIndex:])
+	return raw[byteIndex : byteIndex+width]
+}
+
+// StringCharAtStringPtr implements Haxe String.charAt in character space.
+//
+// What: Returns the character at index, or "" outside the string. A byte
+// that is not valid UTF-8 is one character and comes back unchanged.
+// Why/How: See storedCharacter. StringCharCodeAtStringPtr reports 0xFFFD for
+// such a byte, the code point Go's decoder gives it.
 func StringCharAtStringPtr(value *string, index int) *string {
 	if index < 0 {
 		return StringFromLiteral("")
 	}
 	raw := stringValueOrNullToken(value)
 	runeIndex := 0
-	for _, runeValue := range raw {
+	for byteIndex, runeValue := range raw {
 		if runeIndex == index {
+			if runeValue == utf8.RuneError {
+				return StringFromLiteral(storedCharacter(raw, byteIndex))
+			}
 			return StringFromLiteral(string(runeValue))
 		}
 		runeIndex++
@@ -681,11 +708,22 @@ func StringSplitStringPtr(value *string, delimiter *string) []*string {
 		return []*string{}
 	}
 	if sep == "" {
+		// One part per character; a byte that is not valid UTF-8 stays as it is.
 		out := make([]*string, 0, utf8.RuneCountInString(raw))
-		for _, runeValue := range raw {
+		for byteIndex, runeValue := range raw {
+			if runeValue == utf8.RuneError {
+				out = append(out, StringFromLiteral(storedCharacter(raw, byteIndex)))
+				continue
+			}
 			out = append(out, StringFromLiteral(string(runeValue)))
 		}
 		return out
+	}
+	// A valid separator starts and ends on a character boundary wherever its
+	// bytes occur, so the byte search cuts only between characters. A
+	// one-byte ASCII separator, the common case, skips the validity check.
+	if (len(sep) > 1 || sep[0] >= utf8.RuneSelf) && !utf8.ValidString(sep) {
+		return splitAtWholeCharacters(raw, sep)
 	}
 	parts := strings.Split(raw, sep)
 	out := make([]*string, 0, len(parts))
@@ -695,12 +733,89 @@ func StringSplitStringPtr(value *string, delimiter *string) []*string {
 	return out
 }
 
-func StringToLowerCaseStringPtr(value *string) *string {
-	return StringFromLiteral(strings.ToLower(stringValueOrNullToken(value)))
+// splitAtWholeCharacters implements String.split for a separator that is not
+// valid UTF-8.
+//
+// What: Splits raw at each place where the characters of raw spell sep.
+// Why: Such a separator can match bytes inside one character: "\x82" occurs
+// in the bytes of "€" (e2 82 ac). indexOf compares whole characters and finds
+// no match there, so split must not cut there either (haxe_go-uq4h).
+// How: Step through raw one character at a time. A match counts only when
+// the characters of raw that start there end exactly where sep ends.
+func splitAtWholeCharacters(raw string, sep string) []*string {
+	out := []*string{}
+	start := 0
+	for index := 0; index < len(raw); {
+		if strings.HasPrefix(raw[index:], sep) && endsOnCharacterBoundary(raw, index, index+len(sep)) {
+			out = append(out, StringFromLiteral(raw[start:index]))
+			index += len(sep)
+			start = index
+			continue
+		}
+		_, width := utf8.DecodeRuneInString(raw[index:])
+		index += width
+	}
+	return append(out, StringFromLiteral(raw[start:]))
 }
 
+// endsOnCharacterBoundary tells whether the characters of raw that start at
+// the character boundary index end exactly at end.
+func endsOnCharacterBoundary(raw string, index int, end int) bool {
+	for index < end {
+		_, width := utf8.DecodeRuneInString(raw[index:])
+		index += width
+	}
+	return index == end
+}
+
+// StringToLowerCaseStringPtr implements Haxe String.toLowerCase. A byte that
+// is not valid UTF-8 stays unchanged; see mapCaseKeepingInvalidBytes.
+func StringToLowerCaseStringPtr(value *string) *string {
+	raw := stringValueOrNullToken(value)
+	lowered := strings.ToLower(raw)
+	if strings.IndexByte(lowered, 0xEF) >= 0 && !utf8.ValidString(raw) {
+		lowered = mapCaseKeepingInvalidBytes(raw, unicode.ToLower)
+	}
+	return StringFromLiteral(lowered)
+}
+
+// StringToUpperCaseStringPtr implements Haxe String.toUpperCase. A byte that
+// is not valid UTF-8 stays unchanged; see mapCaseKeepingInvalidBytes.
 func StringToUpperCaseStringPtr(value *string) *string {
-	return StringFromLiteral(strings.ToUpper(stringValueOrNullToken(value)))
+	raw := stringValueOrNullToken(value)
+	uppered := strings.ToUpper(raw)
+	if strings.IndexByte(uppered, 0xEF) >= 0 && !utf8.ValidString(raw) {
+		uppered = mapCaseKeepingInvalidBytes(raw, unicode.ToUpper)
+	}
+	return StringFromLiteral(uppered)
+}
+
+// mapCaseKeepingInvalidBytes converts the case of text that is not valid
+// UTF-8.
+//
+// What: Maps each valid character with mapping, the function that
+// strings.ToUpper or strings.ToLower uses, and copies each byte that is not
+// valid UTF-8 unchanged.
+// Why: strings.ToUpper and strings.ToLower write U+FFFD for such a byte, and
+// every other String method keeps it (haxe_go-uq4h).
+// How: The callers convert with the strings function first. U+FFFD is
+// encoded as EF BF BD, so a result with no 0xEF byte, which is most text,
+// costs one fast byte search. Otherwise they check raw for valid UTF-8:
+// valid text (a real U+FFFD, or another character that starts with 0xEF)
+// keeps the first result, and only other text comes here.
+func mapCaseKeepingInvalidBytes(raw string, mapping func(rune) rune) string {
+	var out strings.Builder
+	out.Grow(len(raw))
+	for byteIndex, runeValue := range raw {
+		if runeValue == utf8.RuneError {
+			if _, width := utf8.DecodeRuneInString(raw[byteIndex:]); width == 1 {
+				out.WriteByte(raw[byteIndex])
+				continue
+			}
+		}
+		out.WriteRune(mapping(runeValue))
+	}
+	return out.String()
 }
 
 func StringJoinAny(values []any, delimiter *string) *string {
