@@ -1,16 +1,14 @@
 package reflaxe.go.compiler;
 
 #if (macro || reflaxe_runtime)
-import haxe.ds.ReadOnlyArray;
 import haxe.macro.Context;
 import haxe.macro.PositionTools;
 import haxe.macro.Type;
-import haxe.macro.TypedExprTools;
 import reflaxe.compiler.TypeUsageTracker.TypeOrModuleType;
 import reflaxe.compiler.TypeUsageTracker.TypeUsageLevel;
 import reflaxe.compiler.TypeUsageTracker.TypeUsageMap;
 import reflaxe.go.compiler.GoHxrtFeatureAnalyzer.GoHxrtFeatureReason;
-import reflaxe.go.compiler.GoTypeUsageTracker.GoTrackedClassField;
+import reflaxe.go.compiler.GoTypeUsageTracker.GoClassReads;
 import reflaxe.helpers.TypeHelper;
 
 using reflaxe.helpers.BaseTypeHelper;
@@ -429,12 +427,12 @@ private typedef DeclarationFacts = {
 	observations, native import metadata, and later runtime-capability reasons.
 
 	How
-	Compiler callbacks supply the type-usage map that
-	`GoReflaxeCompiler.setupModule` built for Reflaxe's current module. This
-	collector removes macro objects at the boundary, normalizes
-	locations to `Module:line`, deduplicates by stable keys, and sorts every
-	outward array. The immutable snapshot is placed in `CompilationContext` for
-	later registry/planner consumption.
+	The compile callbacks of Reflaxe's current module call `collect(...)`, which
+	builds the module type's type-usage map with `GoTypeUsageTracker` and records
+	the class bodies in the tracker's walk. This collector removes macro objects
+	at the boundary, normalizes locations to `Module:line`, deduplicates by stable
+	keys, and sorts every outward array. The immutable snapshot is placed in
+	`CompilationContext` for later registry/planner consumption.
 **/
 class GoTypeUsageLedger {
 	public static inline final SCHEMA_VERSION = 1;
@@ -515,25 +513,58 @@ class GoTypeUsageLedger {
 	**/
 	static final leafShapeJsonByKey:Map<String, String> = [];
 
-	public function new() {}
+	/** The classes read for the part of a class body being recorded, shared with `tracker` (see `GoClassReads`). */
+	final reads:GoClassReads;
+
+	/** Builds the type-usage map of each module type that `collect(...)` records. */
+	final tracker:GoTypeUsageTracker;
+
+	/** `reads` defaults to a new `GoClassReads`; contracts pass one that never keeps a read. */
+	public function new(?reads:GoClassReads) {
+		this.reads = reads == null ? new GoClassReads() : reads;
+		tracker = new GoTypeUsageTracker(this.reads);
+	}
 
 	/**
 		Record the evidence of one module type.
 
-		Why / What / How
-		- `usage` is the type-usage map of `moduleType`.
-		- `classFields` are the fields and bodies of a class, in constructor,
-		  instance, static order, as `GoTypeUsageTracker` decoded them for `usage`.
-		  The compiler passes them so that each body is decoded once. When it is
-		  null, the ledger reads the fields itself. Both give the same evidence
-		  because nothing changes a class between the tracker's read and this call
-		  (`GoReflaxeCompiler.setupModule(...)` explains the order).
+		Why
+		The evidence of a class comes from its type-usage map and from the type of
+		every expression of its field bodies. The tracker reads every class in an
+		expression's type to build the map, and the ledger reads the same classes
+		again to convert the type into a shape. `Ref.get()` builds the whole class
+		again on every call.
+
+		What
+		The evidence of the module type's type-usage map (the map Reflaxe's
+		`TypeUsageTracker.trackTypesInModuleType(...)` gives), and for a class the
+		evidence of its superclass, interfaces, field types, and every expression of
+		its field bodies. Nothing for a module type outside the project
+		(`isProjectOwner(...)`).
+
+		How
+		`tracker` builds the map and hands this ledger each part of the class body
+		right after it recorded that part. Both read classes through `reads`, so
+		each class reference of a part is read once for both, and the read is
+		dropped at the next part. The evidence does not depend on the order of the
+		parts: every collection is keyed by its whole value and sorted in
+		`snapshot(...)`.
 	**/
-	public function collect(moduleType:ModuleType, usage:Null<TypeUsageMap>, ?classFields:ReadOnlyArray<GoTrackedClassField>):Void {
+	public function collect(moduleType:ModuleType):Void {
 		if (!isProjectOwner(moduleType)) {
 			return;
 		}
+		final entry = moduleEvidence(moduleType);
+		final usage = tracker.track(moduleType, {
+			extended: type -> addTypeShape(entry, GoTypeUsageLevelId.ExtendedFrom, type),
+			fieldType: field -> recordFieldType(entry, field),
+			expression: expr -> recordExpression(entry, expr)
+		});
+		collectTypeUsage(entry, usage);
+	}
 
+	/** The evidence of the module of `moduleType`, created empty the first time. */
+	function moduleEvidence(moduleType:ModuleType):MutableModuleEvidence {
 		var module = moduleName(moduleType);
 		var entry = modules.get(module);
 		if (entry == null) {
@@ -547,9 +578,7 @@ class GoTypeUsageLedger {
 			};
 			modules.set(module, entry);
 		}
-
-		collectTypeUsage(entry, usage);
-		collectMemberUsage(entry, moduleType, classFields);
+		return entry;
 	}
 
 	public function snapshot(capabilityReasons:Array<GoHxrtFeatureReason>, runtimeImportPath:String):GoTypeUsageLedgerSnapshot {
@@ -825,6 +854,7 @@ class GoTypeUsageLedger {
 			}
 			var outwardLevel = GoTypeUsageLevelId.fromReflaxe(level);
 			for (value in values) {
+				reads.clear();
 				switch (value) {
 					case EModuleType(moduleType):
 						var declaration = declarationTarget(moduleType);
@@ -845,64 +875,47 @@ class GoTypeUsageLedger {
 				}
 			}
 		}
+		reads.clear();
 	}
 
-	function collectMemberUsage(module:MutableModuleEvidence, owner:ModuleType, classFields:Null<ReadOnlyArray<GoTrackedClassField>>):Void {
-		switch (owner) {
-			case TClassDecl(classRef):
-				var classType = classRef.get();
-				if (classType.superClass != null) {
-					addTypeShape(module, GoTypeUsageLevelId.ExtendedFrom, TInst(classType.superClass.t, classType.superClass.params));
-				}
-				for (implemented in classType.interfaces) {
-					addTypeShape(module, GoTypeUsageLevelId.ExtendedFrom, TInst(implemented.t, implemented.params));
-				}
-				var fields:ReadOnlyArray<GoTrackedClassField> = classFields == null ? GoTypeUsageTracker.readClassFields(classType) : classFields;
-				for (tracked in fields) {
-					collectClassFieldExpr(module, tracked);
-				}
-			case TEnumDecl(_) | TTypeDecl(_) | TAbstract(_):
-		}
-	}
-
-	function collectClassFieldExpr(module:MutableModuleEvidence, tracked:GoTrackedClassField):Void {
-		var field = tracked.field;
+	/** Record the declared type of a class field: a variable's at `VariableDeclaration`, a method's at `FunctionDeclaration`. */
+	function recordFieldType(module:MutableModuleEvidence, field:ClassField):Void {
 		switch (field.kind) {
 			case FVar(_, _):
 				addTypeShape(module, GoTypeUsageLevelId.VariableDeclaration, field.type);
 			case FMethod(_):
 				addTypeShape(module, GoTypeUsageLevelId.FunctionDeclaration, field.type);
 		}
-		var expression = tracked.body;
-		if (expression == null) {
-			return;
+	}
+
+	/**
+		Record one expression of a class field body, without its subexpressions:
+		its type (a construction's or a variable declaration's at their own
+		levels), and the member it constructs, reads, or calls.
+	**/
+	function recordExpression(module:MutableModuleEvidence, expr:TypedExpr):Void {
+		switch (expr.expr) {
+			case TNew(classRef, parameters, _):
+				addTypeShape(module, GoTypeUsageLevelId.Constructed, TInst(classRef, parameters));
+				var target = declarationTarget(TClassDecl(classRef));
+				addMemberUsage(module, GoMemberUsageKind.Construct, target.path, "new", target, expr.pos);
+			case TVar(variable, _):
+				addTypeShape(module, GoTypeUsageLevelId.VariableType, variable.t);
+			case TField(targetExpr, access):
+				addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
+				var resolved = resolveMember(access, targetExpr.t);
+				if (resolved != null) {
+					addMemberUsage(module, GoMemberUsageKind.FieldAccess, resolved.target, resolved.member, resolved.declaration, expr.pos);
+				}
+			case TCall(callee, _):
+				addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
+				var resolved = resolveCallee(callee);
+				if (resolved != null) {
+					addMemberUsage(module, GoMemberUsageKind.Call, resolved.target, resolved.member, resolved.declaration, expr.pos);
+				}
+			case _:
+				addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
 		}
-		function visit(expr:TypedExpr):Void {
-			switch (expr.expr) {
-				case TNew(classRef, parameters, _):
-					addTypeShape(module, GoTypeUsageLevelId.Constructed, TInst(classRef, parameters));
-					var target = declarationTarget(TClassDecl(classRef));
-					addMemberUsage(module, GoMemberUsageKind.Construct, target.path, "new", target, expr.pos);
-				case TVar(variable, _):
-					addTypeShape(module, GoTypeUsageLevelId.VariableType, variable.t);
-				case TField(targetExpr, access):
-					addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
-					var resolved = resolveMember(access, targetExpr.t);
-					if (resolved != null) {
-						addMemberUsage(module, GoMemberUsageKind.FieldAccess, resolved.target, resolved.member, resolved.declaration, expr.pos);
-					}
-				case TCall(callee, _):
-					addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
-					var resolved = resolveCallee(callee);
-					if (resolved != null) {
-						addMemberUsage(module, GoMemberUsageKind.Call, resolved.target, resolved.member, resolved.declaration, expr.pos);
-					}
-				case _:
-					addTypeShape(module, GoTypeUsageLevelId.Expression, expr.t);
-			}
-			TypedExprTools.iter(expr, visit);
-		}
-		visit(expression);
 	}
 
 	function addTypeShape(module:MutableModuleEvidence, level:GoTypeUsageLevelId, type:Type):Void {
@@ -964,13 +977,13 @@ class GoTypeUsageLedger {
 		Why / What / How
 		- An enum, typedef, or abstract is read the first time this ledger sees it
 		  (see `declarationTargetsByPath`).
-		- A class is read on every call, because type parameter classes print
+		- A class is read through `reads`, because type parameter classes print
 		  alike; the one read gives both values.
 	**/
 	function declarationTarget(moduleType:ModuleType):DeclarationTarget {
 		return switch (moduleType) {
 			case TClassDecl(classRef):
-				readDeclarationTarget(classRef.get());
+				readDeclarationTarget(reads.read(classRef));
 			case TEnumDecl(enumRef):
 				namedDeclarationTarget("E", enumRef);
 			case TTypeDecl(typeRef):
@@ -1016,9 +1029,11 @@ class GoTypeUsageLedger {
 		(see `trailId(...)`).
 
 		How
-		- A class is read once per use: that one read gives its kind, path, and id.
-		  Class facts are never kept, because type parameter classes have
-		  references that print alike (every local `f<T>` owns an `f.T`).
+		- A class is read through `reads`: that one read gives its kind, path, and
+		  id, and the tracker's read of the same reference is reused (see
+		  `GoClassReads`). Class facts are never kept by path, because type
+		  parameter classes have references that print alike (every local `f<T>`
+		  owns an `f.T`).
 		- An enum, typedef, or abstract is read once per compilation
 		  (see `declarationFactsByPath`).
 		- Monomorphs and type arguments are read on every use, so a monomorph that
@@ -1034,7 +1049,7 @@ class GoTypeUsageLedger {
 		var activeTrail = trail == null ? [] : trail;
 		return switch (type) {
 			case TInst(classRef, parameters):
-				var classType = classRef.get();
+				var classType = reads.read(classRef);
 				var facts = declarationFacts("C", classType);
 				if (activeTrail.indexOf(facts.trailId) != -1) {
 					UnknownShape(GoUnknownTypeShapeReason.Recursive);
@@ -1145,7 +1160,7 @@ class GoTypeUsageLedger {
 				var resolved = reference.get();
 				resolved != null ? "TM" + trailId(resolved) : "TM_Empty";
 			case TInst(classRef, _):
-				declarationFacts("C", classRef.get()).trailId;
+				declarationFacts("C", reads.read(classRef)).trailId;
 			case TEnum(enumRef, _):
 				namedDeclarationFacts("E", enumRef).trailId;
 			case TType(typeRef, _):

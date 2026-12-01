@@ -3,7 +3,6 @@ import haxe.macro.Context;
 import haxe.macro.Type;
 import haxe.macro.TypedExprTools;
 import reflaxe.go.compiler.GoTypeUsageLedger;
-import reflaxe.go.compiler.GoTypeUsageTracker;
 import reflaxe.helpers.TypeHelper;
 
 using reflaxe.helpers.ModuleTypeHelper;
@@ -176,10 +175,9 @@ class GoTypeUsageLedgerContract {
 		}
 
 		// The report records native imports of every declaration kind.
-		final tracker = new GoTypeUsageTracker();
 		final collector = new GoTypeUsageLedger();
 		for (moduleType in fixtureTypes)
-			collector.collect(moduleType, tracker.track(moduleType), tracker.classFields);
+			collector.collect(moduleType);
 		final report = GoTypeUsageLedger.renderJson(collector.snapshot([], "hxrt"));
 		for (expected in [
 			["GoTypeUsageLedgerContractNativeBox", "example.com/native/box", "construct"],

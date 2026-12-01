@@ -124,26 +124,30 @@ class TypeUsageLedgerContractTest(unittest.TestCase):
 
     def test_tracker_runs_for_ledger_modules_and_report_is_deterministic(self) -> None:
         # Reflaxe's own option would build a map for every module type; the
-        # compiler builds it in setupModule only for modules the ledger reads.
+        # ledger builds it in the compile callbacks only for modules it records.
         compiler_init = COMPILER_INIT.read_text(encoding="utf-8")
         compiler_source = REFLAXE_COMPILER.read_text(encoding="utf-8")
+        ledger_source = LEDGER.read_text(encoding="utf-8")
         self.assertIn("trackUsedTypes: false", compiler_init)
         self.assertNotIn("trackUsedTypes: true", compiler_init)
-        self.assertIn("override public function setupModule(", compiler_source)
-        self.assertIn("GoTypeUsageLedger.isProjectOwner(moduleType)", compiler_source)
-        self.assertIn("typeUsageTracker.track(moduleType)", compiler_source)
-        # The ledger walks the bodies the tracker decoded instead of decoding
-        # every class body a second time.
-        self.assertIn(
-            "currentClassFields = currentTypeUsage == null ? null : typeUsageTracker.classFields;",
-            compiler_source,
-        )
         self.assertEqual(
-            compiler_source.count(
-                "typeUsageLedger.collect(currentModule, currentTypeUsage, currentClassFields);"
-            ),
-            4,
+            compiler_source.count("typeUsageLedger.collect(currentModule);"), 4
         )
+        self.assertNotIn("typeUsageTracker", compiler_source)
+        self.assertNotIn("new GoTypeUsageTracker(", compiler_source)
+        # The ledger records the class bodies in the tracker's own walk, and
+        # both read classes through the same GoClassReads, so a class in an
+        # expression's type is read once for both.
+        collect = re.search(
+            r"public function collect\(moduleType:ModuleType\):Void \{(.*?)\n\t\}",
+            ledger_source,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(collect)
+        self.assertIn("if (!isProjectOwner(moduleType))", collect.group(1))
+        self.assertIn("tracker.track(moduleType, {", collect.group(1))
+        self.assertIn("tracker = new GoTypeUsageTracker(this.reads);", ledger_source)
+        self.assertEqual(ledger_source.count("reads.read(classRef)"), 3)
         self.assertNotIn("getTypeUsage()", compiler_source)
         self.assertNotIn("TypeUsageTracker.trackTypesInModuleType", compiler_source)
         # Reflaxe adds haxe.Function entries only after TypeUsageTracker.init();

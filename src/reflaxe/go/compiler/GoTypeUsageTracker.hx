@@ -1,7 +1,6 @@
 package reflaxe.go.compiler;
 
 #if (macro || reflaxe_runtime)
-import haxe.ds.ReadOnlyArray;
 import haxe.macro.Context;
 import haxe.macro.Type;
 import haxe.macro.TypedExprTools;
@@ -10,6 +9,7 @@ import reflaxe.compiler.TypeUsageTracker.TypeUsageLevel;
 import reflaxe.compiler.TypeUsageTracker.TypeUsageMap;
 import reflaxe.helpers.TypeHelper;
 
+using reflaxe.helpers.BaseTypeHelper;
 using reflaxe.helpers.ModuleTypeHelper;
 
 /**
@@ -38,12 +38,111 @@ private typedef GoTypeUsageEntry = {
 	`body`, the value of `field.expr()`.
 
 	How
-	`GoTypeUsageTracker.readClassFields(...)` reads them; the tracker publishes
-	the list it walked as `GoTypeUsageTracker.classFields`.
+	`GoTypeUsageTracker.readClassFields(...)` reads them. The tracker walks them
+	and hands each part to a `GoClassBodyObserver`, so the ledger records the
+	same bodies in the same walk.
 **/
 typedef GoTrackedClassField = {
 	final field:ClassField;
 	final body:Null<TypedExpr>;
+}
+
+/**
+	Receives the parts of a class body while `GoTypeUsageTracker` records them.
+
+	Why
+	The type-usage ledger converts the type of every expression of a class into
+	a shape, and reads the same classes that the tracker has just read for their
+	ids. When the ledger records each part right after the tracker, both can use
+	one read of each class (see `GoClassReads`).
+
+	What
+	- `extended`: a superclass or an implemented interface, as
+	  `TInst(ref, parameters)`;
+	- `fieldType`: a field, after its body, for its declared type;
+	- `expression`: one expression, before its subexpressions.
+
+	How
+	`GoTypeUsageTracker.track(...)` calls them in its own order, after it has
+	recorded the same part.
+**/
+typedef GoClassBodyObserver = {
+	final extended:(type:Type) -> Void;
+	final fieldType:(field:ClassField) -> Void;
+	final expression:(expr:TypedExpr) -> Void;
+}
+
+/**
+	The classes read while one part of a class body is recorded, kept by
+	reference.
+
+	Why
+	The type-usage tracker reads every class in an expression's type to find its
+	id, and the type-usage ledger reads the same classes again to convert the
+	type into a shape. `Ref.get()` builds the whole class declaration again on
+	every call: on the BeadsHX bootstrap compile the tracker read about 117,000
+	classes and the ledger about 145,000. Classes cannot be kept by path, because
+	type parameter classes print alike (see `GoTypeUsageTracker`). Keeping every
+	read of a class body until the ledger walked it was exact, but it kept about
+	100,000 declarations alive, so the garbage collector copied them out of its
+	young generation and the compile got no faster (haxe_go-88um). Sharing the
+	reads of each part leaves about 150,000 reads, and the collector copies no
+	more than before.
+
+	What
+	`read(ref)` returns `ref.get()`. It reads the class only the first time it
+	gets this reference object after the last `clear()`.
+
+	How
+	The macro interpreter builds a new reference object each time it converts a
+	type, so one reference object names one class, also when two type parameter
+	classes print alike. `==` compares the objects themselves. A class's package,
+	module, name, kind, parameters, and metadata do not change after typing, so a
+	kept read is the value a new read would give. The tracker clears the reads at
+	each part it records, so a declaration lives only while the tracker and the
+	ledger record one expression or field type, and the collector can drop it
+	young. At most `LIMIT` reads are kept between two clears.
+**/
+class GoClassReads {
+	static inline final LIMIT = 16;
+
+	final refs:Array<Null<Ref<ClassType>>> = [];
+	final classes:Array<Null<ClassType>> = [];
+	var count = 0;
+
+	public function new() {}
+
+	/** `ref.get()`, read once for each reference object between two clears. */
+	public function read(ref:Ref<ClassType>):ClassType {
+		for (index in 0...count) {
+			if (refs[index] == ref) {
+				final kept = classes[index];
+				if (kept != null)
+					return kept;
+			}
+		}
+		if (count == LIMIT)
+			clear();
+		final classType = readClass(ref);
+		refs[count] = ref;
+		classes[count] = classType;
+		count++;
+		return classType;
+	}
+
+	/** Read one class with `ref.get()`; contracts override it to count the reads. */
+	function readClass(ref:Ref<ClassType>):ClassType {
+		return ref.get();
+	}
+
+	/** Drop every kept read. */
+	public function clear():Void {
+		for (index in 0...count) {
+			refs[index] = null;
+			classes[index] = null;
+		}
+		count = 0;
+	}
 }
 
 /**
@@ -88,11 +187,13 @@ typedef GoTrackedClassField = {
 	module-specific path (`pack._Module.Name`), so the path that
 	`GoTypeMapper.declarationPath(...)` reads without decoding names one
 	declaration. `declarationIds` keeps those ids by kind and path. Classes are
-	always read: type parameter classes print alike (each local `pick<V>` owns a
-	`pick.V`, and BeadsHX has two different `append.T`), so a class path does not
-	name one declaration. The compiler creates a new tracker for every
-	compilation, so no id survives into the next compilation on a compilation
-	server.
+	read for every part of a body: type parameter classes print alike (each local
+	`pick<V>` owns a `pick.V`, and BeadsHX has two different `append.T`), so a
+	class path does not name one declaration. The reads go through `reads`, which
+	the type-usage ledger shares, so the ledger uses them when it records the same
+	part (`track(moduleType, observer)`). The compiler creates a new tracker for
+	every compilation, so no id survives into the next compilation on a
+	compilation server.
 **/
 class GoTypeUsageTracker {
 	/** Ids of enums (`E`), typedefs (`T`), and abstracts (`A`), by kind letter and declaration path. */
@@ -101,14 +202,16 @@ class GoTypeUsageTracker {
 	/** Entries of the module type being tracked, by id. */
 	var entries:Map<String, GoTypeUsageEntry> = [];
 
-	/**
-		The fields and bodies of the class the last `track(...)` call walked, in
-		the order it walked them, or null when that module type was not a class.
-		The type-usage ledger reads them instead of decoding the bodies again.
-	**/
-	public var classFields(default, null):Null<ReadOnlyArray<GoTrackedClassField>> = null;
+	/** The classes read for the part being recorded; cleared at each part. */
+	final reads:GoClassReads;
 
-	public function new() {}
+	/** Receives each part of the class body being tracked, or null. */
+	var observer:Null<GoClassBodyObserver> = null;
+
+	/** `reads` is shared with the type-usage ledger that records the same parts; by default the tracker has its own. */
+	public function new(?reads:GoClassReads) {
+		this.reads = reads == null ? new GoClassReads() : reads;
+	}
 
 	/**
 		Read the constructor, instance fields, and static fields of a class, in
@@ -129,10 +232,19 @@ class GoTypeUsageTracker {
 		return {field: field, body: field.expr()};
 	}
 
-	/** Build the type-usage map of one module type. */
-	public function track(moduleType:ModuleType):TypeUsageMap {
+	/**
+		Build the type-usage map of one module type.
+
+		Why / What / How
+		- The map is the same with or without `observer`.
+		- For a class, `observer` gets each superclass and interface, each
+		  expression of each field body, and each field, right after the tracker
+		  recorded that part, while `reads` still holds the classes the tracker
+		  read for it.
+	**/
+	public function track(moduleType:ModuleType, ?observer:GoClassBodyObserver):TypeUsageMap {
 		entries = [];
-		classFields = null;
+		this.observer = observer;
 		switch (moduleType) {
 			case TClassDecl(classRef):
 				final classType = classRef.get();
@@ -140,10 +252,8 @@ class GoTypeUsageTracker {
 					recordExtended(classType.superClass.t, classType.superClass.params);
 				for (implemented in classType.interfaces)
 					recordExtended(implemented.t, implemented.params);
-				final fields = readClassFields(classType);
-				for (tracked in fields)
+				for (tracked in readClassFields(classType))
 					recordField(tracked);
-				classFields = fields;
 			case TEnumDecl(enumRef):
 				final enumType = enumRef.get();
 				// Visit constructors in the map's own key order, as Reflaxe does.
@@ -157,13 +267,19 @@ class GoTypeUsageTracker {
 			case TAbstract(_):
 				recordType(Context.followWithAbstracts(TypeHelper.fromModuleType(moduleType)), TypeUsageLevel.ExtendedFrom);
 		}
+		this.observer = null;
+		reads.clear();
 		return usageMap();
 	}
 
 	function recordExtended(classRef:Ref<ClassType>, parameters:Array<Type>):Void {
+		reads.clear();
 		recordModuleType(TClassDecl(classRef), TypeUsageLevel.ExtendedFrom);
 		for (parameter in parameters)
 			recordType(parameter, TypeUsageLevel.ExtendedFrom);
+		final current = observer;
+		if (current != null)
+			current.extended(TInst(classRef, parameters));
 	}
 
 	/** Record a field's body first, then its declared type. */
@@ -172,12 +288,16 @@ class GoTypeUsageTracker {
 		final body = tracked.body;
 		if (body != null)
 			recordExpression(body);
+		reads.clear();
 		switch (field.kind) {
 			case FVar(_, _):
 				recordType(field.type, TypeUsageLevel.VariableDeclaration);
 			case FMethod(_):
 				recordSignature(field.type);
 		}
+		final current = observer;
+		if (current != null)
+			current.fieldType(field);
 	}
 
 	/** Record the argument and return types of a function type, but not the function type itself. */
@@ -191,11 +311,17 @@ class GoTypeUsageTracker {
 		}
 	}
 
-	/** Record one expression, then its subexpressions in `TypedExprTools.iter(...)` order. */
+	/**
+		Record one expression, hand it to the observer, then record its
+		subexpressions in `TypedExprTools.iter(...)` order.
+	**/
 	function recordExpression(expr:TypedExpr):Void {
+		reads.clear();
 		switch (expr.expr) {
 			case TField(_, FStatic(classRef, _)):
-				recordType(TypeHelper.fromModuleType(TClassDecl(classRef)), TypeUsageLevel.StaticAccess);
+				// `TypeHelper.fromModuleType(TClassDecl(classRef))`, with the class read through `reads`.
+				final parameters = [for (parameter in reads.read(classRef).params) parameter.t];
+				recordType(TInst(classRef, parameters), TypeUsageLevel.StaticAccess);
 			case _:
 		}
 		switch (expr.expr) {
@@ -206,6 +332,9 @@ class GoTypeUsageTracker {
 			case _:
 				recordType(expr.t, TypeUsageLevel.Expression);
 		}
+		final current = observer;
+		if (current != null)
+			current.expression(expr);
 		TypedExprTools.iter(expr, recordExpression);
 	}
 
@@ -264,7 +393,8 @@ class GoTypeUsageTracker {
 
 	/**
 		`ModuleTypeHelper.getUniqueId(moduleType)`, read once per enum, typedef,
-		or abstract declaration and every time for a class (see the class notes).
+		or abstract declaration, and for a class once per reference in the part
+		being recorded (see the class notes).
 	**/
 	function declarationId(moduleType:ModuleType):String {
 		final key = switch (moduleType) {
@@ -274,7 +404,14 @@ class GoTypeUsageTracker {
 			case TAbstract(abstractRef): "A" + GoTypeMapper.declarationPath(abstractRef);
 		};
 		if (key == null)
-			return moduleType.getUniqueId();
+			return switch (moduleType) {
+				case TClassDecl(classRef):
+					// The expression of `ModuleTypeHelper.getUniqueId(...)`, on the class read through `reads`.
+					final classType = reads.read(classRef);
+					"C|" + classType.pack.join("_") + classType.globalName(false);
+				case _:
+					moduleType.getUniqueId();
+			};
 		var id = declarationIds.get(key);
 		if (id == null) {
 			id = moduleType.getUniqueId();

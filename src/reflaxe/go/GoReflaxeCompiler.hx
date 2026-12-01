@@ -1,13 +1,11 @@
 package reflaxe.go;
 
 #if (macro || reflaxe_runtime)
-import haxe.ds.ReadOnlyArray;
 import haxe.io.Path;
 import haxe.macro.Context;
 import haxe.macro.Type;
 import haxe.macro.TypedExprTools;
 import reflaxe.GenericCompiler;
-import reflaxe.compiler.TypeUsageTracker.TypeUsageMap;
 import reflaxe.data.ClassFuncData;
 import reflaxe.data.ClassVarData;
 import reflaxe.data.EnumOptionData;
@@ -45,8 +43,6 @@ import reflaxe.go.compiler.GoSurfacePlanner.GoSurfacePlanDecision;
 import reflaxe.go.compiler.GoTypeUsageLedger;
 import reflaxe.go.compiler.GoTypeUsageLedger.GoImmutableList;
 import reflaxe.go.compiler.GoTypeUsageLedger.GoTypeUsageLedgerSnapshot;
-import reflaxe.go.compiler.GoTypeUsageTracker;
-import reflaxe.go.compiler.GoTypeUsageTracker.GoTrackedClassField;
 import reflaxe.output.DataAndFileInfo;
 import reflaxe.output.StringOrBytes;
 import sys.FileSystem;
@@ -260,57 +256,41 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 
 	var projectMode:GoProjectMode = GoProjectMode.Standalone;
 	var moduleFileGuard:Null<GoModuleFileGuard> = null;
+
+	/**
+		Records the typed usage evidence of each project module type.
+
+		Why
+		`CompilerInit` turns Reflaxe's `trackUsedTypes` option off. That option
+		built a type-usage map for every module type in `setupModule`, but the
+		ledger is the only reader of the map, and it skips module types outside the
+		project: the standard library, `go.*`, `hxrt`, and compiler sources. About a
+		fifth of the tracker's time (0.8 s of the BeadsHX compile) went into maps
+		that nothing read.
+
+		What
+		The compile callback of each module type calls
+		`typeUsageLedger.collect(currentModule)`. For a module type that
+		`GoTypeUsageLedger.isProjectOwner(...)` accepts, the ledger builds the map
+		that Reflaxe built with `GoTypeUsageTracker`, and records the class bodies in
+		the same walk.
+
+		How
+		Reflaxe built the map in `setupModule`, right before the compile callback.
+		Building it in the callback gives the same map: in between, Reflaxe only
+		asks `shouldGenerateClass` and `shouldGenerateClassField` and decodes the
+		field data, which types nothing and changes no declaration (the compiler
+		runs no expression preprocessors), and Haxe has finished typing before the
+		pass. The ledger keeps declaration ids for one compilation, and
+		`onCompileStart` creates a new ledger.
+	**/
 	var typeUsageLedger:GoTypeUsageLedger = new GoTypeUsageLedger();
-
-	/** Builds the type-usage maps; it keeps declaration ids for one compilation. */
-	var typeUsageTracker:GoTypeUsageTracker = new GoTypeUsageTracker();
-
-	/** The type-usage map of the module type in `setupModule`, when the ledger will read it. */
-	var currentTypeUsage:Null<TypeUsageMap> = null;
-
-	/** The fields and bodies the tracker decoded for `currentTypeUsage`, when that module type is a class. */
-	var currentClassFields:Null<ReadOnlyArray<GoTrackedClassField>> = null;
 
 	var lastTypeUsageReport:GoTypeUsageLedgerSnapshot = GoTypeUsageLedger.emptySnapshot();
 	var lastSurfaceContractReport:GoSurfaceContractRegistrySnapshot = GoSurfaceContractRegistry.emptySnapshot();
 
 	public function new() {
 		super();
-	}
-
-	/**
-		Build the type-usage map of a module type only when the ledger will read it.
-
-		Why
-		`GoTypeUsageLedger.collect(...)` is the only reader of the map, and it skips
-		module types outside the project: the standard library, `go.*`, `hxrt`, and
-		compiler sources. Reflaxe's `trackUsedTypes` option built a map for every
-		module type, so about a fifth of the tracker's time (0.8 s of the BeadsHX
-		compile) went into maps that nothing read.
-
-		What
-		The map Reflaxe built before, at the same point of the compile (before the
-		module type's compile callback), for every module type that
-		`GoTypeUsageLedger.isProjectOwner(...)` accepts, and null for the others.
-
-		How
-		`CompilerInit` turns `trackUsedTypes` off, so Reflaxe's `setupModule` only
-		records the current module. This override then builds the map with
-		`GoTypeUsageTracker`, which gives the map of Reflaxe's `TypeUsageTracker`
-		while reading each enum, typedef, and abstract only once per compilation,
-		and keeps it for the compile callbacks.
-
-		The ledger also walks every field body of a class, so the compiler hands it
-		the fields and bodies the tracker decoded (`currentClassFields`) instead of
-		letting it decode them again. That gives the ledger the same values:
-		between this call and the class's compile callback Reflaxe only asks
-		`shouldGenerateClass` and `shouldGenerateClassField`, which read the class
-		without typing anything, and Haxe has finished typing before the pass.
-	**/
-	override public function setupModule(moduleType:Null<ModuleType>):Void {
-		super.setupModule(moduleType);
-		currentTypeUsage = moduleType != null && GoTypeUsageLedger.isProjectOwner(moduleType) ? typeUsageTracker.track(moduleType) : null;
-		currentClassFields = currentTypeUsage == null ? null : typeUsageTracker.classFields;
 	}
 
 	override public function filterTypes(moduleTypes:Array<ModuleType>):Array<ModuleType> {
@@ -330,7 +310,6 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 		projectMode = GoProjectMode.Standalone;
 		moduleFileGuard = null;
 		typeUsageLedger = new GoTypeUsageLedger();
-		typeUsageTracker = new GoTypeUsageTracker();
 		lastTypeUsageReport = GoTypeUsageLedger.emptySnapshot();
 		lastSurfaceContractReport = GoSurfaceContractRegistry.emptySnapshot();
 		try {
@@ -782,7 +761,7 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	public function compileClassImpl(classType:ClassType, varFields:Array<ClassVarData>, funcFields:Array<ClassFuncData>):Null<GoReflaxeStagedOutput> {
 		var currentModule = getCurrentModule();
 		if (currentModule != null) {
-			typeUsageLedger.collect(currentModule, currentTypeUsage, currentClassFields);
+			typeUsageLedger.collect(currentModule);
 		}
 		selectedClasses.push(classType);
 		return null;
@@ -791,7 +770,7 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	public function compileEnumImpl(enumType:EnumType, options:Array<EnumOptionData>):Null<GoReflaxeStagedOutput> {
 		var currentModule = getCurrentModule();
 		if (currentModule != null) {
-			typeUsageLedger.collect(currentModule, currentTypeUsage, currentClassFields);
+			typeUsageLedger.collect(currentModule);
 		}
 		selectedEnums.push(enumType);
 		return null;
@@ -800,7 +779,7 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	override public function compileTypedefImpl(typedefType:DefType):Null<GoReflaxeStagedOutput> {
 		var currentModule = getCurrentModule();
 		if (currentModule != null) {
-			typeUsageLedger.collect(currentModule, currentTypeUsage, currentClassFields);
+			typeUsageLedger.collect(currentModule);
 		}
 		return null;
 	}
@@ -808,7 +787,7 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	override public function compileAbstractImpl(abstractType:AbstractType):Null<GoReflaxeStagedOutput> {
 		var currentModule = getCurrentModule();
 		if (currentModule != null) {
-			typeUsageLedger.collect(currentModule, currentTypeUsage, currentClassFields);
+			typeUsageLedger.collect(currentModule);
 		}
 		return null;
 	}
