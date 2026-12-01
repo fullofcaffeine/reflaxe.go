@@ -47,7 +47,7 @@
   "blockedOwnerFiles": [
     {
       "path": "blocked-issues.json",
-      "sha256": "ffc611154017ef4056406573963bdbd171f05e2b1e4fb85d6b6de566db90886d"
+      "sha256": "98aa91d2e1769db768f3848df2fb2169a49dcf755a0d79f2fd701f6fdde5e79f"
     }
   ],
   "reviewedZeroRuntimeOwnerFiles": [
@@ -137,10 +137,6 @@
       "reason": "generated Go does not recover structural fields from parsed JSON values"
     },
     {
-      "path": "unit/TestKeyValueIterator.hx",
-      "reason": "generated Go calls an unavailable Array.sort member in iterator fixtures"
-    },
-    {
       "path": "unit/TestMacro.hx",
       "reason": "haxe.go emits a literal NUL byte in generated haxe.macro.Printer Go source"
     },
@@ -216,14 +212,14 @@
   ],
   "activeRuntimeBaselineFile": {
     "path": "active-runtime-baseline.json",
-    "sha256": "e34d7c3b4c458dde767831e1d91e4cc39fdf372082b2f88018a8b2ebef23f5f1"
+    "sha256": "4bea695cfc76ffea0d930792d247f41ac8ee89c477a33d6d044e3a93a7296154"
   },
   "classificationBaseline": {
     "counts": {
-      "active": 678,
-      "blocked": 409,
+      "active": 787,
+      "blocked": 300,
       "inapplicable": 124
     },
-    "sha256": "f8857d8a8440f1cd6df5436d99108693ef75b0fa5a9af859b03f78441ba4e950"
+    "sha256": "d9ed07367d8e541f90fc9499068834b030f2d36d50beec927309495b6c15cc27"
   }
 }
