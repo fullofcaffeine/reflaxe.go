@@ -299,6 +299,11 @@
       "status": "inapplicable"
     },
     {
+      "path": "unit/issues/Issue5192_Test.hx",
+      "reason": "reviewed pinned source is support code: an empty test class with no test method and the abstract that Issue5192 imports",
+      "status": "inapplicable"
+    },
+    {
       "path": "unit/issues/Issue5270.hx",
       "reason": "reviewed pinned source exposes its utest behavior only under non-Go target guards",
       "status": "inapplicable"

@@ -837,12 +837,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "runnable owner produced zero runtime records and must be explicitly classified: unit/issues/Issue5192_Test.hx",
-      "path": "unit/issues/Issue5192_Test.hx",
-      "reason": "isolated owner builds and runs but declares no utest runtime method; it is the support module that Issue5192 imports",
-      "stage": "classification"
-    },
-    {
       "evidence": "<REDACTED:repository>/.cache/official-haxe-target-smoke/upstream/haxe-e0b355c6be31/tests/unit/src/unit/issues/misc/Issue5207Macro.hx:19: characters 24-25 : Unknown identifier : f",
       "path": "unit/issues/Issue5207.hx",
       "reason": "isolated owner fails target compilation",

@@ -34,6 +34,22 @@
       "id": "unit.TestIO.testBytesInputSeek"
     },
     {
+      "assertions": 2,
+      "id": "unit.TestJson.test3690"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestJson.test8593_stringifyNestedObjects"
+    },
+    {
+      "assertions": 28,
+      "id": "unit.TestJson.testHaxeJson"
+    },
+    {
+      "assertions": 25,
+      "id": "unit.TestJson.testNativeJson"
+    },
+    {
       "assertions": 1,
       "id": "unit.TestKeyValueIterator.testError1"
     },
@@ -3435,5 +3451,5 @@
     }
   ],
   "schemaVersion": 1,
-  "sha256": "42cd3250b013229ca383b040e2001d9b4973b1f1b25981144021f079282c504e"
+  "sha256": "b37deab6243b0fc0b1706b81e4acb5499848eb9a38467d704f1db41a8127fee6"
 }
