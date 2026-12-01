@@ -3,20 +3,8 @@
   "kind": "haxe.go-official-inventory-blocked-issue-owners",
   "records": [
     {
-      "evidence": "./module_unit_hxcpp_issues_issue189.go:34:15: cannot use second.(int) (comma, ok expression of type int) as float64 value in assignment",
-      "path": "unit/hxcpp_issues/Issue189.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_hxcpp_issues_string.go:55:34: invalid operation: cannot call Reflect_field(self, hxrt.StringFromLiteral(\"z\")) (value of interface type any): any is not a function",
       "path": "unit/hxcpp_issues/String.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10007.go:29:58: cannot use o (variable of interface type any) as *unit__issues___Issue10007__Impl value in argument to unit__issues___Issue10007__Abstract_Impl__isImpl: need type assertion",
-      "path": "unit/issues/Issue10007.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -29,12 +17,6 @@
     {
       "evidence": "./module_utest_assert.go:62:1: missing return",
       "path": "unit/issues/Issue10030.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10052.go:31:46: cannot index this1 (variable of interface type any)",
-      "path": "unit/issues/Issue10052.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -57,32 +39,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue10145.go:26:46: cannot use x (variable of interface type any) as unit__issues___Issue10145__I value in argument to unit__issues___Issue10145__A_Impl__toT: any does not implement unit__issues___Issue10145__I (missing method get)",
-      "path": "unit/issues/Issue10145.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10205.go:46:5: cannot use r (variable of type *hxrt.Array) as []*string value in argument to func(src []*string) []*string {…}",
-      "path": "unit/issues/Issue10205.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_utest_assert.go:111:1: missing return",
       "path": "unit/issues/Issue10259.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10304.go:41:12: cannot use _g.prev (variable of interface type any) as *string value in assignment: need type assertion",
-      "path": "unit/issues/Issue10304.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue10315.go:28:10: cannot use this1 (variable of interface type any) as *string value in return statement: need type assertion",
-      "path": "unit/issues/Issue10315.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -117,12 +75,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue10834.go:28:19: cannot index self.a (variable of interface type any)",
-      "path": "unit/issues/Issue10834.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "panic: (hxrt.HaxeException) 0x1400011e340",
       "path": "unit/issues/Issue10867.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -131,18 +83,6 @@
     {
       "evidence": "./module_utest_assert.go:111:1: missing return",
       "path": "unit/issues/Issue10906.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue11040.go:41:25: text.indexOf undefined (type *string has no field or method indexOf)",
-      "path": "unit/issues/Issue11040.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue11212.go:31:15: invalid operation: cannot call foo (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue11212.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -177,12 +117,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue1810.go:36:52: cannot use unit__issues___Issue1810__A_Impl__get(a) (value of interface type any) as *unit__issues___Issue1810__X value in argument to unit__issues___Issue1810__T_Impl__get: need type assertion",
-      "path": "unit/issues/Issue1810.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue1997.go:26:11: arr.push undefined (type *hxrt.Array has no field or method push, but does have method Push)",
       "path": "unit/issues/Issue1997.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -205,18 +139,6 @@
       "path": "unit/issues/Issue2086.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue2130.go:70:5: invalid operation: v < 0 (operator < not defined on interface)",
-      "path": "unit/issues/Issue2130.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: interface conversion: interface {} is nil, not int",
-      "path": "unit/issues/Issue2224.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
@@ -261,20 +183,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2378.go:74:17: arg_aliases.concat undefined (type *hxrt.Array has no field or method concat)",
-      "path": "unit/issues/Issue2378.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2401.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue2409.go:26:78: invalid operation: operator + not defined on f (variable of interface type any)",
-      "path": "unit/issues/Issue2409.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -333,12 +243,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2627.go:62:9: invalid operation: float64(self.field) - x (mismatched types float64 and int)",
-      "path": "unit/issues/Issue2627.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "OFFICIAL_HAXE_INVENTORY_RECORD\tunit.issues.Issue2629.testTypeParameter\tpass\t1",
       "path": "unit/issues/Issue2629.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -385,12 +289,6 @@
       "path": "unit/issues/Issue2661.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "panic: interface conversion: interface {} is int, not float64",
-      "path": "unit/issues/Issue2663.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "./module_unit_issues_issue2664.go:45:46: buf.toString undefined (type *string has no field or method toString)",
@@ -519,12 +417,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2786.go:26:15: invalid operation: operator | not defined on any(1) (value of interface type any)",
-      "path": "unit/issues/Issue2786.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_utest_assert.go:195:1: missing return",
       "path": "unit/issues/Issue2792.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -597,26 +489,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue2907.go:50:1: missing return",
-      "path": "unit/issues/Issue2907.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue2917.go:46:93: cannot use hx_lambda_source_1 (variable of type *haxe__ds__StringMap) as hxrt.Anonymous value in argument to hxrt.AnonymousGet: *haxe__ds__StringMap does not implement hxrt.Anonymous (missing method readField)",
       "path": "unit/issues/Issue2917.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000012450",
-      "path": "unit/issues/Issue2928.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue2933.go:30:76: cannot use b (variable of interface type any) as map[string]any value in argument to unit__issues___Issue2933__B_Impl__getA: need type assertion",
-      "path": "unit/issues/Issue2933.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -647,12 +521,6 @@
     {
       "evidence": "./module_unit_issues_issue3071.go:33:4: cannot use a (variable of type *hxrt.Array) as map[string]any value in argument to func(hx_obj_105 map[string]any) func(*string) *string {…}",
       "path": "unit/issues/Issue3071.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3081.go:33:4: cannot use c (variable of type *unit__issues___Issue3081__C) as map[string]any value in argument to func(hx_obj_56 map[string]any) func() *string {…}",
-      "path": "unit/issues/Issue3081.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -693,50 +561,14 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/inventory-issues-04-a-a-b-b-a-b-b/unit/issues/Issue3197.hx:8: characters 31-36 : Unsupported expression :: TBreak",
-      "path": "unit/issues/Issue3197.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
       "evidence": "<REDACTED:installed-package>/inventory-issues-04-a-a-b-b-b-b-b/generated/module_haxe_macro_printer.go:126:610: illegal character NUL",
       "path": "unit/issues/Issue3205.hx",
       "reason": "isolated owner generates syntactically invalid Go",
       "stage": "gofmt"
     },
     {
-      "evidence": "./module_unit_issues_issue3214.go:72:9: cannot use this1 (variable of interface type any) as int value in return statement: need type assertion",
-      "path": "unit/issues/Issue3214.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3217.go:26:3: cannot index t (variable of type *unit__issues___Issue3217__NativeClass)",
-      "path": "unit/issues/Issue3217.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3218.go:29:13: invalid operation: cannot call a (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue3218.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue3248.go:40:10: cannot use this1 (variable of type []*unit__issues___Issue3248__Foo) as []any value in return statement",
       "path": "unit/issues/Issue3248.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3297.go:33:4: cannot use json (variable of interface type any) as map[string]any value in argument to func(hx_obj_56 map[string]any) *hxrt.Array {…}: need type assertion",
-      "path": "unit/issues/Issue3297.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3345.go:26:34: cannot use acc (variable of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
-      "path": "unit/issues/Issue3345.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -765,22 +597,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: (hxrt.HaxeException) 0x140000127d0",
-      "path": "unit/issues/Issue3389.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "<REDACTED:installed-package>/inventory-issues-04-b-a-b-a-a-b/unit/issues/Issue3396.hx:15: characters 3-51 : Unknown identifier : eq",
       "path": "unit/issues/Issue3396.hx",
       "reason": "isolated owner fails target compilation",
       "stage": "haxe"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3437.go:30:59: cannot use x (variable of interface type any) as map[string]any value in argument to unit__issues___Issue3437__Abstract_Impl__getA: need type assertion",
-      "path": "unit/issues/Issue3437.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "./module_unit_issues_issue3447.go:29:39: cannot convert f2 (variable of interface type any) to type float64: need type assertion",
@@ -791,18 +611,6 @@
     {
       "evidence": "./module_unit_issues_issue3462.go:186:10: keys.indexOf undefined (type *hxrt.Array has no field or method indexOf)",
       "path": "unit/issues/Issue3462.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3507.go:69:31: cannot use _g (variable of interface type any) as *string value in argument to hxrt.StringEqualStringPtr: need type assertion",
-      "path": "unit/issues/Issue3507.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3513.go:60:97: cannot use gen_1 (variable of interface type any) as func() *unit__issues___Issue3513__Either value in argument to unit__issues___Issue3513__LazyGenerator_Impl__next: need type assertion",
-      "path": "unit/issues/Issue3513.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -821,12 +629,6 @@
     {
       "evidence": "panic: (hxrt.HaxeException) 0x14000012600",
       "path": "unit/issues/Issue3596.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
-      "evidence": "panic: interface conversion: interface {} is *main.unit__issues___Issue3607__Bar, not *main.unit__issues___Issue3607__Foo",
-      "path": "unit/issues/Issue3607.hx",
       "reason": "isolated owner fails its upstream runtime contract",
       "stage": "runtime"
     },
@@ -861,12 +663,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue3799.go:25:15: invalid operation: operator + not defined on unit__issues__Issue3799_arr.Get(1) (value of interface type any)",
-      "path": "unit/issues/Issue3799.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue3822.go:26:6: arr.sort undefined (type *hxrt.Array has no field or method sort)",
       "path": "unit/issues/Issue3822.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -885,26 +681,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue3852.go:38:11: invalid operation: func() float64 {…}() + d (mismatched types float64 and int)",
-      "path": "unit/issues/Issue3852.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue3935.go:69:22: undefined: haxe__macro__ExprDef_EBreak",
       "path": "unit/issues/Issue3935.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3967.go:76:4: cannot use x (variable of type *unit__issues___Issue3967__A) as map[string]any value in argument to func(hx_obj_63 map[string]any) func() *string {…}",
-      "path": "unit/issues/Issue3967.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue3970.go:58:19: cannot use unit__issues__Issue3970_fold(func(hx_erased_callback_arg_57 any, hx_erased_callback_arg_60 *unit__issues___Issue3970__DataType) any {…}, int(int32((hxrt.Int32Wrap(acc) + hxrt.Int32Wrap(x_1)))), v) (value of interface type any) as int value in assignment: need type assertion",
-      "path": "unit/issues/Issue3970.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -933,30 +711,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue4122.go:26:41: cannot use any(123) (value of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
-      "path": "unit/issues/Issue4122.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4134.go:70:1: missing return",
-      "path": "unit/issues/Issue4134.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4158.go:32:29: cannot use o (variable of interface type any) as *unit__issues___Issue4158__TestClass value in argument to Short_getValue2: need type assertion",
-      "path": "unit/issues/Issue4158.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4180.go:26:58: cannot use unit__issues__Issue4180_get_a() (value of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
-      "path": "unit/issues/Issue4180.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "<REDACTED:installed-package>/inventory-issues-05-b-b-b-b-b-b-b/unit/issues/Issue4196.hx:11: characters 3-34 : Unknown identifier : eq",
       "path": "unit/issues/Issue4196.hx",
       "reason": "isolated owner fails target compilation",
@@ -975,32 +729,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000012420",
-      "path": "unit/issues/Issue4260.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "./module_utest_assert.go:62:1: missing return",
       "path": "unit/issues/Issue4313.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4327.go:25:41: invalid operation: cannot call unit__issues___Issue4327__Example_Impl___new() (value of interface type any): any is not a function",
-      "path": "unit/issues/Issue4327.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/inventory-issues-06-a-a-b-b-b-b-b/unit/issues/Issue4329.hx:10: characters 4-16 : Unsupported expression :: TReturn(null)",
-      "path": "unit/issues/Issue4329.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4357.go:26:88: cannot use a (variable of interface type any) as *hxrt.Array value in argument to unit__issues___Issue4357__MyAbstract_Impl__pre: need type assertion",
-      "path": "unit/issues/Issue4357.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1011,26 +741,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue4460.go:28:56: cannot use arr (variable of interface type any) as *hxrt.Array value in argument to unit__issues___Issue4460__LikeArray_Impl__slice: need type assertion",
-      "path": "unit/issues/Issue4460.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue4526.go:62:48: cannot use nil as int value in argument to New_unit__issues___Issue4526__Struct2",
       "path": "unit/issues/Issue4526.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4578.go:39:43: cannot use func(x int) int {…} (value of type func(x int) int) as func(any) any value in argument to New_unit__issues___Issue4578__IUnOp",
-      "path": "unit/issues/Issue4578.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4649.go:25:31: invalid operation: unit__issues__Issue4649_v + 1 (mismatched types any and int)",
-      "path": "unit/issues/Issue4649.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1065,32 +777,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue4798.go:27:10: invalid operation: cannot call this1 (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue4798.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4819.go:25:68: cannot use any(16) (value of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
-      "path": "unit/issues/Issue4819.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue4910.go:34:4: cannot use t (variable of type *hxrt__TypeClassValue) as map[string]any value in argument to func(hx_obj_56 map[string]any) func(int) *string {…}",
       "path": "unit/issues/Issue4910.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4940.go:39:18: cannot use New_unit__issues___Issue4940__A() (value of type *unit__issues___Issue4940__A) as *unit__issues___Issue4940__Base value in assignment",
-      "path": "unit/issues/Issue4940.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue4962.go:77:11: int is not a type",
-      "path": "unit/issues/Issue4962.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1119,12 +807,6 @@
       "stage": "runtime"
     },
     {
-      "evidence": "./module_unit_issues_issue5009.go:26:2: invalid operation: cannot call unit__issues__misc___Issue5009Assert__Issue5009Assert_Impl__ASSert (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue5009.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue5025.go:50:10: nil.tag undefined (type untyped nil has no field or method tag)",
       "path": "unit/issues/Issue5025.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1137,32 +819,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: interface conversion: interface {} is int, not float64",
-      "path": "unit/issues/Issue5028.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "./module_unit_issues_issue5078.go:60:39: hxrt.StringFromLiteral(\"ABC\").toLowerCase undefined (type *string has no field or method toLowerCase)",
       "path": "unit/issues/Issue5078.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5082.go:70:4: cannot use content.find(hxrt.StringFromLiteral(\"[name=color]\")) (value of type *unit__issues___Issue5082__Content) as map[string]any value in argument to func(hx_obj_59 map[string]any) func(*string, any) map[string]any {…}",
-      "path": "unit/issues/Issue5082.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5124.go:44:11: cannot use hxrt.MathTruncInt(1.5555) (value of type int) as float64 value in assignment",
-      "path": "unit/issues/Issue5124.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5135.go:27:15: cannot use New_unit__issues___Issue5135__Object1() (value of type *unit__issues___Issue5135__Object1) as *unit__issues___Issue5135__Object2 value in assignment",
-      "path": "unit/issues/Issue5135.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1179,10 +837,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./main.go:256:60: undefined: unit__issues__Issue5192_Test",
+      "evidence": "runnable owner produced zero runtime records and must be explicitly classified: unit/issues/Issue5192_Test.hx",
       "path": "unit/issues/Issue5192_Test.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-build"
+      "reason": "isolated owner builds and runs but declares no utest runtime method; it is the support module that Issue5192 imports",
+      "stage": "classification"
     },
     {
       "evidence": "<REDACTED:repository>/.cache/official-haxe-target-smoke/upstream/haxe-e0b355c6be31/tests/unit/src/unit/issues/misc/Issue5207Macro.hx:19: characters 24-25 : Unknown identifier : f",
@@ -1191,32 +849,8 @@
       "stage": "haxe"
     },
     {
-      "evidence": "./module_unit_issues_issue5218.go:32:6: a.shift undefined (type *hxrt.Array has no field or method shift)",
-      "path": "unit/issues/Issue5218.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5322.go:62:10: cannot use this1 (variable of interface type any) as *string value in return statement: need type assertion",
-      "path": "unit/issues/Issue5322.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5340.go:35:12: cannot use x (variable of interface type any) as float64 value in assignment: need type assertion",
-      "path": "unit/issues/Issue5340.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue5351.go:26:13: t3.__hx_this undefined (type any has no field or method __hx_this)",
       "path": "unit/issues/Issue5351.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5358.go:59:44: 0.5 (untyped float constant) truncated to int",
-      "path": "unit/issues/Issue5358.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1239,26 +873,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue5455.go:27:34: cannot use s (variable of interface type any) as *string value in argument to hxrt.StringCharAtStringPtr: need type assertion",
-      "path": "unit/issues/Issue5455.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue5477.go:30:60: unit__issues__Issue5477_almostId(c).hash undefined (type any has no field or method hash)",
       "path": "unit/issues/Issue5477.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5555.go:78:10: cannot use o[\"value\"] (map index expression of interface type any) as int value in return statement: need type assertion",
-      "path": "unit/issues/Issue5555.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5556.go:68:9: cannot use x (variable of interface type any) as int value in return statement: need type assertion",
-      "path": "unit/issues/Issue5556.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1273,30 +889,6 @@
       "path": "unit/issues/Issue5737.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5783.go:27:36: cannot use i (variable of interface type any) as int value in argument to hxrt.Int32Wrap: need type assertion",
-      "path": "unit/issues/Issue5783.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5894.go:34:18: cannot use e (variable of interface type any) as *hxrt.Array value in argument to local: need type assertion",
-      "path": "unit/issues/Issue5894.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue5957.go:75:6: this1 redeclared in this block",
-      "path": "unit/issues/Issue5957.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000012400",
-      "path": "unit/issues/Issue5973.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "./module_unit_issues_issue6007.go:30:30: a.iterator undefined (type *hxrt.Array has no field or method iterator)",
@@ -1323,20 +915,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue6070.go:63:29: unit__issues__Issue6070_C.concat undefined (type *hxrt.Array has no field or method concat)",
-      "path": "unit/issues/Issue6070.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue6147.go:50:6: v.indexOf undefined (type *hxrt.Array has no field or method indexOf)",
       "path": "unit/issues/Issue6147.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6158.go:25:58: invalid operation: cannot call unit__issues__Issue6158_fn (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue6158.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1347,38 +927,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000114380",
-      "path": "unit/issues/Issue6208.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6224.go:32:7: func(hx_value_57 any) *string {…}(s).indexOf undefined (type *string has no field or method indexOf)",
-      "path": "unit/issues/Issue6224.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue6259.go:49:7: cannot use hxrt.StringFromLiteral(\"6259\") (value of type *string) as map[string]any value in argument to f(func() map[string]any {…}())",
       "path": "unit/issues/Issue6259.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000114340",
-      "path": "unit/issues/Issue6266.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6276.go:54:12: s.indexOf undefined (type *string has no field or method indexOf)",
-      "path": "unit/issues/Issue6276.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6290.go:113:87: cannot use child (variable of type *unit__issues___Issue6290__Child) as *unit__issues___Issue6290__Parent value in argument to New_unit__issues___Issue6290__TakeParent",
-      "path": "unit/issues/Issue6290.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1407,28 +957,10 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: (hxrt.HaxeException) 0x140000123a0",
-      "path": "unit/issues/Issue6376.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "./module_unit_issues_issue6379.go:37:9: s.split undefined (type *string has no field or method split)",
       "path": "unit/issues/Issue6379.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6480.go:74:29: invalid operation: o[\"counter\"] + 1 (mismatched types any and int)",
-      "path": "unit/issues/Issue6480.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: (hxrt.HaxeException) 0x1400011c410",
-      "path": "unit/issues/Issue6482.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "./module_unit_issues_issue6486.go:34:40: cannot use p (variable of type *unit__issues___Issue6486__Point) as unit__issues___Issue6486__IY value in variable declaration: *unit__issues___Issue6486__Point does not implement unit__issues___Issue6486__IY (wrong type for method getY)",
@@ -1437,32 +969,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue6502.go:26:17: obj.get_field undefined (type unit__issues___Issue6502__IChild has no field or method get_field)",
-      "path": "unit/issues/Issue6502.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue6531.go:28:23: undefined: haxe__macro__ExprDef_EBinop",
       "path": "unit/issues/Issue6531.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6549.go:36:8: int is not a type",
-      "path": "unit/issues/Issue6549.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6551.go:26:7: invalid operation: operator + not defined on v (variable of interface type any)",
-      "path": "unit/issues/Issue6551.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue6609.go:37:53: cannot use unit__issues___Issue6609__A_Impl___new(nil) (value of interface type any) as func(*string) *unit__issues___Issue6609__MyEnum value in argument to unit__issues___Issue6609__MyEnum_MyEnumConstructor: need type assertion",
-      "path": "unit/issues/Issue6609.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1503,12 +1011,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: (hxrt.HaxeException) 0x14000196740",
-      "path": "unit/issues/Issue6722.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "./module_unit_issues_issue6801.go:56:4: cannot use actual (variable of interface type any) as map[string]any value in argument to func(hx_obj_64 map[string]any) *string {…}: need type assertion",
       "path": "unit/issues/Issue6801.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1527,22 +1029,10 @@
       "stage": "runtime"
     },
     {
-      "evidence": "./module_unit_issues_issue6942.go:25:30: cannot convert any(-1) (value of interface type any) to type int32: need type assertion",
-      "path": "unit/issues/Issue6942.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue6948.go:26:11: undefined: unit__issues__Gen_true",
       "path": "unit/issues/Issue6948.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
-    },
-    {
-      "evidence": "panic: interface conversion: interface {} is nil, not int",
-      "path": "unit/issues/Issue7032.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "OFFICIAL_HAXE_INVENTORY_RECORD\tunit.issues.Issue7115.testIs\tpass\t9",
@@ -1563,12 +1053,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "<REDACTED:installed-package>/inventory-issues-10-a-a-a-a-b-a/generated/module_unit_issues_issue7220.go:72:1: expected 'IDENT', found '}'",
-      "path": "unit/issues/Issue7220.hx",
-      "reason": "isolated owner generates syntactically invalid Go",
-      "stage": "gofmt"
-    },
-    {
       "evidence": "./module_unit_issues_issue7233.go:29:46: obj.name undefined (type any has no field or method name)",
       "path": "unit/issues/Issue7233.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1577,24 +1061,6 @@
     {
       "evidence": "./module_unit_issues_issue7247.go:31:19: self.str.indexOf undefined (type *string has no field or method indexOf)",
       "path": "unit/issues/Issue7247.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7334.go:40:2: invalid operation: cannot call New_unit__issues__Signal1(func(i int) {…}).dispatch (variable of interface type any): any is not a function",
-      "path": "unit/issues/Issue7334.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7367.go:33:56: cannot use x (variable of interface type any) as map[string]any value in argument to unit__issues___Issue7367__Bar_Impl__getBar: need type assertion",
-      "path": "unit/issues/Issue7367.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue7394.go:28:53: cannot use b (variable of interface type any) as map[string]any value in argument to unit__issues___Issue7394__Bar_Impl__compare: need type assertion",
-      "path": "unit/issues/Issue7394.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -1647,12 +1113,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "exit status 2",
-      "path": "unit/issues/Issue7903.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "panic: (hxrt.HaxeException) 0x14000012380",
       "path": "unit/issues/Issue8075.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -1683,12 +1143,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "panic: interface conversion: interface {} is int, not float64",
-      "path": "unit/issues/Issue8242.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "./module_unit_issues_issue8261.go:25:8: undefined: haxe__macro__ComplexType_TPath",
       "path": "unit/issues/Issue8261.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1713,18 +1167,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue8537.go:26:73: cannot use New_unit__issues___Issue8537__C() (value of type *unit__issues___Issue8537__C) as map[string]any value in argument to unit__issues__Issue8537_extract",
-      "path": "unit/issues/Issue8537.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: interface conversion: interface {} is int, not float64",
-      "path": "unit/issues/Issue8740.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
       "evidence": "panic: interface conversion: interface {} is nil, not int",
       "path": "unit/issues/Issue8764.hx",
       "reason": "isolated owner fails its upstream runtime contract",
@@ -1735,24 +1177,6 @@
       "path": "unit/issues/Issue8859.hx",
       "reason": "isolated owner generates syntactically invalid Go",
       "stage": "gofmt"
-    },
-    {
-      "evidence": "./module_unit_issues_issue8930.go:49:9: cannot index this1 (variable of interface type any)",
-      "path": "unit/issues/Issue8930.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "panic: reflect: Call with too few input arguments",
-      "path": "unit/issues/Issue8975.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
-    },
-    {
-      "evidence": "panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]",
-      "path": "unit/issues/Issue8986.hx",
-      "reason": "isolated owner fails its upstream runtime contract",
-      "stage": "runtime"
     },
     {
       "evidence": "./module_unit_issues_issue9025.go:26:11: a.field undefined (type any has no field or method field)",
@@ -1857,34 +1281,10 @@
       "stage": "runtime"
     },
     {
-      "evidence": "./module_unit_issues_issue9321.go:81:40: not enough arguments in call to New_unit__issues___Issue9321__Base",
-      "path": "unit/issues/Issue9321.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9379.go:30:10: comparison of function items != nil is always true",
-      "path": "unit/issues/Issue9379.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "<REDACTED:installed-package>/inventory-issues-12-a-a-a-b-a-a/generated/module_haxe_macro_printer.go:122:610: illegal character NUL",
       "path": "unit/issues/Issue9405.hx",
       "reason": "isolated owner generates syntactically invalid Go",
       "stage": "gofmt"
-    },
-    {
-      "evidence": "<REDACTED:installed-package>/inventory-issues-12-a-a-a-b-b-b-a/unit/issues/Issue9491.hx:7: characters 4-13 : Unsupported expression :: TReturn({t: TInst(String,[]), pos: #pos(<REDACTED:installed-package>/inventory-issues-12-a-a-a-b-b-b-a/unit/issues/Issue9491.hx:7: characters 11-13), expr: TConst(TString...",
-      "path": "unit/issues/Issue9491.hx",
-      "reason": "isolated owner fails target compilation",
-      "stage": "haxe"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9554.go:33:42: cannot use obj (variable of interface type any) as map[string]any value in argument to unit__issues__Issue9554_staticExtension: need type assertion",
-      "path": "unit/issues/Issue9554.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
@@ -1909,12 +1309,6 @@
       "path": "unit/issues/Issue9579.hx",
       "reason": "isolated owner fails target compilation",
       "stage": "haxe"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9590.go:39:4: cannot use obj (variable of interface type any) as map[string]any value in argument to func(hx_obj_56 map[string]any) float64 {…}: need type assertion",
-      "path": "unit/issues/Issue9590.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
     },
     {
       "evidence": "./module_utest_assert.go:195:1: missing return",
@@ -1965,12 +1359,6 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue9678.go:37:10: returnVoid() (no value) used as value",
-      "path": "unit/issues/Issue9678.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue9681.go:31:49: hx_lambda_source_83.iterator undefined (type any has no field or method iterator)",
       "path": "unit/issues/Issue9681.hx",
       "reason": "isolated owner generates Go that does not build",
@@ -1995,20 +1383,8 @@
       "stage": "go-test"
     },
     {
-      "evidence": "./module_unit_issues_issue9741.go:33:33: any is not a type",
-      "path": "unit/issues/Issue9741.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue9744.go:163:10: undefined: haxe__xml___Access__HasAttribAccess_Impl__resolve",
       "path": "unit/issues/Issue9744.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9746.go:435:10: cannot use func() any {…}() (value of interface type any) as int value in return statement: need type assertion",
-      "path": "unit/issues/Issue9746.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -2021,18 +1397,6 @@
     {
       "evidence": "./module_rootenum.go:9:16: RootEnum is not a type",
       "path": "unit/issues/Issue9759.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9764.go:31:64: cannot use a (variable of interface type any) as *unit__issues___Issue9764__Base value in argument to unit__issues___Issue9764__Abstracted_Impl__getThis: need type assertion",
-      "path": "unit/issues/Issue9764.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9770.go:182:17: cannot index c_2 (variable of type *unit__issues___Issue9770__C)",
-      "path": "unit/issues/Issue9770.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     },
@@ -2055,20 +1419,8 @@
       "stage": "haxe"
     },
     {
-      "evidence": "./module_unit_issues_issue9897.go:67:49: cannot use nil as float64 value in variable declaration",
-      "path": "unit/issues/Issue9897.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
       "evidence": "./module_unit_issues_issue9899.go:32:16: undefined: haxe__macro__ExprDef",
       "path": "unit/issues/Issue9899.hx",
-      "reason": "isolated owner generates Go that does not build",
-      "stage": "go-test"
-    },
-    {
-      "evidence": "./module_unit_issues_issue9938.go:31:8: arr.shift undefined (type *hxrt.Array has no field or method shift)",
-      "path": "unit/issues/Issue9938.hx",
       "reason": "isolated owner generates Go that does not build",
       "stage": "go-test"
     }

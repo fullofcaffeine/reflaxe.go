@@ -34,6 +34,30 @@
       "id": "unit.TestIO.testBytesInputSeek"
     },
     {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testError1"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testError2"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testError3"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testIterable"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testIterator"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.TestKeyValueIterator.testStaticExtension"
+    },
+    {
       "assertions": 4,
       "id": "unit.TestLocalStatic.testBasic"
     },
@@ -118,6 +142,10 @@
       "id": "unit.hxcpp_issues.Issue173.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.hxcpp_issues.Issue189.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.hxcpp_issues.Issue192.test"
     },
@@ -131,6 +159,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue10007.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue10018.test"
     },
     {
@@ -140,6 +172,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue10041.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue10052.test"
     },
     {
       "assertions": 2,
@@ -171,6 +207,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue10145.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue10148.test"
     },
     {
@@ -180,6 +220,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue10174.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue10205.test"
     },
     {
       "assertions": 1,
@@ -192,6 +236,14 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue10291.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue10304.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue10315.test"
     },
     {
       "assertions": 2,
@@ -350,6 +402,10 @@
       "id": "unit.issues.Issue10783.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue10834.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue10836.test"
     },
@@ -374,6 +430,10 @@
       "id": "unit.issues.Issue11007.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue11040.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue11096.test"
     },
@@ -384,6 +444,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue11161.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue11212.test"
     },
     {
       "assertions": 1,
@@ -412,6 +476,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue1497.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue1810.test"
     },
     {
       "assertions": 2,
@@ -458,12 +526,20 @@
       "id": "unit.issues.Issue2085.test"
     },
     {
+      "assertions": 4,
+      "id": "unit.issues.Issue2130.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue2157.test"
     },
     {
       "assertions": 1,
       "id": "unit.issues.Issue2184.test"
+    },
+    {
+      "assertions": 4,
+      "id": "unit.issues.Issue2224.test"
     },
     {
       "assertions": 1,
@@ -486,12 +562,20 @@
       "id": "unit.issues.Issue2343.test"
     },
     {
+      "assertions": 3,
+      "id": "unit.issues.Issue2378.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue2380.test"
     },
     {
       "assertions": 4,
       "id": "unit.issues.Issue2396.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue2409.test"
     },
     {
       "assertions": 1,
@@ -539,11 +623,23 @@
     },
     {
       "assertions": 2,
+      "id": "unit.issues.Issue2627.test1"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue2627.test2"
+    },
+    {
+      "assertions": 2,
       "id": "unit.issues.Issue2645.test"
     },
     {
       "assertions": 12,
       "id": "unit.issues.Issue2646.test"
+    },
+    {
+      "assertions": 19,
+      "id": "unit.issues.Issue2663.test"
     },
     {
       "assertions": 1,
@@ -564,6 +660,10 @@
     {
       "assertions": 7,
       "id": "unit.issues.Issue2778.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue2786.test"
     },
     {
       "assertions": 1,
@@ -587,7 +687,19 @@
     },
     {
       "assertions": 3,
+      "id": "unit.issues.Issue2907.test"
+    },
+    {
+      "assertions": 3,
       "id": "unit.issues.Issue2914.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue2928.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue2933.test"
     },
     {
       "assertions": 8,
@@ -694,6 +806,10 @@
       "id": "unit.issues.Issue3067.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue3081.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue3088.test"
     },
@@ -762,6 +878,10 @@
       "id": "unit.issues.Issue3192.test"
     },
     {
+      "assertions": 3,
+      "id": "unit.issues.Issue3197.test"
+    },
+    {
       "assertions": 4,
       "id": "unit.issues.Issue3198.test"
     },
@@ -772,6 +892,18 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue3212.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3214.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3217.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3218.test"
     },
     {
       "assertions": 2,
@@ -798,6 +930,10 @@
       "id": "unit.issues.Issue3292.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue3297.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue3303.test"
     },
@@ -812,6 +948,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue3344.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3345.test"
     },
     {
       "assertions": 1,
@@ -850,6 +990,10 @@
       "id": "unit.issues.Issue3387.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue3389.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue3390.test"
     },
@@ -868,6 +1012,10 @@
     {
       "assertions": 6,
       "id": "unit.issues.Issue3432.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3437.test"
     },
     {
       "assertions": 1,
@@ -918,8 +1066,16 @@
       "id": "unit.issues.Issue3504.test"
     },
     {
+      "assertions": 4,
+      "id": "unit.issues.Issue3507.test"
+    },
+    {
       "assertions": 10,
       "id": "unit.issues.Issue3512.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3513.test"
     },
     {
       "assertions": 2,
@@ -984,6 +1140,10 @@
     {
       "assertions": 3,
       "id": "unit.issues.Issue3592.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue3607.test"
     },
     {
       "assertions": 1,
@@ -1091,6 +1251,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue3799.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue3804.test"
     },
     {
@@ -1104,6 +1268,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue3845.test"
+    },
+    {
+      "assertions": 40,
+      "id": "unit.issues.Issue3852.test"
     },
     {
       "assertions": 4,
@@ -1144,6 +1312,18 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue3950.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue3967.testAndy"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3967.testNicolas"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue3970.test"
     },
     {
       "assertions": 5,
@@ -1190,12 +1370,28 @@
       "id": "unit.issues.Issue4121.test"
     },
     {
+      "assertions": 8,
+      "id": "unit.issues.Issue4122.test"
+    },
+    {
       "assertions": 5,
       "id": "unit.issues.Issue4126.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue4134.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue4149.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4158.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue4180.test"
     },
     {
       "assertions": 1,
@@ -1208,6 +1404,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue4254.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue4260.test"
     },
     {
       "assertions": 1,
@@ -1263,6 +1463,14 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue4327.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4329.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue4337.test"
     },
     {
@@ -1276,6 +1484,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue4353.test2"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4357.test"
     },
     {
       "assertions": 1,
@@ -1315,6 +1527,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue4460.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue4466.test"
     },
     {
@@ -1339,6 +1555,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue4578.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue4591.test"
     },
     {
@@ -1360,6 +1580,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue4639.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4649.test"
     },
     {
       "assertions": 2,
@@ -1458,6 +1682,10 @@
       "id": "unit.issues.Issue4777.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue4798.test"
+    },
+    {
       "assertions": 10,
       "id": "unit.issues.Issue4799.test"
     },
@@ -1468,6 +1696,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue4810.test"
+    },
+    {
+      "assertions": 8,
+      "id": "unit.issues.Issue4819.test"
     },
     {
       "assertions": 1,
@@ -1515,11 +1747,23 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue4940.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue4940.testResolutionOrder"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue4949.test"
     },
     {
       "assertions": 1,
       "id": "unit.issues.Issue4953.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue4962.test"
     },
     {
       "assertions": 2,
@@ -1547,6 +1791,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue5009.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue5011.test"
     },
     {
@@ -1556,6 +1804,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue5016.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5028.test"
     },
     {
       "assertions": 1,
@@ -1595,6 +1847,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue5082.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue5086.test"
     },
     {
@@ -1608,6 +1864,14 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue5113.test"
+    },
+    {
+      "assertions": 4,
+      "id": "unit.issues.Issue5124.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5135.test"
     },
     {
       "assertions": 1,
@@ -1624,6 +1888,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue5179.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue5218.test"
     },
     {
       "assertions": 2,
@@ -1702,8 +1970,20 @@
       "id": "unit.issues.Issue5309.test"
     },
     {
+      "assertions": 7,
+      "id": "unit.issues.Issue5322.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue5323.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5340.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5358.test"
     },
     {
       "assertions": 1,
@@ -1724,6 +2004,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue5432.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5455.test"
     },
     {
       "assertions": 1,
@@ -1770,6 +2054,22 @@
       "id": "unit.issues.Issue5544.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue5555.testFieldWrite"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue5555.testStateWrite"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue5555.testVarWrite"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5556.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue5557.test"
     },
@@ -1814,6 +2114,10 @@
       "id": "unit.issues.Issue5764.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue5783.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue5793.test"
     },
@@ -1843,11 +2147,23 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue5894.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue5911.test"
     },
     {
       "assertions": 1,
       "id": "unit.issues.Issue5945.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue5957.test"
+    },
+    {
+      "assertions": 6,
+      "id": "unit.issues.Issue5973.test"
     },
     {
       "assertions": 2,
@@ -1872,6 +2188,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue6067.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6070.test"
     },
     {
       "assertions": 1,
@@ -1903,6 +2223,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue6158.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue6169.test"
     },
     {
@@ -1918,6 +2242,10 @@
       "id": "unit.issues.Issue6195.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue6208.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue6211.test"
     },
@@ -1927,11 +2255,23 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue6224.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue6257.test"
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue6266.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue6267.test"
+    },
+    {
+      "assertions": 11,
+      "id": "unit.issues.Issue6276.test"
     },
     {
       "assertions": 1,
@@ -1940,6 +2280,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue6285.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6290.test"
     },
     {
       "assertions": 1,
@@ -1970,6 +2314,10 @@
       "id": "unit.issues.Issue6375.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue6376.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue6406.test"
     },
@@ -1994,8 +2342,20 @@
       "id": "unit.issues.Issue6457.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue6480.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6482.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue6499.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6502.test"
     },
     {
       "assertions": 1,
@@ -2016,6 +2376,14 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue6548.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue6549.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6551.test"
     },
     {
       "assertions": 1,
@@ -2044,6 +2412,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue6606.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6609.test"
     },
     {
       "assertions": 1,
@@ -2076,6 +2448,10 @@
     {
       "assertions": 2,
       "id": "unit.issues.Issue6720.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue6722.test"
     },
     {
       "assertions": 1,
@@ -2138,6 +2514,10 @@
       "id": "unit.issues.Issue6896.test"
     },
     {
+      "assertions": 8,
+      "id": "unit.issues.Issue6942.test"
+    },
+    {
       "assertions": 5,
       "id": "unit.issues.Issue6952.test"
     },
@@ -2152,6 +2532,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue7007.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue7032.test"
     },
     {
       "assertions": 5,
@@ -2195,6 +2579,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue7220.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue7230.test"
     },
     {
@@ -2206,12 +2594,20 @@
       "id": "unit.issues.Issue7298.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue7334.test"
+    },
+    {
       "assertions": 8,
       "id": "unit.issues.Issue7335.test"
     },
     {
       "assertions": 2,
       "id": "unit.issues.Issue7359.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue7367.test"
     },
     {
       "assertions": 1,
@@ -2232,6 +2628,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue7391.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue7394.test"
     },
     {
       "assertions": 1,
@@ -2334,6 +2734,10 @@
       "id": "unit.issues.Issue7890.test"
     },
     {
+      "assertions": 3,
+      "id": "unit.issues.Issue7903.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue7922.test"
     },
@@ -2406,6 +2810,10 @@
       "id": "unit.issues.Issue8240.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue8242.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue8243.test"
     },
@@ -2458,6 +2866,10 @@
       "id": "unit.issues.Issue8513.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue8537.test"
+    },
+    {
       "assertions": 2,
       "id": "unit.issues.Issue8538.test"
     },
@@ -2480,6 +2892,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue8717.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue8740.test"
     },
     {
       "assertions": 2,
@@ -2538,6 +2954,10 @@
       "id": "unit.issues.Issue8928.test"
     },
     {
+      "assertions": 9,
+      "id": "unit.issues.Issue8930.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue8944.test"
     },
@@ -2555,7 +2975,15 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue8975.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue8984.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue8986.test"
     },
     {
       "assertions": 1,
@@ -2607,6 +3035,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue9321.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue9333.test"
     },
     {
@@ -2630,6 +3062,10 @@
       "id": "unit.issues.Issue9374.test"
     },
     {
+      "assertions": 4,
+      "id": "unit.issues.Issue9379.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue9382.test"
     },
@@ -2647,6 +3083,10 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue9491.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue9533.test"
     },
     {
@@ -2655,7 +3095,15 @@
     },
     {
       "assertions": 1,
+      "id": "unit.issues.Issue9554.test"
+    },
+    {
+      "assertions": 1,
       "id": "unit.issues.Issue9560.test"
+    },
+    {
+      "assertions": 2,
+      "id": "unit.issues.Issue9590.test"
     },
     {
       "assertions": 1,
@@ -2678,6 +3126,10 @@
       "id": "unit.issues.Issue9641.test"
     },
     {
+      "assertions": 1,
+      "id": "unit.issues.Issue9678.test"
+    },
+    {
       "assertions": 7,
       "id": "unit.issues.Issue9680.test"
     },
@@ -2698,8 +3150,40 @@
       "id": "unit.issues.Issue9737.test"
     },
     {
+      "assertions": 3,
+      "id": "unit.issues.Issue9741.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue9745.test"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.issues.Issue9746.testAbstract"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.issues.Issue9746.testAbstractPostfix"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.issues.Issue9746.testAbstractPrefix"
+    },
+    {
+      "assertions": 15,
+      "id": "unit.issues.Issue9746.testClass"
+    },
+    {
+      "assertions": 15,
+      "id": "unit.issues.Issue9746.testClassPostfix"
+    },
+    {
+      "assertions": 15,
+      "id": "unit.issues.Issue9746.testClassPrefix"
+    },
+    {
+      "assertions": 5,
+      "id": "unit.issues.Issue9746.testValueAbstract"
     },
     {
       "assertions": 6,
@@ -2716,6 +3200,14 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue9761.test"
+    },
+    {
+      "assertions": 1,
+      "id": "unit.issues.Issue9764.test"
+    },
+    {
+      "assertions": 45,
+      "id": "unit.issues.Issue9770.test"
     },
     {
       "assertions": 3,
@@ -2766,6 +3258,10 @@
       "id": "unit.issues.Issue9894.test"
     },
     {
+      "assertions": 2,
+      "id": "unit.issues.Issue9897.test"
+    },
+    {
       "assertions": 1,
       "id": "unit.issues.Issue9904.test"
     },
@@ -2776,6 +3272,10 @@
     {
       "assertions": 1,
       "id": "unit.issues.Issue9928.test"
+    },
+    {
+      "assertions": 3,
+      "id": "unit.issues.Issue9938.test"
     },
     {
       "assertions": 2,
@@ -2935,5 +3435,5 @@
     }
   ],
   "schemaVersion": 1,
-  "sha256": "93cec3752ded758f9ca8a7e611123a9b2c8952bdef8236ffc1823a766feb4569"
+  "sha256": "42cd3250b013229ca383b040e2001d9b4973b1f1b25981144021f079282c504e"
 }
