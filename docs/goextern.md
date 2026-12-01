@@ -559,21 +559,41 @@ number, so Go can free or move the buffer before the kernel uses the address.
 
 The rules:
 
-- Write `syscallAddress(buffer)` as a whole argument of a static extern
-  function bound to `Syscall`, `Syscall6`, `RawSyscall` or `RawSyscall6` of
-  package `syscall` or `golang.org/x/sys/unix`. The compiler reads the
-  function from the extern's `@:go.import` and `@:go.name`. In Go 1.26 these
-  functions are assembly or `//go:uintptrkeepalive`, so Go's compiler keeps a
-  converted pointer alive for them. Parentheses around the argument are
-  allowed.
+- Write `syscallAddress(buffer)` as a whole argument of an ordinary static
+  extern method bound to `Syscall` or `RawSyscall` with 4 parameters, or to
+  `Syscall6` or `RawSyscall6` with 7 parameters, of package `syscall` or
+  `golang.org/x/sys/unix`, and call that method directly. The compiler reads
+  the function from the extern's `@:go.import` and `@:go.name`. Parentheses
+  around the argument are allowed.
+- Why these functions: checked in the gc toolchain go1.26.11 and
+  golang.org/x/sys v0.49.0, they are assembly on darwin
+  (`syscall/syscall_darwin.go`, `syscall/asm_darwin_*.s`),
+  `//go:uintptrkeepalive` on Linux (`syscall/syscall_linux.go`), and
+  body-less assembly trampolines in `x/sys/unix` (`syscall_unix_gc.go`). So
+  Go's compiler keeps a converted pointer alive for them. Recheck these files
+  when the supported toolchain or the `x/sys` pin changes.
+- The promise holds for the gc toolchain only. gccgo's `x/sys/unix/gccgo.go`
+  gives these functions ordinary Go bodies, which keep nothing alive.
+- Windows declares `syscall.Syscall(trap, nargs, a1, a2, a3)` and
+  `syscall.Syscall6(trap, nargs, a1, ..., a6)` (5 and 8 parameters, in
+  `syscall/dll_windows.go`) and has no `RawSyscall`. The compiler admits only
+  the Unix parameter counts, so a Windows declaration is a compile error.
 - The compiler writes `uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))` in
-  place and imports `unsafe`. A nil buffer passes address 0. Other arguments
-  are unchanged. With `@:go.tupleReturn` the call is inside the usual result
-  function, and the conversion is still in the call's own argument list.
+  place and imports `unsafe`. A local or parameter named `unsafe` is renamed,
+  so it cannot hide the package. Other arguments are unchanged. With
+  `@:go.tupleReturn` the call is inside the usual result function, and the
+  conversion is still in the call's own argument list.
+- A nil buffer passes address 0. An empty buffer that is not nil passes a
+  non-zero address that the kernel must not use, so pass length 0 with it.
 - Any other use is a compile error: a local or field that stores the address,
   a return value, an argument of a Haxe function or of another Go function
   (such as `runtime.FuncForPC`), a part of a larger argument expression (such
-  as a condition or `toInt`), and a method value.
+  as a condition or `toInt`), an array or structure element, a bare
+  statement, an argument of an `inline` wrapper, `bind`, and a method value.
+  A call through a function value is refused too: a `static var` of function
+  type, a `dynamic` function, or a local alias of the extern method. Go
+  calls those through a variable, and the compiler copies their arguments
+  into temporaries first.
 - The compiler cannot check what the kernel writes. Allocate the size that the
   call needs (`MAXPATHLEN`, 1024 bytes, for `F_GETPATH`), and pass
   `buffer.length` when the call takes a length.
@@ -596,8 +616,11 @@ getcwd(2) through `syscall.RawSyscall` on Linux and fcntl(`F_GETPATH`) through
 `syscall.Syscall` on darwin, and compares each path with
 `filepath.EvalSymlinks(os.Getwd())` (run it with
 `python3 test/run-snapshots.py --case go_native/native_syscall_buffer_address --runtime`).
+`test/snapshot/go_native/native_syscall_address_unsafe_name` writes from the
+buffer with write(2) in a function with a local or parameter named `unsafe`.
 The `test/snapshot/negative/native_syscall_address_*` cases prove each refused
-form, and `npm run test:type-mapper` proves the list of admitted functions.
+form, and `npm run test:type-mapper` proves the list of admitted functions and
+parameter counts.
 
 ## Advanced Signature Boundary Policy
 

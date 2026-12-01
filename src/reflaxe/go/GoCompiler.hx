@@ -5641,16 +5641,19 @@ class GoCompiler {
 		lazily during lowering, so the used-import map is incomplete here. The
 		completed Haxe module inventory supplies their declared aliases without
 		adding imports. Compiler support imports can also be requested by later
-		recovery; use their existing finite inventory. Locals avoid every
-		reserved name with a `_local` suffix. Selected-main statics, which
-		otherwise print as bare package-level names, use their qualified
-		`Type_field` form instead (see `GoNaming.staticSymbol`).
+		recovery; use their existing finite inventory. `unsafe` is reserved
+		too: `go.NativeUintptr.syscallAddress` writes `unsafe.Pointer` inside
+		the function that calls it, and no extern declares that import. Locals
+		avoid every reserved name with a `_local` suffix. Selected-main
+		statics, which otherwise print as bare package-level names, use their
+		qualified `Type_field` form instead (see `GoNaming.staticSymbol`).
 	**/
 	function reserveGoNames():Void {
 		reservedGoNames.clear();
 		for (name in GoNaming.goPredeclaredIdentifiers)
 			reservedGoNames.set(name, true);
 		reservedGoNames.set("hxrt", true);
+		reservedGoNames.set("unsafe", true);
 		for (path in buildSupportImports(true))
 			reservedGoNames.set(importAliasForPath(path), true);
 		for (requirement in compilationContext.surfacePlan.requiredImports)
@@ -8654,11 +8657,13 @@ class GoCompiler {
 		var functionInfo = resolveFunctionInfo(callee);
 		var loweredArgs = new Array<GoExpr>();
 		final rawSyscall = isRawSyscallExternCall(callee);
+		var admittedSyscallAddress = false;
 		for (index in 0...args.length) {
 			var arg = args[index];
 			final syscallBuffer = rawSyscall ? syscallAddressBuffer(arg) : null;
 			if (syscallBuffer != null) {
 				loweredArgs.push(lowerSyscallAddressArgument(syscallBuffer));
+				admittedSyscallAddress = true;
 				continue;
 			}
 			var paramType = callParamType(callee.t, index);
@@ -8712,6 +8717,11 @@ class GoCompiler {
 			loweredCallee = instantiateImportedGeneric(loweredCallee, externCallField(callee), callee.t, callee.pos);
 		}
 		var erasedCall = typeToGoType(callee.t) == "any";
+		// Backstop for isRawSyscallExternCall: these call shapes copy each argument
+		// into a temporary or a slice, which would separate the conversion from
+		// the system call.
+		if (admittedSyscallAddress && (erasedCall || isFunctionValueCall(callee) || isImportedExternVariadicCall(callee)))
+			Context.fatalError(SYSCALL_ADDRESS_POSITION_ERROR, callee.pos);
 		var callExpr:GoExpr = erasedCall ? valueRecovery.invoke(loweredCallee,
 			GoExpr.GoCompositeLiteral("[]any",
 				[for (argument in loweredArgs) GoCompositeElement.GoCompositeValue(argument)])) : isFunctionValueCall(callee) ? lowerFunctionValueCall(loweredCallee,
@@ -9312,8 +9322,9 @@ class GoCompiler {
 	}
 
 	/** The diagnostic for `go.NativeUintptr.syscallAddress` outside a raw system call's argument list. */
-	static final SYSCALL_ADDRESS_POSITION_ERROR = "go.NativeUintptr.syscallAddress must be a direct argument of a raw system call"
-		+ " (Syscall, Syscall6, RawSyscall or RawSyscall6 of package syscall or golang.org/x/sys/unix)."
+	static final SYSCALL_ADDRESS_POSITION_ERROR = "go.NativeUintptr.syscallAddress must be a direct argument of a raw system call:"
+		+ " a static extern method bound to Syscall or RawSyscall (4 arguments) or Syscall6 or RawSyscall6 (7 arguments)"
+		+ " of package syscall or golang.org/x/sys/unix, called directly."
 		+ " Go keeps the buffer alive only during that call, so the address cannot be stored, returned, or passed elsewhere";
 
 	/**
@@ -9347,19 +9358,36 @@ class GoCompiler {
 	}
 
 	/**
-		What: True for a direct call to a static extern function that is a raw Go
+		What: True for a direct call to a static extern method that is a raw Go
 		system call (`GoTypeMapper.isRawSyscallFunction`).
 		Why: Only such a call keeps a buffer alive through a pointer converted to
-		`uintptr` in its argument list.
-		How: Read the extern class's `@:go.import` path and the field's Go name.
+		`uintptr` in its argument list. A `static var` of function type or a
+		`dynamic` function with the same Go name is a function value: Go calls it
+		through a variable, and this compiler first copies each argument into a
+		temporary (`lowerFunctionValueCall`). The argument count separates the Unix
+		declarations from the Windows `Syscall(trap, nargs, a1, a2, a3)`.
+		How: Require an ordinary method that is not called as a function value,
+		then check the extern class's `@:go.import` path, the field's Go name and
+		its declared argument count.
 	**/
 	function isRawSyscallExternCall(callee:TypedExpr):Bool {
 		return switch (callee.expr) {
-			case TField(_, FStatic(classRef, fieldRef)): final classType = classRef.get(); final importPath = classType.isExtern ? externClassImportPath(classType) : null; importPath != null && GoTypeMapper.isRawSyscallFunction(importPath,
-					externFieldName(fieldRef.get()));
+			case TField(_, FStatic(classRef, fieldRef)): isRawSyscallMethod(classRef.get(), fieldRef.get()) && !isFunctionValueCall(callee);
 			case _:
 				false;
 		};
+	}
+
+	/** True when `field` of `classType` is an ordinary static extern method bound to an admitted raw system call. */
+	function isRawSyscallMethod(classType:ClassType, field:ClassField):Bool {
+		final importPath = classType.isExtern ? externClassImportPath(classType) : null;
+		if (importPath == null || !isOrdinaryMethod(field))
+			return false;
+		final argumentCount = switch (Context.follow(field.type)) {
+			case TFun(declared, _): declared.length;
+			case _: -1;
+		};
+		return GoTypeMapper.isRawSyscallFunction(importPath, externFieldName(field), argumentCount);
 	}
 
 	/**

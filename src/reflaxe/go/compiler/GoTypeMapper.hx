@@ -338,23 +338,36 @@ class GoTypeMapper {
 	}
 
 	/**
-		What: True when a Go function is a raw system call whose argument list may
-		hold `go.NativeUintptr.syscallAddress(buffer)`.
+		What: True when a Go function, declared with `argumentCount` parameters, is
+		a raw system call whose argument list may hold
+		`go.NativeUintptr.syscallAddress(buffer)`.
 		Why: Rule 4 of Go's `unsafe.Pointer` rules lets a call keep a buffer alive
 		through `uintptr(unsafe.Pointer(p))` only when that conversion is written
 		in the argument list of a function that Go's compiler marks for it: an
-		assembly body or `//go:uintptrkeepalive`. In Go 1.26 these are the `syscall`
-		functions below (assembly on darwin, `//go:uintptrkeepalive` on Linux) and
-		their `golang.org/x/sys/unix` trampolines (assembly on gc). An ordinary Go
-		function gets no such promise, so it must never receive the address.
-		How: Compare the exact import path and Go name. `Syscall9`, the
-		`...NoError` variants and Windows `SyscallN` exist only on some systems and
-		are left out until a consumer needs one; adding one needs a test that runs
-		it.
+		assembly body or `//go:uintptrkeepalive`. Checked in the gc toolchain
+		go1.26.11 and golang.org/x/sys v0.49.0: the `syscall` functions below are
+		assembly on darwin (`syscall_darwin.go`, `asm_darwin_*.s`) and
+		`//go:uintptrkeepalive` on Linux (`syscall_linux.go`); the
+		`golang.org/x/sys/unix` ones are body-less assembly trampolines
+		(`syscall_unix_gc.go`). The promise holds for gc only: gccgo's
+		`x/sys/unix/gccgo.go` gives them ordinary bodies. An ordinary Go function
+		gets no such promise, so it must never receive the address.
+		How: Compare the exact import path, Go name and the Unix argument count:
+		4 for `Syscall` and `RawSyscall`, 7 for `Syscall6` and `RawSyscall6`.
+		Windows declares `Syscall(trap, nargs, a1, a2, a3)` and
+		`Syscall6(trap, nargs, a1, ..., a6)` (5 and 8 arguments, `dll_windows.go`)
+		and has no `RawSyscall`, so a Windows declaration is refused. `Syscall9`,
+		the `...NoError` variants and Windows `SyscallN` are left out until a
+		consumer needs one; adding one needs a test that runs it.
 	**/
-	public static function isRawSyscallFunction(importPath:String, goName:String):Bool {
-		return (importPath == "syscall" || importPath == "golang.org/x/sys/unix")
-			&& (goName == "Syscall" || goName == "Syscall6" || goName == "RawSyscall" || goName == "RawSyscall6");
+	public static function isRawSyscallFunction(importPath:String, goName:String, argumentCount:Int):Bool {
+		if (importPath != "syscall" && importPath != "golang.org/x/sys/unix")
+			return false;
+		return switch (goName) {
+			case "Syscall" | "RawSyscall": argumentCount == 4;
+			case "Syscall6" | "RawSyscall6": argumentCount == 7;
+			case _: false;
+		};
 	}
 
 	/** The carrier class name of a `go.Native*` scalar type, such as `NativeUint32`, or null. */

@@ -282,23 +282,40 @@ class GoTypeMapperContract {
 		`go.NativeUintptr.syscallAddress` is admitted only in the argument list of a
 		Go function that keeps a converted pointer alive during the call (rule 4 of
 		unsafe.Pointer). A near miss must stay refused: Go gives it no such promise.
+		The argument count must be the Unix one; the Windows `Syscall` and
+		`Syscall6` take `nargs` as well.
 	**/
 	static function checkRawSyscallFunctions():Void {
 		for (importPath in ["syscall", "golang.org/x/sys/unix"])
-			for (goName in ["Syscall", "Syscall6", "RawSyscall", "RawSyscall6"])
-				require(GoTypeMapper.isRawSyscallFunction(importPath, goName), importPath + "." + goName + " is a raw system call");
+			for (admitted in [
+				{goName: "Syscall", arguments: 4},
+				{goName: "RawSyscall", arguments: 4},
+				{goName: "Syscall6", arguments: 7},
+				{goName: "RawSyscall6", arguments: 7}
+			])
+				require(GoTypeMapper.isRawSyscallFunction(importPath, admitted.goName, admitted.arguments),
+					importPath
+					+ "."
+					+ admitted.goName
+					+ " is a raw system call");
 		for (miss in [
-			{importPath: "syscall", goName: "Syscall9"},
-			{importPath: "syscall", goName: "syscall"},
-			{importPath: "golang.org/x/sys/unix", goName: "SyscallNoError"},
-			{importPath: "golang.org/x/sys/windows", goName: "Syscall"},
-			{importPath: "unix", goName: "Syscall"},
-			{importPath: "runtime", goName: "FuncForPC"}
+			{importPath: "syscall", goName: "Syscall", arguments: 5},
+			{importPath: "syscall", goName: "Syscall6", arguments: 8},
+			{importPath: "syscall", goName: "RawSyscall", arguments: 7},
+			{importPath: "syscall", goName: "Syscall9", arguments: 10},
+			{importPath: "syscall", goName: "syscall", arguments: 4},
+			{importPath: "golang.org/x/sys/unix", goName: "SyscallNoError", arguments: 4},
+			{importPath: "golang.org/x/sys/windows", goName: "Syscall", arguments: 4},
+			{importPath: "unix", goName: "Syscall", arguments: 4},
+			{importPath: "runtime", goName: "FuncForPC", arguments: 1}
 		])
-			require(!GoTypeMapper.isRawSyscallFunction(miss.importPath, miss.goName), miss.importPath
+			require(!GoTypeMapper.isRawSyscallFunction(miss.importPath, miss.goName, miss.arguments),
+				miss.importPath
 				+ "."
 				+ miss.goName
-				+ " is not admitted");
+				+ " with "
+				+ miss.arguments
+				+ " arguments is not admitted");
 	}
 	#end
 }

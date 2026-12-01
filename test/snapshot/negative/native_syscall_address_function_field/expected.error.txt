@@ -1,0 +1,1 @@
+go.NativeUintptr.syscallAddress must be a direct argument of a raw system call

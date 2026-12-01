@@ -41,14 +41,18 @@ extern class NativeUintptr {
 		stored first is a plain number: the garbage collector can free the buffer
 		before the kernel writes into it.
 
-		How: Write the call as a whole argument of a static extern function bound to
-		`Syscall`, `Syscall6`, `RawSyscall` or `RawSyscall6` of package `syscall` or
-		`golang.org/x/sys/unix`. The compiler emits
-		`uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))` in place; a nil buffer
-		passes address 0. Any other use is a compile error: a local, a field, a
-		return value, an argument of another function, a part of a larger argument
-		expression, or a method value. The kernel may write at most
-		`buffer.length` bytes; pass that length when the call takes one.
+		How: Write the call as a whole argument of an ordinary static extern method
+		bound to `Syscall` or `RawSyscall` (4 parameters) or `Syscall6` or
+		`RawSyscall6` (7 parameters) of package `syscall` or
+		`golang.org/x/sys/unix`, called directly. The Windows `Syscall`, which takes
+		`nargs` too, is refused, and the promise holds for the gc toolchain only.
+		The compiler emits `uintptr(unsafe.Pointer(unsafe.SliceData(buffer)))` in
+		place. A nil buffer passes address 0; an empty buffer that is not nil passes
+		a non-zero address, so pass length 0 with it. Any other use is a compile
+		error: a local, a field, a return value, an argument of another function, a
+		part of a larger argument expression, a call through a function value, or
+		a method value. The kernel may write at most `buffer.length` bytes; pass
+		that length when the call takes one. See docs/goextern.md.
 	**/
 	public static function syscallAddress(buffer:NativeSlice<NativeByte>):NativeUintptr;
 }
