@@ -4228,7 +4228,7 @@ class GoCompiler {
 				loweredTarget.prefix.concat([
 					GoStmt.GoVarDecl(targetName, "*hxrt.Array", recoverSharedArrayReceiver(target, loweredTarget.expr), true)
 				]).concat(loweredIndex.prefix).concat([
-					GoStmt.GoVarDecl(indexName, "int", recoverErasedArrayPosition(index, loweredIndex.expr), true)
+					GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(index, loweredIndex.expr), true)
 					]).concat(loweredRight.prefix).concat([
 					GoStmt.GoExprStmt(GoExpr.GoCall(GoExpr.GoSelector(targetExpr, "Set"), [GoExpr.GoIdent(indexName), loweredRight.expr]))
 					]);
@@ -4252,7 +4252,7 @@ class GoCompiler {
 				var prefix = loweredTarget.prefix.concat([
 					GoStmt.GoVarDecl(targetName, "*hxrt.Array", recoverSharedArrayReceiver(target, loweredTarget.expr), true)
 				]).concat(loweredIndex.prefix).concat([
-					GoStmt.GoVarDecl(indexName, "int", recoverErasedArrayPosition(index, loweredIndex.expr), true)
+					GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(index, loweredIndex.expr), true)
 				]).concat(loweredRight.prefix);
 				{
 					expr: GoExpr.GoCall(GoExpr.GoFuncLiteral([], [typeToGoType(left.t)], prefix.concat([GoStmt.GoReturn(result)])), []),
@@ -4300,7 +4300,7 @@ class GoCompiler {
 				var body = loweredTarget.prefix.concat([
 					GoStmt.GoVarDecl(targetName, "*hxrt.Array", recoverSharedArrayReceiver(target, loweredTarget.expr), true)
 				]).concat(loweredIndex.prefix).concat([
-					GoStmt.GoVarDecl(indexName, "int", recoverErasedArrayPosition(index, loweredIndex.expr), true),
+					GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(index, loweredIndex.expr), true),
 					GoStmt.GoVarDecl(currentName, resultGoType, currentExpr, false)
 				]).concat(loweredRight.prefix).concat([
 					GoStmt.GoVarDecl(assignedName, resultGoType, assignedExpr, false),
@@ -4346,7 +4346,7 @@ class GoCompiler {
 				var body = loweredTarget.prefix.concat([
 					GoStmt.GoVarDecl(targetName, "*hxrt.Array", recoverSharedArrayReceiver(target, loweredTarget.expr), true)
 				]).concat(loweredIndex.prefix).concat([
-					GoStmt.GoVarDecl(indexName, "int", recoverErasedArrayPosition(index, loweredIndex.expr), true),
+					GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(index, loweredIndex.expr), true),
 					GoStmt.GoVarDecl(currentName, resultGoType, currentExpr, false),
 					GoStmt.GoVarDecl(nextName, resultGoType, unitStepExpr(GoExpr.GoIdent(currentName), opSymbol, value.t, sourcePos), false),
 					GoStmt.GoExprStmt(GoExpr.GoCall(GoExpr.GoSelector(targetExpr, "Set"), [indexExpr, GoExpr.GoIdent(nextName)])),
@@ -6355,7 +6355,7 @@ class GoCompiler {
 			var loweredIndex = lowerExprWithPrefix(index);
 			var indexName = freshTempName("hx_dynamic_index");
 			body = body.concat(loweredIndex.prefix);
-			body.push(GoStmt.GoVarDecl(indexName, "int", lowerDynamicIndexPosition(index, loweredIndex.expr), true));
+			body.push(GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(index, loweredIndex.expr), true));
 			indexExpr = GoExpr.GoIdent(indexName);
 		}
 		// The element of a `Dynamic` value, and a field of it, is itself `Dynamic`,
@@ -6471,7 +6471,7 @@ class GoCompiler {
 			case TLocal(variable):
 				GoExpr.GoIdent(localVarName(variable));
 			case TArray(target, index):
-				GoExpr.GoIndex(recoverSharedArrayReceiver(target, lowerExpr(target).expr), recoverErasedArrayPosition(index, lowerExpr(index).expr));
+				GoExpr.GoIndex(recoverSharedArrayReceiver(target, lowerExpr(target).expr), recoverErasedInt(index, lowerExpr(index).expr));
 			case TField(target, access):
 				switch (access) {
 					case FInstance(classRef, _, field) if (isImportedGoExternClass(classRef.get())):
@@ -6666,12 +6666,12 @@ class GoCompiler {
 				}
 			case TArray(target, index) if (isDynamicIndexTarget(target)):
 				{
-					expr: lowerDynamicIndexRead(lowerExpr(target).expr, lowerDynamicIndexPosition(index, lowerExpr(index).expr), expr.t),
+					expr: lowerDynamicIndexRead(lowerExpr(target).expr, recoverErasedInt(index, lowerExpr(index).expr), expr.t),
 					isStringLike: isStringType(expr.t)
 				};
 			case TArray(target, index):
 				var loweredTarget = recoverSharedArrayReceiver(target, lowerExpr(target).expr);
-				var loweredIndex = recoverErasedArrayPosition(index, lowerExpr(index).expr);
+				var loweredIndex = recoverErasedInt(index, lowerExpr(index).expr);
 				var indexed = usesSharedArrayCarrier(target) ? GoExpr.GoCall(GoExpr.GoSelector(loweredTarget, "Get"),
 					[loweredIndex]) : GoExpr.GoIndex(loweredTarget, loweredIndex);
 				{
@@ -7243,14 +7243,14 @@ class GoCompiler {
 				var loweredIndex = lowerExprWithPrefix(index);
 				{
 					prefix: loweredTarget.prefix.concat(loweredIndex.prefix),
-					expr: lowerDynamicIndexRead(loweredTarget.expr, lowerDynamicIndexPosition(index, loweredIndex.expr), expr.t),
+					expr: lowerDynamicIndexRead(loweredTarget.expr, recoverErasedInt(index, loweredIndex.expr), expr.t),
 					isStringLike: isStringType(expr.t)
 				};
 			case TArray(target, index):
 				var loweredTarget = lowerExprWithPrefix(target);
 				var loweredIndex = lowerExprWithPrefix(index);
 				var targetExpr = recoverSharedArrayReceiver(target, loweredTarget.expr);
-				var indexExpr = recoverErasedArrayPosition(index, loweredIndex.expr);
+				var indexExpr = recoverErasedInt(index, loweredIndex.expr);
 				var indexed = usesSharedArrayCarrier(target) ? GoExpr.GoCall(GoExpr.GoSelector(targetExpr, "Get"),
 					[indexExpr]) : GoExpr.GoIndex(targetExpr, indexExpr);
 				{
@@ -8189,19 +8189,6 @@ class GoCompiler {
 	}
 
 	/**
-		What: The Go `int` position of an index into a `Dynamic` value.
-		Why: Haxe accepts an Int or a `Dynamic` index there. A `Dynamic` index is Go
-		`any`, also when it is a call result, which `recoverErasedArrayPosition`
-		does not recognize as erased.
-		How: Convert a `Dynamic` index with `hxrt.IntFromNullableAny`, as a typed
-		Array does for an erased index (a Float truncates, as in `--interp`); leave
-		every other index to `recoverErasedArrayPosition`.
-	**/
-	function lowerDynamicIndexPosition(index:TypedExpr, lowered:GoExpr):GoExpr {
-		return isDynamicCatchType(index.t) ? GoExpr.GoCall(GoExpr.GoIdent("hxrt.IntFromNullableAny"), [lowered]) : recoverErasedArrayPosition(index, lowered);
-	}
-
-	/**
 		What: `value` itself, or Haxe's `Null Access` error when it is nil.
 		Why: A member call on a null receiver fails in `--interp` with
 		`Null Access`, also where the member returns its receiver unchanged
@@ -8642,7 +8629,7 @@ class GoCompiler {
 		}
 
 		if (isStaticCall(callee, "String", [], "fromCharCode")) {
-			var code = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoIntLiteral(0);
+			var code = args.length > 0 ? recoverErasedInt(args[0], lowerExpr(args[0]).expr) : GoExpr.GoIntLiteral(0);
 			return {
 				expr: GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromCharCode"), [code]),
 				isStringLike: true
@@ -9976,7 +9963,9 @@ class GoCompiler {
 		`sourceArgs` are the same arguments as Haxe typed them. The optional Int
 		argument of `substr`, `substring`, `indexOf` and `lastIndexOf` is read
 		from `sourceArgs` (see `classifyOptionalIntArg`), so that a null value
-		reads as omitted. `toString` needs no helper: Haxe returns the receiver
+		reads as omitted. A required Int position, such as the `Null<Int>` of
+		another `charCodeAt`, goes through `recoverErasedInt`. `toString` needs
+		no helper: Haxe returns the receiver
 		itself, so the call is the receiver with a null check.
 	**/
 	function lowerStringInstanceCall(callee:TypedExpr, args:Array<TypedExpr>, sourceArgs:Array<TypedExpr>, returnType:Type):Null<LoweredExpr> {
@@ -9994,7 +9983,7 @@ class GoCompiler {
 					var useTypedHelpers = useStringFastpath();
 					switch (resolvedField.name) {
 						case "charAt":
-							var indexExpr = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoIntLiteral(0);
+							var indexExpr = args.length > 0 ? recoverErasedInt(args[0], lowerExpr(args[0]).expr) : GoExpr.GoIntLiteral(0);
 							var helper = if (useTypedHelpers) {
 								compilationContext.optimizerStringInstanceTypedLowerings++;
 								"hxrt.StringCharAtStringPtr";
@@ -10007,7 +9996,7 @@ class GoCompiler {
 								isStringLike: true
 							};
 						case "charCodeAt":
-							var indexExpr = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoIntLiteral(0);
+							var indexExpr = args.length > 0 ? recoverErasedInt(args[0], lowerExpr(args[0]).expr) : GoExpr.GoIntLiteral(0);
 							var useIntReturn = isIntType(returnType) && !isNullableIntType(returnType);
 							var helper = if (useTypedHelpers) {
 								compilationContext.optimizerStringInstanceTypedLowerings++;
@@ -10021,7 +10010,7 @@ class GoCompiler {
 								isStringLike: false
 							};
 						case "substring":
-							var startExpr = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoIntLiteral(0);
+							var startExpr = args.length > 0 ? recoverErasedInt(args[0], lowerExpr(args[0]).expr) : GoExpr.GoIntLiteral(0);
 							var lengthHelper = useTypedHelpers ? "hxrt.StringLengthStringPtr" : "hxrt.StringLength";
 							var substringHelper = useTypedHelpers ? "hxrt.StringSubstringStringPtr" : "hxrt.StringSubstring";
 							var optionalHelper = useTypedHelpers ? "hxrt.StringSubstringOptionalStringPtr" : "hxrt.StringSubstringOptional";
@@ -10051,7 +10040,7 @@ class GoCompiler {
 								isStringLike: true
 							};
 						case "substr":
-							var posExpr = args.length > 0 ? lowerExpr(args[0]).expr : GoExpr.GoIntLiteral(0);
+							var posExpr = args.length > 0 ? recoverErasedInt(args[0], lowerExpr(args[0]).expr) : GoExpr.GoIntLiteral(0);
 							var helper = if (useTypedHelpers) {
 								compilationContext.optimizerStringInstanceTypedLowerings++;
 								"hxrt.StringSubstrStringPtr";
@@ -15023,21 +15012,47 @@ class GoCompiler {
 	}
 
 	/**
-		What: Gives an Array position (an index, a slice start, an insert position)
-		a Go `int` when its lowered value is erased `any`.
-		Why: Haxe indexes Arrays, Vectors, and native slices with Int, but two kinds
-		of position lower to `any`: an element read such as `order[i]` in
-		`counts[order[i]]`, and a `Null<Int>` (or `Dynamic`) local. Go accepts `any`
-		neither in `Get`/`Set` nor in `slice[index]`. The ordinary element coercion
-		keeps a `Null<Int>` value as `any`, so a position needs its own rule.
-		How: Convert a shared-element read or an `any`-backed value with
-		`hxrt.IntFromNullableAny`, which also raises Haxe's null-access error for a
-		null position; any other position is already an `int` and is returned
-		unchanged.
+		What: Gives an Int value that a compiler-owned lowering puts in a Go `int`
+		slot a Go `int` when its lowered value can be erased `any`. The slots are
+		an Array, Vector, native slice or `Dynamic` position (an index, a slice
+		start, an insert position, a length), a position of the String methods
+		`charAt`, `charCodeAt`, `substr` and `substring`, and the character code
+		of `String.fromCharCode`.
+		Why: Haxe unifies `Null<Int>` and `Dynamic` with Int and adds no cast when
+		such a value enters an Int slot. `String.fromCharCode(s.charCodeAt(i))` is
+		valid Haxe, and `charCodeAt` returns `Null<Int>`. These lowerings put the
+		value straight into typed Go code such as `hxrt.StringFromCharCode(code)`
+		or `values.Get(index)`, and Go rejects `any` there, so the generated
+		program did not build (haxe_go-su31). An element read such as `order[i]`
+		in `counts[order[i]]` also lowers to `any`. Generated calls convert their
+		arguments in `lowerCallArgForParamType` instead, and
+		`classifyOptionalIntArg` reads an optional Int argument of the String
+		and Array methods, where null means omitted.
+		How: Convert with `hxrt.IntFromNullableAny`, the conversion of the
+		generated-call path and of arithmetic: a shared-element read, an
+		`any`-backed local, a `Null<Int>` value that can be null (see
+		`isErasedNullablePrimitiveExpr`: a call result, a field or element read,
+		a local that is neither narrowed nor proven non-null), and a value whose
+		type maps to Go `any` (`Dynamic`, also as a call result). A null value
+		raises the catchable Haxe error `Invalid operation: null`; `--interp`
+		raises `Null Access`. A `Dynamic` Float truncates, as in `--interp`.
+		Any other value is already an `int` and is returned unchanged. So is a
+		value that its own lowering already read as an `int`: a `?x:Int`
+		parameter that `intrinsicCallArgs` retyped lowers to `x.(int)`, although
+		`exprBackedByAny` sees its `any` storage.
 	**/
-	function recoverErasedArrayPosition(position:TypedExpr, lowered:GoExpr):GoExpr {
-		return isSharedArrayElementExpr(position)
-			|| exprBackedByAny(position) ? GoExpr.GoCall(GoExpr.GoIdent("hxrt.IntFromNullableAny"), [lowered]) : lowered;
+	function recoverErasedInt(value:TypedExpr, lowered:GoExpr):GoExpr {
+		switch (lowered) {
+			case GoTypeAssert(_, assertedType) if (assertedType.isBuiltin(GoBuiltinType.Int)):
+				return lowered;
+			case GoCall(GoIdent("hxrt.IntFromNullableAny"), [_]):
+				return lowered;
+			case _:
+		}
+		return isSharedArrayElementExpr(value)
+			|| exprBackedByAny(value)
+			|| (isNullableIntType(value.t) && isErasedNullablePrimitiveExpr(value))
+			|| isAnyLikeType(value.t) ? GoExpr.GoCall(GoExpr.GoIdent("hxrt.IntFromNullableAny"), [lowered]) : lowered;
 	}
 
 	/**
@@ -15054,7 +15069,7 @@ class GoCompiler {
 		return switch (expr.expr) {
 			case TArray(target, index) if (usesSharedArrayCarrier(target)):
 				GoExpr.GoCall(GoExpr.GoSelector(recoverSharedArrayReceiver(target, lowerExpr(target).expr), "Get"),
-					[recoverErasedArrayPosition(index, lowerExpr(index).expr)]);
+					[recoverErasedInt(index, lowerExpr(index).expr)]);
 			case TBlock(exprs) if (exprs.length > 0):
 				var prefix = new Array<GoStmt>();
 				for (index in 0...exprs.length - 1) {
@@ -15766,7 +15781,7 @@ class GoCompiler {
 		if (position != null) {
 			var loweredPosition = lowerExprWithPrefix(position);
 			positionPrefix = loweredPosition.prefix;
-			positionValue = recoverErasedArrayPosition(position, loweredPosition.expr);
+			positionValue = recoverErasedInt(position, loweredPosition.expr);
 		}
 		var loweredValue = lowerArrayElementValueWithPrefix(value, target.t);
 		var prefix = site.prefix.copy();
@@ -15854,7 +15869,7 @@ class GoCompiler {
 			Context.fatalError("Array.slice expects a start and optional end", target.pos);
 		}
 		final targetExpr = recoverSharedArrayReceiver(target, lowerExpr(target).expr);
-		final startExpr = recoverErasedArrayPosition(args[0], lowerExpr(args[0]).expr);
+		final startExpr = recoverErasedInt(args[0], lowerExpr(args[0]).expr);
 		final hasEnd = args.length == 2;
 		final endExpr = hasEnd ? lowerExpr(sourceArgs[1]).expr : null;
 		if (usesSharedArrayCarrier(target)) {
@@ -16006,7 +16021,7 @@ class GoCompiler {
 				]);
 			} else {
 				body = body.concat([
-					GoStmt.GoVarDecl(indexName, "int", recoverErasedArrayPosition(startArg, loweredStart.expr), true),
+					GoStmt.GoVarDecl(indexName, "int", recoverErasedInt(startArg, loweredStart.expr), true),
 					lengthDecl
 				]).concat(normalizeStart);
 			}
@@ -16048,8 +16063,8 @@ class GoCompiler {
 		}
 		return {
 			expr: GoExpr.GoCall(GoExpr.GoSelector(recoverSharedArrayReceiver(target, lowerExpr(target).expr), "Splice"), [
-				recoverErasedArrayPosition(args[0], lowerExpr(args[0]).expr),
-				recoverErasedArrayPosition(args[1], lowerExpr(args[1]).expr)
+				recoverErasedInt(args[0], lowerExpr(args[0]).expr),
+				recoverErasedInt(args[1], lowerExpr(args[1]).expr)
 			]),
 			isStringLike: false
 		};
@@ -16092,7 +16107,7 @@ class GoCompiler {
 			case "resize" if (args.length == 1 && usesSharedArrayCarrier(methodCall.target)):
 				{
 					expr: GoExpr.GoCall(GoExpr.GoSelector(recoverSharedArrayReceiver(methodCall.target, lowerExpr(methodCall.target).expr), "SetLength"),
-						[recoverErasedArrayPosition(args[0], lowerExpr(args[0]).expr)]),
+						[recoverErasedInt(args[0], lowerExpr(args[0]).expr)]),
 					isStringLike: false
 				};
 			case "toString" if (args.length == 0 && usesSharedArrayCarrier(methodCall.target)):

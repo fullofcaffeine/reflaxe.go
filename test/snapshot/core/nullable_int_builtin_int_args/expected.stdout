@@ -1,0 +1,10 @@
+copy=abc
+unicode=héllo€
+sources=AbCDEFGHJKL
+string=b|99|bcdef|bc|bcd|cdef|bcd|bc|d|d|b
+array=21|15|[30,40,50]|[15,21]|[30]
+resized=[10,15,21]
+calls=98|97|5
+order=bc|M|d|cd:a,b,c,d,e,f,g,h,i
+null=Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null|Invalid operation: null
+after=[10,15,21]
