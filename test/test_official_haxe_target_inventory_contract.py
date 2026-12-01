@@ -46,13 +46,13 @@ class OfficialHaxeTargetInventoryContractTest(unittest.TestCase):
         runtime_baseline = json.loads(
             (INVENTORY_ROOT / runtime_reference["path"]).read_text(encoding="utf-8")
         )
-        self.assertEqual(858, len(runtime_baseline["records"]))
+        self.assertEqual(862, len(runtime_baseline["records"]))
         self.assertEqual(
-            "42cd3250b013229ca383b040e2001d9b4973b1f1b25981144021f079282c504e",
+            "b37deab6243b0fc0b1706b81e4acb5499848eb9a38467d704f1db41a8127fee6",
             runtime_baseline["sha256"],
         )
         self.assertEqual(
-            {"active": 787, "blocked": 300, "inapplicable": 124},
+            {"active": 788, "blocked": 298, "inapplicable": 125},
             manifest["classificationBaseline"]["counts"],
         )
         self.assertRegex(manifest["classificationBaseline"]["sha256"], r"^[0-9a-f]{64}$")
@@ -62,7 +62,7 @@ class OfficialHaxeTargetInventoryContractTest(unittest.TestCase):
         self.assertEqual("blocked-issues.json", reference["path"])
         self.assertRegex(reference["sha256"], r"^[0-9a-f]{64}$")
         external = json.loads((INVENTORY_ROOT / reference["path"]).read_text(encoding="utf-8"))
-        self.assertEqual(237, len(external["records"]))
+        self.assertEqual(236, len(external["records"]))
         self.assertEqual(
             "06c590f6cf74abff8510bcb8fff9b3ae604067a7175d1a9d93c4aa9fa1908eb8",
             external["sourceProposalSha256"],
@@ -71,9 +71,9 @@ class OfficialHaxeTargetInventoryContractTest(unittest.TestCase):
         zero_runtime = json.loads(
             (INVENTORY_ROOT / zero_reference["path"]).read_text(encoding="utf-8")
         )
-        self.assertEqual(117, len(zero_runtime["records"]))
+        self.assertEqual(118, len(zero_runtime["records"]))
         self.assertEqual(
-            {"blocked": 7, "inapplicable": 110},
+            {"blocked": 7, "inapplicable": 111},
             {
                 status: sum(item["status"] == status for item in zero_runtime["records"])
                 for status in ("blocked", "inapplicable")
