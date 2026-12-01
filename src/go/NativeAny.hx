@@ -15,12 +15,24 @@ package go;
 	How: The compiler stores the abstract as a Go `any`. Each constructor stores
 	the Go value that Go code would use: `ofString` a Go `string`, `ofInt` an
 	`int`, `ofFloat` a `float64` (also for an integral literal such as `2`),
-	`ofBool` a `bool`, `ofMap` a `map[string]any`, `ofSlice` a `[]any`,
-	`ofStrings` a `[]string`, `ofValue` the Go value of a precise extern value
-	type such as `time.Time`, and `nil` a nil interface. All but `ofValue` and
-	`nil` are implicit casts, so `map.set("Title", title)` converts `title`.
-	Call them directly; method values are not supported. A null String becomes
-	"null", as it does at every Go `string` parameter; use `nil()` for Go `nil`.
+	`ofBool` a `bool`, `ofInt64` an exact `int64`, `ofIntPointer` and the other
+	pointer constructors the `*T` destination of a `go.NativePointer<T>`
+	itself, `ofMap` a `map[string]any`,
+	`ofSlice` a `[]any`, `ofStrings` a `[]string`, `ofValue` the Go value of a
+	precise extern value type such as `time.Time`, and `nil` a nil interface.
+	All but `ofValue` and `nil` are implicit casts, so `map.set("Title", title)`
+	converts `title`. Call them directly; method values are not supported. A
+	null String becomes "null", as it does at every Go `string` parameter; use
+	`nil()` for Go `nil`.
+
+	An imported extern can declare a Go `...any` parameter as
+	`haxe.Rest<NativeAny>`, as for `fmt.Sprint` or the SQL argument and scan
+	destination lists of `database/sql`. Each argument then converts through
+	these constructors, so `NativeAny.nil()` binds SQL NULL, a String arrives
+	as a Go `string` and a `go.NativePointer<Int>` as the `*int` that Go
+	writes through. In such a list the compiler refuses a `Dynamic` or `Any`
+	argument and a value cast to `NativeAny` from another type, because those
+	keep their Haxe carriers.
 
 	A `NativeAny` holds Go data. Read it back only through its typed reads:
 	`asString` and `asMap` narrow it as Go's comma-ok type assertion does, and
@@ -44,6 +56,30 @@ abstract NativeAny(Any) {
 
 	/** Stores a Go `bool`. */
 	@:from public static extern function ofBool(value:Bool):NativeAny;
+
+	/** Stores the exact Go `int64`, as Go code passes `int64(n)` to `...any`. */
+	@:from public static extern function ofInt64(value:NativeInt64):NativeAny;
+
+	/**
+		Stores the `*int` destination itself, not a copy of its value, so a Go
+		API that writes through it, such as `fmt.Sscan` or `(*sql.Rows).Scan`,
+		changes the value that `pointer.get()` reads.
+
+		Why one constructor for each element: `go.NativePointer` admits only
+		`Int`, `String`, `Bool` and `go.NativeAnyMap`, and one `@:from` per
+		element states that set in the type of the cast. A type-parameterized
+		`@:from` leaves its type parameter unbound in the typed call.
+	**/
+	@:from public static extern function ofIntPointer(value:NativePointer<Int>):NativeAny;
+
+	/** Stores the `*string` destination itself, as `ofIntPointer` does. */
+	@:from public static extern function ofStringPointer(value:NativePointer<String>):NativeAny;
+
+	/** Stores the `*bool` destination itself, as `ofIntPointer` does. */
+	@:from public static extern function ofBoolPointer(value:NativePointer<Bool>):NativeAny;
+
+	/** Stores the `*map[string]any` destination itself, as `ofIntPointer` does. */
+	@:from public static extern function ofMapPointer(value:NativePointer<NativeAnyMap>):NativeAny;
 
 	/** Stores the Go `map[string]any` itself, not a copy. */
 	@:from public static extern function ofMap(value:NativeAnyMap):NativeAny;

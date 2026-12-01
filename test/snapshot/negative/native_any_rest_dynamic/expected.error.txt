@@ -1,0 +1,1 @@
+A haxe.Rest<go.NativeAny> argument must be a go.NativeAny value, not Dynamic
