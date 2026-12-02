@@ -19,22 +19,23 @@ import reflaxe.go.ast.GoSimpleStmt;
 
 	How: `collect` walks the declarations once and records every name found:
 	- A selector `x.f` whose target is the identifier `x` records `x` and `x.f`.
-	- Identifier text and raw Go text (`GoRaw`, comments and strings included)
-	  record each word that is followed by a dot, and each `word.word` pair.
-	  A word is a maximal run of regular-expression word characters, and white
-	  space may surround the dot.
+	- Identifier text and raw Go text (`GoRaw`) record each word that is
+	  followed by a dot, and each `word.word` pair. A word is a maximal run of
+	  regular-expression word characters, and white space may surround the dot.
+	  String literals, rune literals and comments inside that text are blanked
+	  first (see `literalOrComment`).
 	- A type records the package of each named type inside it, and the
 	  `word.word` pairs of its printed form.
 	String literals, the type of a short declaration (`x := value` prints no
 	type), and declared names such as labels, parameters and fields are not read.
 	`uses` then answers with one map lookup.
 
-	For text, the result is the same as testing the text with `\bname\s*\.`
-	for a package and `\bpkg\s*\.\s*Member\b` for a symbol, when the key is
-	made of ASCII letters, digits and `_`: such a pattern matches exactly where
-	the key is a whole word followed by a dot (and the member word). The scan
-	uses the same regular-expression engine, so `\b`, `\w` and `\s` agree.
-	`GoSymbolUsageContract` checks this against those patterns.
+	For text, the result is the same as testing the blanked text with
+	`\bname\s*\.` for a package and `\bpkg\s*\.\s*Member\b` for a symbol, when
+	the key is made of ASCII letters, digits and `_`: such a pattern matches
+	exactly where the key is a whole word followed by a dot (and the member
+	word). The scan uses the same regular-expression engine, so `\b`, `\w` and
+	`\s` agree. `GoSymbolUsageContract` checks this against those patterns.
 **/
 class GoSymbolUsage {
 	/**
@@ -47,6 +48,27 @@ class GoSymbolUsage {
 
 	/** A word, a dot and a second word; the lookahead lets `a.b.c` yield `a.b` and `b.c`. */
 	static final memberReference = ~/\b(\w+)(?=\s*\.\s*(\w+)\b)/g;
+
+	/**
+		What: A Go string literal (`"..."` or a backtick string), a rune literal
+		(`'...'`) or a comment (a line comment or a block comment) inside raw
+		Go text.
+
+		Why: Their contents are data or prose, never a package reference. Raw
+		text quotes Haxe names, for example the Type metadata tables write
+		`case "bindings.os.LookupResult":` for every class. Reading the `os.` in
+		that name kept an unused `"os"` import whenever another file of the
+		program imported `os`, and `go build` failed (haxe_go-8obx).
+
+		How: `visitText` replaces each match with one space before it scans.
+		Matching starts at the leftmost opening mark, so a quote inside a comment
+		or a rune, and `//` inside a string, open nothing. An interpreted string
+		or a rune must close on its line, as in Go. A mark that does not close
+		stays ordinary text and the text after it is still read, so a fragment
+		that is not complete Go keeps every import it could need. `\x60` is the
+		backtick, which a Haxe regular-expression literal cannot hold.
+	**/
+	static final literalOrComment = ~/"(?:[^"\\\n]|\\.)*"|\x60[^\x60]*\x60|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
 
 	/** The accepted key shapes. ASCII word characters are word characters in every regular-expression mode. */
 	static final keyShape = ~/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/;
@@ -300,8 +322,16 @@ class GoSymbolUsage {
 	function visitText(code:Null<String>):Void {
 		if (code == null || code.indexOf(".") < 0)
 			return;
-		packageReference.map(code, notePackageReference);
-		addMemberReferences(code);
+		final readable = mayHoldLiteralOrComment(code) ? literalOrComment.replace(code, " ") : code;
+		if (readable.indexOf(".") < 0)
+			return;
+		packageReference.map(readable, notePackageReference);
+		addMemberReferences(readable);
+	}
+
+	/** Most raw text has no quote or slash, so it skips the `literalOrComment` pass. */
+	static function mayHoldLiteralOrComment(code:String):Bool {
+		return code.indexOf("\"") >= 0 || code.indexOf("`") >= 0 || code.indexOf("'") >= 0 || code.indexOf("/") >= 0;
 	}
 
 	function addMemberReferences(code:String):Void {

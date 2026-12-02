@@ -21,11 +21,13 @@ import reflaxe.go.ast.GoUnaryOperator;
 	candidate) before the single walk replaced it.
 
 	How:
-	- Fixed cases cover selectors, identifier text, raw Go text (comments and
-	  strings inside it count), string literals (they do not), types, short
-	  declarations, word boundaries, spacing, and every AST position.
+	- Fixed cases cover selectors, identifier text, raw Go text (string
+	  literals, rune literals and comments inside it do not count, since
+	  haxe_go-8obx), string literals, types, short declarations, word
+	  boundaries, spacing, and every AST position.
 	- A seeded random sweep compares each raw text and identifier with the
-	  earlier regular expressions `\bname\s*\.` and `\bpkg\s*\.\s*Member\b`.
+	  earlier regular expressions `\bname\s*\.` and `\bpkg\s*\.\s*Member\b`,
+	  applied after a separate scanner blanks string literals and line comments.
 	- Keys that are not `name` or `name.Member` are rejected.
 **/
 class GoSymbolUsageContract {
@@ -60,9 +62,30 @@ class GoSymbolUsageContract {
 	static function literalsAndRawText():Void {
 		check("string literal", exprs([GoStringLiteral("os.Exit"), GoStringLiteral("strings . Builder")]), [], ["os", "os.Exit", "strings"]);
 		check("float literal", exprs([GoFloatLiteral("1.5")]), [], ["1", "1.5"]);
-		// Raw Go is read as text: comments and string contents count.
-		check("comment in raw statement", body([GoRaw("// see json.Marshal")]), ["json", "json.Marshal"], ["see"]);
-		check("string in raw expression", exprs([GoRaw('name := "bytes.Buffer"')]), ["bytes", "bytes.Buffer"], ["name"]);
+		// Raw Go is read as code: the contents of comments, string literals and rune
+		// literals are prose or data, never a package reference.
+		check("comment in raw statement", body([GoRaw("// see json.Marshal")]), [], ["json", "json.Marshal", "see"]);
+		check("block comment in raw statement", body([GoRaw("x := 1 /* json.Marshal */ + y.Z")]), ["y", "y.Z"], ["json", "json.Marshal"]);
+		check("code after a comment line", body([GoRaw("// os.Exit\nfmt.Println(x)")]), ["fmt", "fmt.Println"], ["os", "os.Exit"]);
+		check("string in raw expression", exprs([GoRaw('name := "bytes.Buffer"')]), [], ["bytes", "bytes.Buffer", "name"]);
+		// The Type metadata tables quote every Haxe class name in a raw switch.
+		check("quoted type name", body([GoRaw('case "bindings.os.LookupResult":')]), [], ["bindings", "os", "os.LookupResult"]);
+		check("escaped quotes in a string", body([GoRaw('s := "say \\"os.Exit\\" now" + strings.ToUpper(t)')]), ["strings", "strings.ToUpper"],
+			["os", "os.Exit"]);
+		check("raw string literal", body([GoRaw("s := `json.Marshal\nos.Exit` + strings.TrimSpace(t)")]), ["strings", "strings.TrimSpace"],
+			["json", "json.Marshal", "os", "os.Exit"]);
+		// A quote inside a rune literal does not open a string.
+		check("quotes in rune literals", body([
+			GoRaw("a := '\"'; b := strings.ToUpper(c); d := '\"'; e := '\\''; f := os.Getenv(g)")
+		]), ["strings", "strings.ToUpper", "os", "os.Getenv"], []);
+		// A comment marker inside a string does not open a comment.
+		check("slashes inside a string", body([GoRaw('u := "http://example.com/a.b" + url.PathEscape(p)')]), ["url", "url.PathEscape"],
+			["example", "a", "a.b"]);
+		check("quoted text in identifier", exprs([GoCall(GoIdent('hxrt.StringFromLiteral("os.Exit")'), [])]), ["hxrt", "hxrt.StringFromLiteral"],
+			["os", "os.Exit"]);
+		// Text that is not complete Go is still read: an unclosed quote hides nothing.
+		check("unclosed quote", body([GoRaw('x := "abc + fmt.Sprint(y)')]), ["fmt", "fmt.Sprint"], []);
+		check("quote closed on a later line", body([GoRaw('x := "abc\nfmt.Sprint(y) + "')]), ["fmt", "fmt.Sprint"], []);
 		check("number in raw text", body([GoRaw("v := 1.5")]), ["1", "1.5"], ["v"]);
 		check("chained raw text", body([GoRaw("a.b.c")]), ["a", "b", "a.b", "b.c"], ["c", "a.c"]);
 		check("generic raw text", body([GoRaw("hxrt.Function[int]")]), ["hxrt", "hxrt.Function"], ["Function", "int"]);
@@ -247,9 +270,10 @@ class GoSymbolUsageContract {
 
 	/**
 		Compares raw-text and identifier scanning with the regular expressions the
-		earlier walk ran for each name. Seeded random text joins short words with
-		dots, spaced dots, line breaks, double dots, quotes, comment slashes, a
-		non-ASCII letter, or nothing (so words run together).
+		earlier walk ran for each name, applied to the text that
+		`blankStringsAndLineComments` leaves. Seeded random text joins short words
+		with dots, spaced dots, line breaks, double dots, quotes, comment slashes,
+		a non-ASCII letter, or nothing (so words run together).
 	**/
 	static function randomTextMatchesRegularExpressions():Void {
 		final words = ["a", "b", "ab", "ba", "a_b", "_a", "_", "1", "a1", "h", "x", "\u00e9", "x\u00e9"];
@@ -279,8 +303,9 @@ class GoSymbolUsageContract {
 			final code = text.toString();
 			final raw = GoSymbolUsage.collect(body([GoRaw(code)]));
 			final ident = GoSymbolUsage.collect(exprs([GoIdent(code)]));
+			final readable = blankStringsAndLineComments(code);
 			for (index in 0...keys.length) {
-				final expected = patterns[index].match(code);
+				final expected = patterns[index].match(readable);
 				if (expected)
 					usedCounts[index]++;
 				if (raw.uses(keys[index]) != expected || ident.uses(keys[index]) != expected)
@@ -304,6 +329,40 @@ class GoSymbolUsageContract {
 			if (!rejected)
 				fail("invalid key " + haxe.Json.stringify(key) + " was accepted");
 		}
+	}
+
+	/**
+		Blanks what Go reads as a string literal or a line comment, written apart
+		from the scanner's regular expression: a `"` closed by the next `"` on the
+		same line, or `//` up to the line break. Each blanked part becomes one
+		space, as in the scanner. An unclosed `"` stays an ordinary character. The
+		sweep's text has no backslash, backtick, apostrophe or `*`, so it can hold
+		no other literal or comment.
+	**/
+	static function blankStringsAndLineComments(code:String):String {
+		final out = new StringBuf();
+		var index = 0;
+		while (index < code.length) {
+			final char = code.charAt(index);
+			if (char == "/" && code.charAt(index + 1) == "/") {
+				final lineEnd = code.indexOf("\n", index);
+				out.add(" ");
+				index = lineEnd < 0 ? code.length : lineEnd;
+				continue;
+			}
+			if (char == "\"") {
+				final close = code.indexOf("\"", index + 1);
+				final lineEnd = code.indexOf("\n", index + 1);
+				if (close >= 0 && (lineEnd < 0 || close < lineEnd)) {
+					out.add(" ");
+					index = close + 1;
+					continue;
+				}
+			}
+			out.add(char);
+			index++;
+		}
+		return out.toString();
 	}
 
 	/** The regular expression the earlier per-name walk ran for one key. */
