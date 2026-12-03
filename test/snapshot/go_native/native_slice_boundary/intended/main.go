@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := hxrt.NewArray(1, 2, 3)
 	native := func(hx_lambda_raw_1 []any) []int {
 		hx_lambda_out_2 := make([]int, 0, len(hx_lambda_raw_1))

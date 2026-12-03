@@ -12,6 +12,7 @@ type hxrt__TypeEnumValue struct {
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	mainThread := sys__thread__Thread_current()
 	worker := sys__thread__Thread_create(hxrt.NewFunction(func() {
 		mainThread.__hx_this.sendMessage(hxrt.StringFromLiteral("worker-ready"))

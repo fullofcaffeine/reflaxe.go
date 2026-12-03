@@ -31,6 +31,7 @@ func collectStrings(iterator hxrt.Anonymous) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	arrayValues := hxrt.NewArray(4, 5)
 	arrayIterator := func(hx_structural_source_7 *haxe__iterators__ArrayIterator) hxrt.Anonymous {
 		return hxrt.NewAnonymousView(hx_structural_source_7, func(name string) hxrt.AnonymousField {

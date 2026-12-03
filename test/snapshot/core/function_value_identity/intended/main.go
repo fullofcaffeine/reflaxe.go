@@ -21,6 +21,7 @@ func counter() *hxrt.Function[func(int) int] {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	first := counter()
 	alias := first
 	other := counter()

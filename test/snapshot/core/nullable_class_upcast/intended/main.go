@@ -53,6 +53,7 @@ func absent() *Child {
 var calls int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := absent()
 	parent := func(hx_value *Child) *Parent {
 		if hx_value == nil {

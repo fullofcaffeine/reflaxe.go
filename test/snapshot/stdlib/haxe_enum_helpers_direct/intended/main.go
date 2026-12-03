@@ -49,6 +49,7 @@ func join(values *hxrt.Array) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	flags := haxe___EnumFlags__EnumFlags_Impl__from(Mode_Alpha)
 	flags = int((hxrt.Int32Wrap(flags) | hxrt.Int32Wrap(4)))
 	flags = int((hxrt.Int32Wrap(flags) & hxrt.Int32Wrap(-2)))

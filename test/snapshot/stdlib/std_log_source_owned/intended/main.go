@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	manual := position(hxrt.StringFromLiteral("manual.hx"), 7, hxrt.NewArray(hxrt.StringFromLiteral("tail"), nil))
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("format.plain="), haxe__Log_formatOutput(hxrt.StringFromLiteral("value"), nil)))
 	hxrt.Println(v)

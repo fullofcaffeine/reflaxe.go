@@ -42,6 +42,7 @@ func identity(value any) any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	item := New_Item()
 	var v any = any(same(hx_recover_class_Item(identity(item)), item))
 	hxrt.Println(v)

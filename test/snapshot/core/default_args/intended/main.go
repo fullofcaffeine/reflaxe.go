@@ -7,6 +7,7 @@ func add(a int, b int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var local *hxrt.Function[func(any) int] = hxrt.NewFunction(func(v any) int {
 		if v == nil {
 			v = 10

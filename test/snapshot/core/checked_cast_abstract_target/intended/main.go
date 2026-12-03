@@ -90,6 +90,7 @@ func (self *Dog) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	n := _Main__Integer_Impl__fromString(hxrt.StringFromLiteral("5"))
 	hxrt.Println(any(hxrt.StringConcatAny(hxrt.StringFromLiteral("Integer from String: "), int((hxrt.Int32Wrap(n) + hxrt.Int32Wrap(1))))))
 	var half any = 2.5

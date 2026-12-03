@@ -42,6 +42,7 @@ func box(value any) *Box {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(rows().Len())
 	hxrt.Println(v)
 	var v_1 any = any(box(New_Box(2)).n)

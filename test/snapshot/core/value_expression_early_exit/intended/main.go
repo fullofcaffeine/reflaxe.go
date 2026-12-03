@@ -100,6 +100,7 @@ func loopExits() *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(guardedCase(Kind_Plain, true))
 	hxrt.Println(v)
 	var v_1 any = any(guardedCase(Kind_Plain, false))

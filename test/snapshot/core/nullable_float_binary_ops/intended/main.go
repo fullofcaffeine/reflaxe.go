@@ -34,6 +34,7 @@ func cells() *hxrt.Array {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var empty any = none()
 	var half any = some(0.5)
 	two := 2.0

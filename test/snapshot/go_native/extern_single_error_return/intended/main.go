@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	noError := func(err interface{ Error() string }) *go___Error {
 		if err == nil {
 			return nil

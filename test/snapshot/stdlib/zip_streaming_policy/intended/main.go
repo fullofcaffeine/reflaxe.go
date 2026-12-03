@@ -92,6 +92,7 @@ func lifecycleAndBounds(payload *haxe__io__Bytes) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	payload := haxe__io__Bytes_ofString(hxrt.StringFromLiteral("stream-safe-zip"), nil)
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("stream="), streamRoundTrip(payload)))
 	hxrt.Println(v)

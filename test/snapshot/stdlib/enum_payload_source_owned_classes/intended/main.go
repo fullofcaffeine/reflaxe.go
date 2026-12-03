@@ -53,6 +53,7 @@ func label(box *Box) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	box := Box_Empty
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("constructor="), Type_enumConstructor(box)))
 	hxrt.Println(v)

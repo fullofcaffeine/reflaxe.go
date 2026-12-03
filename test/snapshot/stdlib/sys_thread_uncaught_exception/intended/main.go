@@ -4,6 +4,7 @@ import "snapshot/hxrt"
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	started := New_sys__thread__Lock()
 	sys__thread__Thread_create(hxrt.NewFunction(func() {
 		started.__hx_this.release()

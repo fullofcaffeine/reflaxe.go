@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	loop := New_sys__net__Host(hxrt.StringFromLiteral("127.0.0.1"))
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("loop.to_nonempty="), hxrt.StdString(!hxrt.StringEqualStringPtr(loop.__hx_this.toString(), hxrt.StringFromLiteral("")))))
 	hxrt.Println(v)

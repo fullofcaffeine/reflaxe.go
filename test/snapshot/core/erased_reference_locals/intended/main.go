@@ -90,6 +90,7 @@ func (self *Child) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var erased any = New_Child()
 	base := hx_recover_class_Base(erased)
 	var v any = any(base.value)

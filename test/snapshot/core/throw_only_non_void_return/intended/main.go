@@ -15,6 +15,7 @@ func failString() *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var hx_try_3 int
 	hxrt.TryCatch(func() {
 		hx_try_3 = failInt()

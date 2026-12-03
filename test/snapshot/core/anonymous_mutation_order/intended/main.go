@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(func() int {
 		hx_structural_target_1 := target()
 		hx_structural_value_3 := right()

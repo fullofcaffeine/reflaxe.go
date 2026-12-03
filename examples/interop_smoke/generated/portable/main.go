@@ -10,6 +10,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	wrappedNow := time.Now()
 	wrappedUnixDirect := wrappedNow.Unix()
 	wrappedUnixReceiver := wrappedNow.Unix()

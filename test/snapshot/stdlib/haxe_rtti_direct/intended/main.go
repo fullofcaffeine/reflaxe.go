@@ -18,6 +18,7 @@ var Demo___rtti *string = hxrt.StringFromLiteral("<class path=\"Demo\" params=\"
 var Demo_field *string = hxrt.StringFromLiteral("value")
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	info := haxe__rtti__Rtti_getRtti(&hxrt__TypeClassValue{name: hxrt.StringFromLiteral("Demo")})
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("path="), func(hx_value_1 any) *string {
 		if hx_value_1 == nil {

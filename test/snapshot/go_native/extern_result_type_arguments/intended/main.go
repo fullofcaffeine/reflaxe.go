@@ -44,6 +44,7 @@ func (self *ErrorMatch) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	NativeErrorProbe_check()
 	var scalar reflect.Type = reflect.TypeFor[int]()
 	var v any = any(hxrt.StdString(scalar.String()))

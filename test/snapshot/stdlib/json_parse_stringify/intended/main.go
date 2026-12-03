@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var parsed any = hxrt.JsonParse(hxrt.StringFromLiteral("[1,true,\"x\"]"))
 	var v any = any(func() *string {
 		var space *string = nil

@@ -58,6 +58,7 @@ func (self *Described) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var rgb any = Color_RGB(1, 2, 3)
 	var v any = any(hxrt.StdString(Color_Red))
 	hxrt.Println(v)

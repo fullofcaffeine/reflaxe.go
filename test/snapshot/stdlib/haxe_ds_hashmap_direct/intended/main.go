@@ -43,6 +43,7 @@ func (self *Key) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var map_valuesByHash *haxe__ds__IntMap
 	var map_keysByHash *haxe__ds__IntMap
 	map_keysByHash = New_haxe__ds__IntMap()

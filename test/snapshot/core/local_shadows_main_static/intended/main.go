@@ -292,6 +292,7 @@ func locals() *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(locals())
 	hxrt.Println(v)
 	var v_1 any = any(params(10, 20))

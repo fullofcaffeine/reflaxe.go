@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := hxrt.NewArray(2, 4, 6)
 	sum := 0
 	_g := 0

@@ -25,6 +25,7 @@ func (self *Color) HxEnumValue() (string, []any) {
 var Color_Red *Color = &Color{tag: 0}
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(Type_enumConstructor(Color_Red))
 	hxrt.Println(v)
 	var hx_if_1 any

@@ -20,6 +20,7 @@ func errorTag(err *haxe__io__Error) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	stringInput := New_haxe__io__StringInput(hxrt.StringFromLiteral("abc"))
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringFromLiteral("stringInput="), stringInput.__hx_this.readByte()), hxrt.StringFromLiteral(",")), readTwo(func(hx_value *haxe__io__StringInput) *haxe__io__Input {
 		if hx_value == nil {

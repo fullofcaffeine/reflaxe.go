@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	socket := New_sys__ssl__Socket()
 	socket.verifyCert = false
 	socket.__hx_this.close()

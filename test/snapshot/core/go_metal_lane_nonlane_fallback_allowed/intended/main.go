@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	LaneClean_run()
 	NonLaneFallback_run()
 	func() {

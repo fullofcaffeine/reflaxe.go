@@ -22,6 +22,7 @@ func consume(socket *sys__net__Socket) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.Println(any(hxrt.StringFromLiteral("socket-input-service-surface")))
 }
 

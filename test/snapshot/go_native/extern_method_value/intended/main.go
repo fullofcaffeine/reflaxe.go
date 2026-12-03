@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	now := time.Now()
 	unix := func() *hxrt.Function[func() int] {
 		hx_extern_method_1 := now.Unix

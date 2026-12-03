@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	reading := hx_structural_recover(hx_structural_recover(hxrt.JsonParse(hxrt.StringFromLiteral("{\"count\":4,\"price\":10,\"discount\":2,\"samples\":[3,1,2.5]}"))))
 	var v any = any(hxrt.StringConcatAny(hxrt.StringFromLiteral("count+1="), int((hxrt.Int32Wrap(func(hx_value_1 any) int {
 		if hx_value_1 == nil {

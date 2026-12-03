@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var d any = 1
 	var v any = any(hxrt.IsInt(d))
 	hxrt.Println(v)

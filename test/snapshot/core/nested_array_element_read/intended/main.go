@@ -7,6 +7,7 @@ func label(value int) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	grid := makeGrid()
 	names := makeNames()
 	hxrt.Println(any(int((hxrt.Int32Wrap(hxrt.IntFromNullableAny(func(hx_value_1 any) *hxrt.Array {

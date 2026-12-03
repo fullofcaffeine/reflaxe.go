@@ -540,6 +540,7 @@ func increments() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	arithmetic()
 	typedOperands()
 	bitwise()

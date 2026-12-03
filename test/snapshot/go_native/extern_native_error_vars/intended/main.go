@@ -100,6 +100,7 @@ func describe(error_local *hxrt.NativeErrorValue) *string {
 var last *hxrt.NativeErrorValue = nil
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	eof := hxrt.ImportNativeError(io.EOF)
 	var v any = any(hxrt.StdString(eof.Text()))
 	hxrt.Println(v)

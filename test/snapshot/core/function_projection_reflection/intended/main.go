@@ -21,6 +21,7 @@ func higher(callback *hxrt.Function[func(int) int]) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_callable_3 := hxrt.NamedFunction(source, "Main.source")
 	hx_normalized_callable_4 := hxrt.AdaptFunction(hx_callable_3, func(x any) int {
 		if x == nil {

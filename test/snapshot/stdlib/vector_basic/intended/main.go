@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var this1 []int
 	this1 = []int{}
 	hx_len_1 := 4

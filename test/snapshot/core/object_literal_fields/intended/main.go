@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	user := makeUser(hxrt.StringFromLiteral("marcelo"), 10)
 	var v any = any(func(hx_value_1 any) *string {
 		if hx_value_1 == nil {

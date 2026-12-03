@@ -94,6 +94,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	leafAsBase := func(hx_value *Leaf) *Base {
 		if hx_value == nil {
 			return nil

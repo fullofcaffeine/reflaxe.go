@@ -93,6 +93,7 @@ func (self *Child) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := New_Child()
 	var v any = any(child.callWho())
 	hxrt.Println(v)

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(sum([]int{1, 2, 3}))
 	hxrt.Println(v)
 	var v_1 any = any(sum([]int{4}))

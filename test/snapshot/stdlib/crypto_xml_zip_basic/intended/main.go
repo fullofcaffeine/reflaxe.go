@@ -35,6 +35,7 @@ func invalidZipThrows() bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	payload := hxrt.StringFromLiteral("ab")
 	bytes := haxe__io__Bytes_ofString(payload, nil)
 	var v any = any(haxe__crypto__Base64_encode(bytes, true))

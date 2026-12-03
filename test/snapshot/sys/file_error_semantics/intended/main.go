@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	root := hxrt.StringFromLiteral("tmp_file_error_semantics")
 	if sys__FileSystem_exists(root) {
 		sys__FileSystem_deleteDirectory(root)

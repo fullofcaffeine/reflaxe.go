@@ -12,6 +12,7 @@ func comparator() *hxrt.Function[func(int, int) int] {
 var factories int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ordinary := hxrt.NewArray(3, 1, 2)
 	hxrt.ArraySort(ordinary, func(hx_comparator_3 *hxrt.Function[func(int, int) int]) *hxrt.Function[func(any, any) int] {
 		return hxrt.AdaptFunction(hx_comparator_3, func(hx_cmp_left_1 any, hx_cmp_right_2 any) int {

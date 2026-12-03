@@ -339,6 +339,7 @@ func firstText(values any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	reads()
 	boundTypes()
 	writes()

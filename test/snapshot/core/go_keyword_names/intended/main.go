@@ -144,6 +144,7 @@ func locals() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	statics()
 	locals()
 	members()

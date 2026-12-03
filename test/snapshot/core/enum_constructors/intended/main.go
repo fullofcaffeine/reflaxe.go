@@ -27,6 +27,7 @@ func isSome(value *Color) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	red := Color_Red
 	rgb := Color_RGB(1, 2, 3)
 	var v any = any(isSome(red))

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	kernel := KernelPath_query()
 	expected := KernelPath_expected()
 	if (hxrt.StringEqualStringPtr(kernel, nil) || hxrt.StringEqualStringPtr(expected, nil)) || !hxrt.StringEqualStringPtr(kernel, expected) {

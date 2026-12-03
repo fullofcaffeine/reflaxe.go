@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	calls := 0
 	callback := hxrt.NewFunction(func(value *string) *string {
 		calls = int(int32((calls + 1)))

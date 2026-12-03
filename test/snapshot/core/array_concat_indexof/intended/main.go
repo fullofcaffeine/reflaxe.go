@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := hxrt.NewArray(1, 2)
 	tail := hxrt.NewArray(3, 2)
 	combined := func() *hxrt.Array {

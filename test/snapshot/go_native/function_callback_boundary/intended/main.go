@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	threshold := 3
 	predicate := hxrt.NewFunction(func(index int) bool {
 		return (index >= threshold)

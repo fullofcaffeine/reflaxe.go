@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	server := New_sys__net__UdpSocket()
 	client := New_sys__net__UdpSocket()
 	var failure any = nil

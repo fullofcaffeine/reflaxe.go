@@ -44,6 +44,7 @@ func four(s *string, value any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	s := hxrt.StringFromLiteral("abcabc")
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("omitted="), hxrt.StringJoinAny(hxrt.NewArray(hxrt.StringSubstrStringPtr(s, 1, 0, false), hxrt.StringSubstringStringPtr(s, 1, hxrt.StringLengthStringPtr(s)), hxrt.StringSubstringStringPtr(s, 4, hxrt.StringLengthStringPtr(s)), hxrt.StdString(hxrt.StringIndexOfStringPtr(s, hxrt.StringFromLiteral("b"), 0, false)), hxrt.StdString(hxrt.StringLastIndexOfStringPtr(s, hxrt.StringFromLiteral("b"), 0, false))).Values(), hxrt.StringFromLiteral("|"))))
 	hxrt.Println(v)

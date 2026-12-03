@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	first := New__Main__AtomicBox(1)
 	second := New__Main__AtomicBox(2)
 	var this1 *hxrt.AtomicObjectCell

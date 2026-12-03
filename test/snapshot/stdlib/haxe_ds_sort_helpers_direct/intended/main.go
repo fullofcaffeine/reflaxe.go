@@ -7,6 +7,7 @@ func cmp(a int, b int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := hxrt.NewArray(5, 2, 4, 1, 3)
 	haxe__ds__ArraySort_sort(values, func(hx_comparator_3 *hxrt.Function[func(int, int) int]) *hxrt.Function[func(any, any) int] {
 		return hxrt.AdaptFunction(hx_comparator_3, func(hx_cmp_left_1 any, hx_cmp_right_2 any) int {

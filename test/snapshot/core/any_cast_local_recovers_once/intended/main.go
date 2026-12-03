@@ -41,6 +41,7 @@ func (self *Base) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value any = New_Mid()
 	mid := hx_recover_class_Mid(value)
 	var v any = any(mid.name())

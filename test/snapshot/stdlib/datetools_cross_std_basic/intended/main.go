@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	base := Date_fromString(hxrt.StringFromLiteral("2024-02-29 15:04:05"))
 	var v any = any(DateTools_format(base, hxrt.StringFromLiteral("%D|%F|%R|%T|%r|%a|%A|%b|%h|%B|%C|%d|%e|%H|%k|%I|%l|%m|%M|%p|%S|%u|%w|%y|%Y|%%")))
 	hxrt.Println(v)

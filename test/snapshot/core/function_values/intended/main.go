@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	add := hxrt.NewFunction(func(a int, b int) int {
 		return int((hxrt.Int32Wrap(a) + hxrt.Int32Wrap(b)))
 	})

@@ -11,6 +11,7 @@ func inspect(value *hxrt.Function[func(any) bool]) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	integer := hxrt.NewFunction(func() any {
 		return nil
 	})

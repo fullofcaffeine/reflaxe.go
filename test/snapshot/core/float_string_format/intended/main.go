@@ -18,6 +18,7 @@ func Holder_Hold(value float64) *Holder {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	floats := values()
 	_g := 0
 	for _g < floats.Len() {

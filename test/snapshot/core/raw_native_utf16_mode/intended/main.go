@@ -21,6 +21,7 @@ func bytesHex(value *haxe__io__Bytes) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	sample := hxrt.StringFromLiteral("hé")
 	utf8 := haxe__io__Bytes_ofString(sample, haxe__io__Encoding_UTF8)
 	rawNative := haxe__io__Bytes_ofString(sample, haxe__io__Encoding_RawNative)

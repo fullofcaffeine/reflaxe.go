@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if hxrt.AnyEqualsNull(Type_resolveClass(hxrt.StringFromLiteral("AlwaysFeature"))) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("unconditional selection lost common type metadata")))
 	}

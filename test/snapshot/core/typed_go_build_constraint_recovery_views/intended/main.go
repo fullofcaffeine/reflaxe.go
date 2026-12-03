@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if !hxrt.StringEqualStringPtr(Registry_selected, hxrt.StringFromLiteral("ok")) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("selected recovery did not run")))
 	}

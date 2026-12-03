@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	once := 0
 	hx_do_first_1 := true
 	for hx_do_first_1 || false {

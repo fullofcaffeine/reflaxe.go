@@ -11,6 +11,7 @@ var EMPTY_TOKEN *string = hxrt.StringFromLiteral("__empty__")
 var STOP_TOKEN *string = hxrt.StringFromLiteral("__stop__")
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	workerCount := 3
 	tasks := hxrt.NewArray(hxrt.StringFromLiteral("alpha"), hxrt.StringFromLiteral("beta"), hxrt.StringFromLiteral("gamma"), hxrt.StringFromLiteral("delta"))
 	jobs := go__concurrency_newChan___string_f613ccd0(int((hxrt.Int32Wrap(tasks.Len()) + hxrt.Int32Wrap(workerCount))))

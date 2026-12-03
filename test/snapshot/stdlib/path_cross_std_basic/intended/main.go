@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	unix := New_haxe__io__Path(hxrt.StringFromLiteral("/tmp/demo.txt"))
 	var v any = any(unix.dir)
 	hxrt.Println(v)

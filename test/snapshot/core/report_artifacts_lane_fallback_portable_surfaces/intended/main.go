@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	LaneWorker_produce()
 	NonLaneWorker_produce()
 	func() {

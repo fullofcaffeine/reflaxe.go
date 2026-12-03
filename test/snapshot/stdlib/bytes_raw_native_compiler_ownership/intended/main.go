@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	sample := hxrt.StringFromLiteral("hé")
 	raw := haxe__io__Bytes_ofString(sample, haxe__io__Encoding_RawNative)
 	var v any = any(hxrt.StringConcatAny(hxrt.StringFromLiteral("raw.len="), raw.length))

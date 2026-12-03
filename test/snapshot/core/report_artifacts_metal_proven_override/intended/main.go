@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	channel := go___Go_newChan(1)
 	channel.send(13)
 	var v any = any(func(hx_value_1 any) any {

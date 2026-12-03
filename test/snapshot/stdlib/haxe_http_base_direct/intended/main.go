@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	method := hxrt.StringFromLiteral("POST")
 	status := 200
 	hxrt.Println(any(hxrt.StringConcatAny(hxrt.StringFromLiteral("method="), method)))

@@ -90,6 +90,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	leaf := New_Leaf()
 	middle := func(hx_value *Leaf) *Middle {
 		if hx_value == nil {

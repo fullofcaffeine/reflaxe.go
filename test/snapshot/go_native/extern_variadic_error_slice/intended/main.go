@@ -42,6 +42,7 @@ func legacy(message *string) *go___Error {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	first := New_go___Error(hxrt.StringFromLiteral("first"))
 	second := func(err interface{ Error() string }) *go___Error {
 		if err == nil {

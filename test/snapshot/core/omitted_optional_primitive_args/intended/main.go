@@ -379,6 +379,7 @@ var lastPos int = 0
 var lastScale float64 = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	row(hxrt.StringFromLiteral("static.float"), hxrt.NewArray(describeFloat(nil), describeFloat(nil), describeFloat(0.5)))
 	row(hxrt.StringFromLiteral("static.int"), hxrt.NewArray(describeInt(nil), describeInt(nil), describeInt(3)))
 	row(hxrt.StringFromLiteral("static.bool"), hxrt.NewArray(describeBool(nil), describeBool(nil), describeBool(true), describeBool(false)))

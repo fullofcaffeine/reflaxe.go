@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	text := hxrt.StringFromLiteral("{\"\"\"a\": 1}")
 	hxrt.TryCatch(func() {
 		var value any = hxrt.JsonParse(text)

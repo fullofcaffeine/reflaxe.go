@@ -15,6 +15,7 @@ func duplicate(value hxrt.Anonymous) hxrt.Anonymous {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	hx_obj_1["next"] = hxrt.NewFunction(func() int {
 		return 3

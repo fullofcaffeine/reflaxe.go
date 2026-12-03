@@ -113,6 +113,7 @@ func collect(iterator hxrt.Anonymous) *string {
 var effectCount int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := hxrt.NewArray(1, 2)
 	effectCount = int(int32((effectCount + 1)))
 	iterator := func(hx_structural_source_14 *haxe__iterators__ArrayIterator) hxrt.Anonymous {

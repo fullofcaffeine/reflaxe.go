@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	requests := go__concurrency_newChan__int_95e97e5e(0)
 	responses := go__concurrency_newChan__int_95e97e5e(0)
 	go___Go_spawn(hxrt.NewFunction(func() {

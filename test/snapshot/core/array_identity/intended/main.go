@@ -16,6 +16,7 @@ var events *hxrt.Array = hxrt.NewArray()
 var holderEvaluations int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	local := hxrt.NewArray(1, 2)
 	localAlias := local
 	localAlias.Push(3)

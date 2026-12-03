@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	output := sys__io__File_write(hxrt.StringFromLiteral("snapshot.txt"), true)
 	output.__hx_this.writeString(hxrt.StringFromLiteral("ok"), nil)
 	output.__hx_this.seek(0, sys__io__FileSeek_SeekBegin)

@@ -18,6 +18,7 @@ func Parcel_Item(value int) *Parcel {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	Main_make = hxrt.NamedFunction(Parcel_Item, "Parcel.Item")
 	alias := Main_make
 	_g := func() *Parcel {

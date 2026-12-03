@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	callback := hxrt.NewFunction(func(hx_tmp int) int {
 		return 1
 	})

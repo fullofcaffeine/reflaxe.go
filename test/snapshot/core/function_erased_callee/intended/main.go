@@ -11,6 +11,7 @@ func invoke(values *hxrt.Array, index int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(invoke(hxrt.NewArray(hxrt.NewFunction(func(value int) int {
 		return int((hxrt.Int32Wrap(value) + hxrt.Int32Wrap(3)))
 	})), 0))

@@ -19,6 +19,7 @@ import reflaxe.go.compiler.GoFunctionValueLowering.fresh as createFreshFunctionV
 import reflaxe.go.compiler.GoFunctionValueLowering.callable as functionValueCallable;
 import reflaxe.go.compiler.GoFunctionValueLowering.native as nativeFunctionValue;
 import reflaxe.go.compiler.GoFunctionValueLowering.adapt as normalizeFunctionValue;
+import reflaxe.go.compiler.GoHxrtFeatureAnalyzer.GoHxrtFeatureId;
 import reflaxe.go.compiler.GoHxrtFeatureAnalyzer.GoHxrtFeatureInference;
 import reflaxe.go.compiler.GoMetadataName;
 import reflaxe.go.compiler.GoLambdaIterableLowering;
@@ -30,6 +31,7 @@ import reflaxe.go.compiler.GoStoredValueClassScan;
 import reflaxe.go.compiler.GoCarrierContractIndex;
 import reflaxe.go.compiler.GoDeclaredFunctionMemo;
 import reflaxe.go.compiler.GoRecoveryAvailability;
+import reflaxe.go.compiler.GoRuntimeCapabilityManifest;
 import reflaxe.go.compiler.GoRecoveryDispatch.GoGuardedRecoveryDeclaration;
 import reflaxe.go.compiler.GoNativeTypeEligibility;
 import reflaxe.go.compiler.GoNativeTypeEligibility.GoNativeEligibilityRole;
@@ -753,6 +755,11 @@ class GoCompiler {
 		var inferredRuntimeFeatures = inferRuntimeFeatures(requiredShimGroups);
 		compilationContext.inferredHxrtFeatures = inferredRuntimeFeatures.features;
 		compilationContext.inferredHxrtFeatureReasons = inferredRuntimeFeatures.reasons;
+		// Prepend the report before the drain: Go runs deferred calls last in,
+		// first out, so the report then sees an uncaught exception first.
+		if (isProcessEntrypoint() && runtimeSelectsFeature(GoHxrtFeatureAnalyzer.FEATURE_EXCEPTION, inferredRuntimeFeatures)) {
+			prependUncaughtExceptionReport(moduleDecls);
+		}
 		if (inferredRuntimeFeatures.features.indexOf(GoHxrtFeatureAnalyzer.FEATURE_THREAD) >= 0) {
 			prependPortableThreadDrain(moduleDecls);
 		}
@@ -836,6 +843,33 @@ class GoCompiler {
 		detached goroutines launched through `go.Go.spawn`.
 	**/
 	function prependPortableThreadDrain(moduleDecls:Map<String, Array<GoDecl>>):Void {
+		prependEntrypointStatement(moduleDecls, GoStmt.GoDeferStmt(GoExpr.GoCall(GoExpr.GoIdent("hxrt.ThreadWaitForAll"), [])));
+	}
+
+	/**
+		Why
+		Go ends a program whose `main` panics with exit status 2, a carrier
+		address, and a goroutine trace. An uncaught Haxe throw must instead
+		write `Uncaught exception <message>` to stderr and exit with status 1,
+		as Haxe 4.3.7 `--interp` does and as portable worker threads already
+		report. Only a call deferred in `main` itself can recover that panic.
+
+		What
+		Adds `defer hxrt.ReportUncaughtException()` to the generated process
+		entry point. A normal return and a foreign Go panic keep their Go
+		behavior.
+
+		How
+		Rewrites the already-lowered entry declaration through the typed Go AST.
+		The caller checks `isProcessEntrypoint()` and that the copied runtime has
+		the `exception` slice, which owns the helper.
+	**/
+	function prependUncaughtExceptionReport(moduleDecls:Map<String, Array<GoDecl>>):Void {
+		prependEntrypointStatement(moduleDecls, GoStmt.GoDeferStmt(GoExpr.GoCall(GoExpr.GoIdent("hxrt.ReportUncaughtException"), [])));
+	}
+
+	/** Puts `statement` before the body of the generated entry function, if the output has one. */
+	function prependEntrypointStatement(moduleDecls:Map<String, Array<GoDecl>>, statement:GoStmt):Void {
 		var mainDecls = moduleDecls.get(mainIdentity.moduleName);
 		if (mainDecls == null) {
 			return;
@@ -843,12 +877,39 @@ class GoCompiler {
 		for (index in 0...mainDecls.length) {
 			switch (mainDecls[index]) {
 				case GoDecl.GoFuncDecl(name, null, params, results, body) if (name == outputIdentity.entrySymbol.value()):
-					mainDecls[index] = GoDecl.GoFuncDecl(name, null, params, results,
-						[GoStmt.GoDeferStmt(GoExpr.GoCall(GoExpr.GoIdent("hxrt.ThreadWaitForAll"), []))].concat(body));
+					mainDecls[index] = GoDecl.GoFuncDecl(name, null, params, results, [statement].concat(body));
 					return;
 				case _:
 			}
 		}
+	}
+
+	/**
+		Whether the generated entry function is the Go process entry point:
+		`func main` in package `main`. A caller-bridge symbol is not; there the
+		caller's Go program owns the process and receives a Haxe exception as an
+		ordinary Go panic.
+	**/
+	function isProcessEntrypoint():Bool {
+		return outputIdentity.packageName.value() == "main" && outputIdentity.entrySymbol.value() == "main";
+	}
+
+	/**
+		Whether the copied runtime will contain `feature`.
+
+		Generated code may name a runtime helper only when its slice is copied.
+		With inference disabled, a manual selection can leave out a slice that
+		inference always adds, such as `exception` in a core-only runtime. This
+		asks the same manifest that later chooses the copied files.
+	**/
+	function runtimeSelectsFeature(feature:GoHxrtFeatureId, inferred:GoHxrtFeatureInference):Bool {
+		var manifest = GoRuntimeCapabilityManifest.build(compilationContext.buildContext, inferred.features, inferred.reasons);
+		for (selected in manifest.selectedFeatures) {
+			if (selected == feature) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** All counts are monotone; generated temporary names do not affect closure. */

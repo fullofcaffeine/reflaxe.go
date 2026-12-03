@@ -154,6 +154,7 @@ func (self *Cursor) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(New_Child().read())
 	hxrt.Println(v)
 }

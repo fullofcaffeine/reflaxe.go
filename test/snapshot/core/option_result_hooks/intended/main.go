@@ -41,6 +41,7 @@ func Res_Err(error any) *Res {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(unwrapOr(Maybe_Some(7), 0))
 	hxrt.Println(v)
 	var v_1 any = any(unwrapOr(Maybe_None, 5))

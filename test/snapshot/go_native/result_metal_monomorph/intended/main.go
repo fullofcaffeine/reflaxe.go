@@ -11,6 +11,7 @@ func errResult() *go___Result {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ok := okResult()
 	var v any = any(go__result_isOk__int_95e97e5e(ok))
 	hxrt.Println(v)

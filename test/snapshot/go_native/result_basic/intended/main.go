@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ok := go___Result_ok(7)
 	var v any = any(func(hx_value_1 any) bool {
 		if hx_value_1 == nil {

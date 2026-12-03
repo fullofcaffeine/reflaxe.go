@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value any = New_SameShape()
 	if hx_is_nominal_Tag(value) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("structural interface match violated nominal membership")))

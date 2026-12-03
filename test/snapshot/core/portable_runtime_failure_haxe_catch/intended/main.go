@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value any = nil
 	hxrt.TryCatch(func() {
 		typed := hxrt.IntFromNullableAny(value)

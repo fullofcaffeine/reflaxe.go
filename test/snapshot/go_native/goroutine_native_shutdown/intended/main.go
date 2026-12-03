@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	blocked := go__concurrency_newChan__bool_c894953d(0)
 	go___Go_spawn(hxrt.NewFunction(func() {
 		go__concurrency_recv__bool_c894953d(blocked.__hx_native)

@@ -16,6 +16,7 @@ var getters *hxrt.Array = func() *hxrt.Array {
 }()
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	_g := 0
 	_g1 := _Main__Main_Fields__moduleFields
 	for _g < _g1.Len() {

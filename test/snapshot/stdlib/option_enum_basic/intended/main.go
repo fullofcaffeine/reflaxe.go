@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(render(haxe__ds__Option_Some(7)))
 	hxrt.Println(v)
 	var v_1 any = any(render(haxe__ds__Option_None))

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	stack := haxe___CallStack__CallStack_Impl__callStack()
 	var v any = any(hxrt.StringConcatAny(hxrt.StringFromLiteral("call.len="), stack.Len()))
 	hxrt.Println(v)

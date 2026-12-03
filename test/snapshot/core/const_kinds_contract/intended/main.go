@@ -96,6 +96,7 @@ func (self *Child) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := New_Child()
 	asBase := child.superAsBase()
 	var v any = any(hxrt.StdString(child.superId()))

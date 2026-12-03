@@ -33,6 +33,7 @@ func EarlyPosExceptionView_toPosException(value any) *haxe__exceptions__PosExcep
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var error_local any = New_haxe__exceptions__NotImplementedException(nil, nil, func() hxrt.Anonymous {
 		hx_obj_1 := map[string]any{}
 		hx_obj_1["fileName"] = hxrt.StringFromLiteral("Main.hx")

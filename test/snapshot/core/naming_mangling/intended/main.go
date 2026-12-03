@@ -11,6 +11,7 @@ func Keywords_range_() int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(a_b__Util_value())
 	hxrt.Println(v)
 	var v_1 any = any(a__b__Util_value())

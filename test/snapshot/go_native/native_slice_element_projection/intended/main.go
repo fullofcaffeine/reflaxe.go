@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	stringSource := hxrt.NewArray(hxrt.StringFromLiteral("alpha"), hxrt.StringFromLiteral("beta"))
 	nativeStrings := func(hx_lambda_raw_1 []any) []string {
 		hx_lambda_out_2 := make([]string, 0, len(hx_lambda_raw_1))

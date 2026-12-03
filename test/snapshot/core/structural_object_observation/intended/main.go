@@ -68,6 +68,7 @@ func (self *Cursor) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := New_Cursor()
 	view := func(hx_structural_source_2 *Cursor) hxrt.Anonymous {
 		return hxrt.NewAnonymousView(hx_structural_source_2, func(name string) hxrt.AnonymousField {

@@ -7,6 +7,7 @@ func fail() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.TryCatch(func() {
 		fail()
 	}, func(hx_caught_1 any) {

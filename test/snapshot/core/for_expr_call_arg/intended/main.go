@@ -6,6 +6,7 @@ func consume(v any) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	consume(func() any {
 		x := 0
 		var v any = any(hxrt.StdString(x))

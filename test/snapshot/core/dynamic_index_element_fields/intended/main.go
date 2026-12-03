@@ -117,6 +117,7 @@ func lengths() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	lengths()
 	methods()
 	structures()

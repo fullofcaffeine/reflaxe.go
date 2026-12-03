@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	value := 3
 	if value > 2 {
 		hxrt.Println(any(hxrt.StringFromLiteral("gt")))

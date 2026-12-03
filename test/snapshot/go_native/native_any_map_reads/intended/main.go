@@ -94,6 +94,7 @@ func keyFrom(label *string, key *string) *string {
 var log *hxrt.Array = hxrt.NewArray()
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	data := Main_bytes(DOCUMENT)
 	key := hxrt.StringFromLiteral("name")
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(key, hxrt.StringFromLiteral("=")), value(data, key)))

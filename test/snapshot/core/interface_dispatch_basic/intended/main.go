@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var named Named = New_Person()
 	printNamed(named)
 	printNamed(New_Person())

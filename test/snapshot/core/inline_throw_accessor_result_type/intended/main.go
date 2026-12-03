@@ -78,6 +78,7 @@ func intContext(value *SnapshotInlineThrowAccessors) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	valid := New_SnapshotInlineThrowAccessors(true, hxrt.StringFromLiteral("text"), 7, true, New_SnapshotInlineThrowBox(hxrt.StringFromLiteral("box")), hxrt.StringFromLiteral("generic"))
 	invalid := New_SnapshotInlineThrowAccessors(false, hxrt.StringFromLiteral("text"), 7, true, New_SnapshotInlineThrowBox(hxrt.StringFromLiteral("box")), hxrt.StringFromLiteral("generic"))
 	var v any = any(stringContext(valid))

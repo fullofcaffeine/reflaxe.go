@@ -11,6 +11,7 @@ func invoke(callback *hxrt.Function[func(any) int]) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	func() {
 		var hx_callable_7 *hxrt.Function[func(*hxrt.Function[func()], any)] = schedule
 		var hx_argument_8 *hxrt.Function[func()] = hxrt.NewFunction(func() {

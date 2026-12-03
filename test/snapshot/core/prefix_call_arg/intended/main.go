@@ -7,6 +7,7 @@ func id(value int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	i := 1
 	now := id(func() int {
 		i = int(int32((i + 1)))

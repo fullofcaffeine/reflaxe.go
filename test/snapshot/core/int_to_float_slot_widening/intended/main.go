@@ -202,6 +202,7 @@ func literal() float64 {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	n := 3
 	half := hxrt.NewFunction(func(k int) float64 {
 		return float64(k)

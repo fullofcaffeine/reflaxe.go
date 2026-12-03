@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	safe(hxrt.StringFromLiteral("fromCharCode"), hxrt.NewFunction(func() *string {
 		str := hxrt.StringFromLiteral("A")
 		var this1_1 *string

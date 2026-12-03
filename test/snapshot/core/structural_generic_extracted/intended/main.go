@@ -48,6 +48,7 @@ func (self *Holder) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	hx_obj_1["hasNext"] = hxrt.NewFunction(func() bool {
 		return true

@@ -66,6 +66,7 @@ func (self *Box) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	sm := New_haxe__ds__StringMap()
 	sm.__hx_this.set(hxrt.StringFromLiteral("a"), 1)
 	av := hxrt.IntFromNullableAny(func(hx_value_1 any) any {

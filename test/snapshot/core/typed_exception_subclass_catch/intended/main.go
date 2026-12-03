@@ -48,6 +48,7 @@ func (self *DomainError) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.TryCatch(func() {
 		raiseDomain()
 	}, func(hx_caught_1 any) {

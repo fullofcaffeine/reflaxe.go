@@ -4,6 +4,7 @@ import "snapshot/hxrt"
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	lock := New_sys__thread__Lock()
 	lock.__hx_this.release()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("lock.release_before_wait="), hxrt.StdString(lock.__hx_this.wait(nil))))

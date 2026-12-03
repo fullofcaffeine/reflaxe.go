@@ -71,6 +71,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var absent *Leaf = nil
 	empty := New_Box(absent)
 	present := New_Box(New_Leaf())

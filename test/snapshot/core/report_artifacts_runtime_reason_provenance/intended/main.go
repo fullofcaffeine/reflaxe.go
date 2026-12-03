@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value any = hxrt.JsonParse(hxrt.StringFromLiteral("{\"name\":\"reflaxe.go\"}"))
 	if hxrt.AnyEqualsNull(value) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("unexpected")))

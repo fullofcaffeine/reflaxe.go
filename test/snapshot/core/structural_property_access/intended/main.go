@@ -64,6 +64,7 @@ func (self *Counter) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := New_Counter()
 	var erased any = source
 	view := hx_structural_recover(hx_structural_recover(erased))

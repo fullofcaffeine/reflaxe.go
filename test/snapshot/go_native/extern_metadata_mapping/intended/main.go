@@ -9,6 +9,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	now := time.Now()
 	direct := now.Unix()
 	viaReceiver := now.Unix()

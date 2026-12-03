@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.Println(any(hxrt.StringFromLiteral("native-start")))
 	hxrt.TryCatch(func() {
 		log.Panic(*hxrt.StdString(hxrt.StringFromLiteral("native-failure")))

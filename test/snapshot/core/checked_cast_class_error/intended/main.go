@@ -36,6 +36,7 @@ func (self *Base) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var other any = New_Other()
 	hxrt.TryCatch(func() {
 		func(hx_cast_6 any) *Mid {

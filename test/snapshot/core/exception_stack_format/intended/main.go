@@ -52,6 +52,7 @@ func (self *FixedException) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	shared := haxe__StackItem_Method(hxrt.StringFromLiteral("Shared"), hxrt.StringFromLiteral("tail"))
 	var first any = hxrt.NewArray(haxe__StackItem_Method(hxrt.StringFromLiteral("Cause"), hxrt.StringFromLiteral("start")), shared)
 	var second any = hxrt.NewArray(haxe__StackItem_Method(hxrt.StringFromLiteral("Outer"), hxrt.StringFromLiteral("start")), shared)

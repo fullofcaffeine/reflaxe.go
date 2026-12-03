@@ -158,6 +158,7 @@ func checkTextAndData() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	checkLanguageAndCollections()
 	checkTextAndData()
 	checkFileLifecycle()

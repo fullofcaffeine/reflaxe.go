@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(MathBox_mul(4))
 	hxrt.Println(v)
 	MathBox_factor = 5

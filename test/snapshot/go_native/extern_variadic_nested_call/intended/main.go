@@ -27,6 +27,7 @@ func joinAll(parts []*string) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StdString(filepath.Join([]string{*hxrt.StdString(hxrt.StdString(filepath.Dir(*hxrt.StdString(hxrt.StringFromLiteral("/a/b/c.txt"))))), *hxrt.StdString(hxrt.StringFromLiteral("d.txt"))}...)))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StdString(filepath.Join([]string{*hxrt.StdString(hxrt.StringFromLiteral("/root")), *hxrt.StdString(name())}...)))

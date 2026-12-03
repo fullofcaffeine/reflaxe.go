@@ -41,6 +41,7 @@ func describe(value int) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(describe(0))
 	hxrt.Println(v)
 	var v_1 any = any(describe(1))

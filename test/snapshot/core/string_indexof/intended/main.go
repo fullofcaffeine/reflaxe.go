@@ -9,6 +9,7 @@ func expect(actual int, expected int) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	value := hxrt.StringFromLiteral("a😀bé😀")
 	expect(hxrt.StringIndexOfStringPtr(value, hxrt.StringFromLiteral("😀"), 0, false), 1)
 	expect(hxrt.StringIndexOfStringPtr(value, hxrt.StringFromLiteral("😀"), 2, true), 4)

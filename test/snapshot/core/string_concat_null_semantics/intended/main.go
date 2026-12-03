@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var left *string = nil
 	right := hxrt.StringFromLiteral("value")
 	a := hxrt.StringConcatStringPtr(left, hxrt.StringFromLiteral("x"))

@@ -8,6 +8,7 @@ func f(x int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_callable_1 := hxrt.NamedFunction(f, "Main.f")
 	hx_normalized_callable_2 := hxrt.AdaptFunction(hx_callable_1, func(x any) int {
 		if x == nil {

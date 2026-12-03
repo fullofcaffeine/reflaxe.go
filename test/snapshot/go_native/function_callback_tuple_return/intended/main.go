@@ -43,6 +43,7 @@ func (self *CancelPair) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	pair := func() *CancelPair {
 		hx_tuple_1, hx_tuple_2 := context.WithCancel(context.Background())
 		return New_CancelPair(hx_tuple_1, func() *hxrt.Function[func()] {

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	names := haxe__Resource_listNames()
 	var v any = any(names.Len())
 	hxrt.Println(v)

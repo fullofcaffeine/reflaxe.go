@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	utf8 := New_haxe__Utf8(0)
 	utf8.__b = hxrt.StringConcatStringPtr(utf8.__b, haxe__Utf8_codePointToString(97))
 	utf8.__b = hxrt.StringConcatStringPtr(utf8.__b, haxe__Utf8_codePointToString(128512))

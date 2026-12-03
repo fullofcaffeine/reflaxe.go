@@ -41,6 +41,7 @@ func eval(expr *Expr) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(eval(Expr_Lit(3)))
 	hxrt.Println(v)
 	var v_1 any = any(eval(Expr_Pair(2, 5)))

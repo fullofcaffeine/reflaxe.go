@@ -7,6 +7,7 @@ func absent() any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	callback := hx_recover_callable_e273723c(absent())
 	hxrt.Println(any((callback == nil)))
 	var erased any = absent()

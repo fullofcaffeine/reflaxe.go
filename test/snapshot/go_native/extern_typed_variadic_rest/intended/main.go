@@ -9,6 +9,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	letter := unicode.Letter
 	if !unicode.In(65, []*unicode.RangeTable{letter, unicode.Digit}...) {
 		os.Exit(1)

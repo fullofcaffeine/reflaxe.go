@@ -520,6 +520,9 @@ class Main {
             )
             self.assertIn("func RunHaxeMain()", generated_text)
             self.assertIn("defer hxrt.ThreadWaitForAll()", generated_text)
+            # The caller's program owns the process, so an uncaught Haxe
+            # exception stays an ordinary Go panic for it.
+            self.assertNotIn("hxrt.ReportUncaughtException()", generated_text)
             run = subprocess.run(
                 ["go", "run", "./cmd/tool"],
                 cwd=module_root,
@@ -663,6 +666,9 @@ class Main {
                 for path in generated_sources(module_root / "cmd" / "generated")
             )
             self.assertIn("func main()", generated_text)
+            # A compiler-owned main is the process entry point, so it reports
+            # an uncaught Haxe exception and exits with status 1.
+            self.assertIn("defer hxrt.ReportUncaughtException()", generated_text)
             repeated = run_compiler(module_root, "cmd/generated")
             self.assertEqual(0, repeated.returncode, repeated.stdout + repeated.stderr)
             run = subprocess.run(

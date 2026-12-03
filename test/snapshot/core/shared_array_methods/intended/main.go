@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ints := makeInts()
 	names := makeNames()
 	first := New_SharedArrayItem(hxrt.StringFromLiteral("a"))

@@ -93,6 +93,7 @@ func check(ok bool, label *string) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	perm := uint32(420)
 	check((bits.OnesCount32(perm) == 4), hxrt.StringFromLiteral("uint32 parameter"))
 	reversed := bits.ReverseBytes32(perm)

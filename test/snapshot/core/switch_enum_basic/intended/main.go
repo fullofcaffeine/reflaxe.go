@@ -16,6 +16,7 @@ var Flag_Off *Flag = &Flag{tag: 0}
 var Flag_On *Flag = &Flag{tag: 1}
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	current := Flag_On
 	switch current.tag {
 	case 0:

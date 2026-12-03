@@ -39,6 +39,7 @@ func id(value int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StdString(asInt(Kind_A)))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StdString(asInt(Kind_B(6))))

@@ -234,6 +234,16 @@ failure domains:
 3. An uncaught Haxe throw in `sys.thread.Thread.create` or
    `createWithEventLoop` ends that worker, writes
    `Uncaught exception <message>` to stderr, and does not crash the process.
+   An uncaught Haxe throw on the main thread writes the same line, with
+   `Std.string` of the thrown value as the message, and ends the program with
+   exit status 1, as Haxe 4.3.7 `--interp` does (without its source-position
+   prefix). The generated Go process entry point (`func main` in package
+   `main`) defers `hxrt.ReportUncaughtException` for this. It exits at once,
+   without draining portable workers, as `--interp` does. A foreign Go panic
+   still crashes with Go's exit status 2 and trace. A caller-bridge entry symbol
+   keeps the Go panic for the caller's program, and `HaxeException.Error()`
+   gives that panic the message. A selective runtime without the `exception`
+   slice, such as a manual core-only runtime, keeps the bare Go panic.
 4. Portable Haxe workers are foreground threads: a foreground thread keeps the
    generated program alive until it finishes. When the inferred runtime plan
    includes `thread`, generated `main` defers `ThreadWaitForAll`, which also
@@ -255,6 +265,7 @@ generations, channel close behavior, and the bounded `runtime.Stack` identity
 fallback are specified in [`docs/concurrency-contract.md`](concurrency-contract.md).
 
 The split is covered by `stdlib/sys_thread_uncaught_exception`,
+`stdlib/sys_thread_main_uncaught_exception`, `core/uncaught_exception_string`,
 `go_native/native_panic_not_haxe_catch`,
 `go_native/goroutine_native_panic`, and
 `go_native/goroutine_native_shutdown`, plus direct race-capable runtime tests

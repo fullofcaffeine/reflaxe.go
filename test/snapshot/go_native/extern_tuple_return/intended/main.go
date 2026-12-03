@@ -44,6 +44,7 @@ func (self *AtoiResult) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ok := func() *AtoiResult {
 		hx_tuple_1, hx_tuple_2 := strconv.Atoi(*hxrt.StdString(hxrt.StringFromLiteral("12")))
 		return New_AtoiResult(hx_tuple_1, func(err interface{ Error() string }) *go___Error {

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	http := New_sys__Http(hxrt.StringFromLiteral("data:text/plain,hello%20from%20haxe.go"))
 	sink := New_haxe__io__BytesOutput()
 	http.__hx_this.customRequest(false, func(hx_value *haxe__io__BytesOutput) *haxe__io__Output {

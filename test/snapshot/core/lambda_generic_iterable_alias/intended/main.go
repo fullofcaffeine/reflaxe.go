@@ -92,6 +92,7 @@ func (self *CounterIterator) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := func(hx_structural_source_2 *CounterIterable) hxrt.Anonymous {
 		return hxrt.NewAnonymousView(hx_structural_source_2, func(name string) hxrt.AnonymousField {
 			switch name {

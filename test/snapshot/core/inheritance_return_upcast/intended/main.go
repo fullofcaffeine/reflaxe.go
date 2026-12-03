@@ -94,6 +94,7 @@ func Factory_makeBase(flag bool) *Base {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	asBase := Factory_makeBase(true)
 	var v any = any(asBase.__hx_this.tag())
 	hxrt.Println(v)

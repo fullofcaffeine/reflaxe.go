@@ -7,6 +7,7 @@ func firstOrigin() *haxe__Exception {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	first := firstOrigin()
 	second := secondOrigin()
 	initial := haxe___CallStack__CallStack_Impl__toString(first.__hx_this.get_stack())

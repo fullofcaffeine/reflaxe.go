@@ -10,6 +10,7 @@ func errValue() *go___Result {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ok := okValue()
 	var v any = any(func(hx_value_1 any) bool {
 		if hx_value_1 == nil {

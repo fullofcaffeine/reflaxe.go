@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	s := New_go___Slice()
 	s.push(1)
 	s.push(2)

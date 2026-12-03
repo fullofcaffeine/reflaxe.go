@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	slice := go___Go_newSlice()
 	go__slice_push__int_95e97e5e(slice, 3)
 	go__slice_push__int_95e97e5e(slice, 4)

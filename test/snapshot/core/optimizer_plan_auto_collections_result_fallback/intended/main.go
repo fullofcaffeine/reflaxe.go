@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	slice := go___Go_newSlice()
 	slice.push(func(hx_value_1 any) any {
 		if hx_value_1 == nil {

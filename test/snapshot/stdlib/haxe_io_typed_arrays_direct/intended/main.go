@@ -24,6 +24,7 @@ func fmtFloat(v float64) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	bytes := haxe__io__Bytes_alloc(12)
 	_g := 0
 	_g1 := bytes.length

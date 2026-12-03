@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	gate := go__concurrency_newChan__int_95e97e5e(1)
 	_g := go___Select_send_Int(gate, 7)
 	var hx_switch_1 *string

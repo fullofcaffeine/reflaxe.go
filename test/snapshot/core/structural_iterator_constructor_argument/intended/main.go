@@ -52,6 +52,7 @@ func checkedIterator(values *hxrt.Array) hxrt.Anonymous {
 var events *hxrt.Array = hxrt.NewArray()
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	arrayValues := hxrt.NewArray(1, 2)
 	arrayConsumer := New_SnapshotIntConsumer(mark(hxrt.StringFromLiteral("before")), func() hxrt.Anonymous {
 		hx_arr_12 := events

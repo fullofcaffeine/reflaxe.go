@@ -7,6 +7,7 @@ func discard(callback *hxrt.Function[func(int) int]) *hxrt.Function[func(int)] {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	original := hxrt.NewFunction(func(value int) int {
 		hxrt.Println(any(value))
 		return value

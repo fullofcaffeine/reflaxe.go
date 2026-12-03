@@ -19,6 +19,7 @@ func firstEntry(items *hxrt.Array) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	root := hxrt.StringFromLiteral("tmp_fs_smoke")
 	fileA := hxrt.StringConcatStringPtr(root, hxrt.StringFromLiteral("/a.txt"))
 	fileB := hxrt.StringConcatStringPtr(root, hxrt.StringFromLiteral("/b.txt"))

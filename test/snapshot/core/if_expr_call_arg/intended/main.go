@@ -7,6 +7,7 @@ func id(value int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	cond := true
 	var v any = any(hxrt.StdString(id(func() int {
 		var hx_if_1 int

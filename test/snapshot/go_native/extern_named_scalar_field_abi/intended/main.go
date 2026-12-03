@@ -46,6 +46,7 @@ func (self *DurationResult) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	parsed := func() *DurationResult {
 		hx_tuple_1, hx_tuple_2 := time.ParseDuration(*hxrt.StdString(hxrt.StringFromLiteral("750ms")))
 		return New_DurationResult(&hx_tuple_1, hxrt.ImportNativeError(hx_tuple_2))

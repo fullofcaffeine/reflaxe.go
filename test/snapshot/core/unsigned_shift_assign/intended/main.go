@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	a := -1
 	b := func() int {
 		a = int(int32((uint32(hxrt.Int32Wrap(a)) >> uint(1))))

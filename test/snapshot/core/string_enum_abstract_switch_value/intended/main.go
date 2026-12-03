@@ -14,6 +14,7 @@ func describe(mode *string) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if !hxrt.StringEqualStringPtr(describe(hxrt.StringFromLiteral("human")), hxrt.StringFromLiteral("human")) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("human enum-abstract switch mismatch")))
 	}

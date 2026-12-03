@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.SysSetEnvironment(hxrt.StringFromLiteral("HAXE_GO_SYS_METHOD_SELECTION"), hxrt.StringFromLiteral("environment"))
 	environment := Sys_environment()
 	var v any = any(func(hx_value_1 any) *string {

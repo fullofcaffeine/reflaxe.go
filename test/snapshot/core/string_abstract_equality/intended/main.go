@@ -38,6 +38,7 @@ func (self *Box) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	parts := hxrt.NewArray(hxrt.StringFromLiteral("ab"), hxrt.StringFromLiteral("c"))
 	raw := hxrt.StringJoinAny(parts.Values(), hxrt.StringFromLiteral(""))
 	var this1 *string

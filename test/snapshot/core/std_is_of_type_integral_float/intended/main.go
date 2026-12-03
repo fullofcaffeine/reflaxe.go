@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := hxrt.NewArray(4.0, 4.5, 2147483648.0, 7)
 	_g := 0
 	for _g < values.Len() {

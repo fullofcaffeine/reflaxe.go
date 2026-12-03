@@ -16,6 +16,7 @@ func consumeDetails(details hxrt.Anonymous) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	box := New_UsedBox(39)
 	nested := New_UsedBox(box)
 	sibling := New_UsedSibling(1)

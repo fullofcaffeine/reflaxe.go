@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	printFn := hxrt.NamedFunction(Sys_print, "Sys.print")
 	printlnFn := hxrt.NamedFunction(Sys_println, "Sys.println")
 	localeFn := hxrt.NamedFunction(Sys_setTimeLocale, "Sys.setTimeLocale")

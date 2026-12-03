@@ -78,6 +78,7 @@ func erasedValue(value *Child) any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	value := New_Child()
 	var erased any = value
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("state="), value.state))

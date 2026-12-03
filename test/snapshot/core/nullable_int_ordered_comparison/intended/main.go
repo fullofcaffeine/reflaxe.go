@@ -150,6 +150,7 @@ func intReal(a any, b float64) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("int.null="), intInt(nil, 1)))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("int.null.zero="), intInt(nil, 0)))

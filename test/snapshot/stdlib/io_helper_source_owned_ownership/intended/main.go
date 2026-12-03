@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	lines := New_haxe__io__BytesInput(haxe__io__Bytes_ofString(hxrt.StringFromLiteral("first\r\nsecond"), nil), nil, nil)
 	var v any = any(lines.__hx_this.readLine())
 	hxrt.Println(v)

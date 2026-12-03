@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	read(func() hxrt.Anonymous {
 		hx_obj_1 := map[string]any{}
 		hx_obj_1["fileName"] = hxrt.StringFromLiteral("Main.hx")

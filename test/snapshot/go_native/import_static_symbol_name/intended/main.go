@@ -8,6 +8,7 @@ import (
 var Main_hxrt *string = hxrt.StringFromLiteral("runtime")
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	convert := hxrt.NamedFunction(Main_strings, "Main.strings")
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(Main_strings(hxrt.StringFromLiteral("x")), func() *string {
 		var hx_callable_1 *hxrt.Function[func(*string) *string] = convert

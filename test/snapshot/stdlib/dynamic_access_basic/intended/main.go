@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	var values any = hxrt.AnonymousFromMap(hx_obj_1)
 	Reflect_setField(values, hxrt.StringFromLiteral("left"), 2)

@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(NativeCollectionOps_eval())
 	hxrt.Println(v)
 	var v_1 any = any(NativeResultOps_eval())

@@ -24,6 +24,7 @@ func finishServer(server hxrt.Anonymous) {
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	successServer := startServer(hxrt.StringFromLiteral("consume"), 1)
 	success := run(successServer, hxrt.StringFromLiteral("payload"), 7, 2.0)
 	finishServer(successServer)

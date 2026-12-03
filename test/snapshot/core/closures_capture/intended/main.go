@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	factor := 3
 	mul := hxrt.NewFunction(func(v int) int {
 		return int((hxrt.Int32Wrap(v) * hxrt.Int32Wrap(factor)))

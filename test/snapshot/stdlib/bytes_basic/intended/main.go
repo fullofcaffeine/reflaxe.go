@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	bytes := haxe__io__Bytes_ofString(hxrt.StringFromLiteral("abc"), nil)
 	bytes.b[1] = 122
 	bytes.__hx_rawValid = false

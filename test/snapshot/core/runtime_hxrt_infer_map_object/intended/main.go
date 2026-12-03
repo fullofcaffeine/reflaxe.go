@@ -36,6 +36,7 @@ func (self *CollectionFeatureKey) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	key := New_CollectionFeatureKey()
 	values := New_haxe__ds__ObjectMap()
 	values.__hx_this.set(key, hxrt.StringFromLiteral("one"))

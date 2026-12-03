@@ -250,6 +250,7 @@ func evaluationOrder() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	anonymousReads()
 	builtAndTypedObjects()
 	nestedReads()

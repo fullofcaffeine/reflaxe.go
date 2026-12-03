@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	basic := New_haxe__Template(hxrt.StringFromLiteral("::name::"))
 	var v any = any(basic.__hx_this.execute(func() hxrt.Anonymous {
 		hx_obj_1 := map[string]any{}

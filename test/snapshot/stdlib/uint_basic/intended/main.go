@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	base := 3
 	scaled := int((hxrt.Int32Wrap(base) * hxrt.Int32Wrap(7)))
 	shifted := int(int32((uint32(hxrt.Int32Wrap(scaled)) >> uint(1))))

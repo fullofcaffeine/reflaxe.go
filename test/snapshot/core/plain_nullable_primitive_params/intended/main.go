@@ -30,6 +30,7 @@ func intBranch(value any) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(intBranch(4))
 	hxrt.Println(v)
 	var v_1 any = any(intBranch(nil))

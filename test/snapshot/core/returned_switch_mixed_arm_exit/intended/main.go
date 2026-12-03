@@ -92,6 +92,7 @@ func enumSubject(shape *Shape, flag bool) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(mixedArm(1, true))
 	hxrt.Println(v)
 	var v_1 any = any(mixedArm(1, false))

@@ -7,6 +7,7 @@ func id(value int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	i := 1
 	before := id(func() int {
 		hx_post_1 := i

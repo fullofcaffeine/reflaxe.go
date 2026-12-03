@@ -128,6 +128,7 @@ func call1(obj any, key *string, value any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	template := New_haxe__Template(hxrt.StringFromLiteral("::foreach items::::__current__::;::end::"))
 	var v any = any(template.__hx_this.execute(func() hxrt.Anonymous {
 		hx_obj_9 := map[string]any{}

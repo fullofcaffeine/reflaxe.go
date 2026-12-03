@@ -11,6 +11,7 @@ func halfReal(value float64) float64 {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var seven any = 7
 	fromDynamic := hxrt.DynamicToFloatSlot(seven)
 	var v any = any(hxrt.StringConcatAny(hxrt.StringFromLiteral("real from dynamic: "), halfReal(fromDynamic)))

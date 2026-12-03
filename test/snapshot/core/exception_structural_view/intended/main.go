@@ -52,6 +52,7 @@ func (self *LocalException) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	cause := New_haxe__Exception(hxrt.StringFromLiteral("root cause"), nil, nil)
 	source := New_LocalException(hxrt.StringFromLiteral("boom"), 7, cause)
 	var erased any = source

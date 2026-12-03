@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	doc := Xml_createDocument()
 	root := Xml_createElement(hxrt.StringFromLiteral("root"))
 	root.__hx_this.set(hxrt.StringFromLiteral("id"), hxrt.StringFromLiteral("r1"))

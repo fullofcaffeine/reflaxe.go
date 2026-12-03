@@ -52,6 +52,7 @@ func handle(v int) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	handle(0)
 	handle(1)
 	handle(2)

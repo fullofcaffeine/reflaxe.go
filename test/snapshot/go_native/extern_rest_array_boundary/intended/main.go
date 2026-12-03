@@ -8,6 +8,7 @@ import (
 var evaluations int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var record_number int
 	record_number = 7
 	var v any = any(hxrt.StdString(fmt.Sprintf(*hxrt.StdString(hxrt.StringFromLiteral("%d")), []any{3}...)))

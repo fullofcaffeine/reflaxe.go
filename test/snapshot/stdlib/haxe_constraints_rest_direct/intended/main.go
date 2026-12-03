@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var map_ haxe__IMap = New_haxe__ds__StringMap()
 	map_.setIMap(hxrt.StringFromLiteral("alpha"), 1)
 	var copied haxe__IMap = func(hx_value_1 any) haxe__IMap {

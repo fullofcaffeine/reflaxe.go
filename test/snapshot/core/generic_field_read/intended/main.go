@@ -73,6 +73,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	reference := New_Box(New_Leaf(7))
 	var v any = any(hx_recover_class_Leaf(reference.value).id)
 	hxrt.Println(v)

@@ -216,6 +216,7 @@ func forward(f any, i any, b any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var nf any = nil
 	var ni any = nil
 	var nb any = nil

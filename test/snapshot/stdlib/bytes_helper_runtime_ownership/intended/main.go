@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	parsed := haxe__io__Bytes_ofHex(hxrt.StringFromLiteral("0fDA"))
 	var v any = any(parsed.__hx_this.toHex())
 	hxrt.Println(v)

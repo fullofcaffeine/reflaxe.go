@@ -42,6 +42,7 @@ func (self *Box) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	bytes_local := New_Box(bytes.NewBufferString(*hxrt.StdString(hxrt.StringFromLiteral("abc"))))
 	if func(hx_value_1 any) *bytes.Buffer {
 		if hx_value_1 == nil {

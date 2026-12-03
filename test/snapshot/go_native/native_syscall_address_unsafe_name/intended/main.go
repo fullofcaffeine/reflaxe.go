@@ -8,6 +8,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	fromParameter := write(bytes.NewBufferString(*hxrt.StdString(hxrt.StringFromLiteral("parameter:ok\n"))).Bytes())
 	unsafe_local := 4
 	text := bytes.NewBufferString(*hxrt.StdString(hxrt.StringFromLiteral("local:ok\n"))).Bytes()

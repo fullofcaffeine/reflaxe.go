@@ -94,6 +94,7 @@ func hasFunction(pc uintptr) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	stdoutFd := os.Stdout.Fd()
 	fdNumber := int(stdoutFd)
 	check(sameValue(stdoutFd, os.Stdout.Fd()), hxrt.StringFromLiteral("parameter"))

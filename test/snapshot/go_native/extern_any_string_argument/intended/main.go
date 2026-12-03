@@ -18,6 +18,7 @@ func compile(source *string) *template.Template {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	kind := compile(hxrt.StringFromLiteral("{{printf \"%T|%v|%-6s|\" . . .}}{{if eq . \"42\"}}eq{{else}}ne{{end}}\n"))
 	plain := hxrt.StringFromLiteral("plain")
 	number := hxrt.StringFromLiteral("42")

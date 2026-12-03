@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var box_items *hxrt.Array
 	box_items = hxrt.NewArray(1, 2)
 	box_items.Push(3)

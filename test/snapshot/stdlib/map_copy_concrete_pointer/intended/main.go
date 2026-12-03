@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	names := New_haxe__ds__StringMap()
 	names.__hx_this.set(hxrt.StringFromLiteral("alpha"), 1)
 	copied := hx_recover_class_haxe__ds__StringMap(names.__hx_this.copy())

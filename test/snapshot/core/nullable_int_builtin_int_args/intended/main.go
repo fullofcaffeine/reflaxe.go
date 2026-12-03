@@ -52,6 +52,7 @@ func fromElements(codes *hxrt.Array, index int) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	text := hxrt.StringFromLiteral("abc")
 	copy_local := hxrt.StringFromLiteral("")
 	_g := 0

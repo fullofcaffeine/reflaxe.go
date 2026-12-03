@@ -50,6 +50,7 @@ func keep(value any) any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var count any = nil
 	count = 5
 	count = int(int32((hxrt.IntFromNullableAny(count) + 1)))

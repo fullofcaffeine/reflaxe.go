@@ -111,6 +111,7 @@ func looseText(l any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("param.plain="), nameToString(hxrt.StringFromLiteral("alpha"))), hxrt.StringFromLiteral(",")), nameKind(hxrt.StringFromLiteral("alpha"))), hxrt.StringFromLiteral(",")), nameKind(hxrt.StringFromLiteral("beta"))), hxrt.StringFromLiteral(",")), nameKind(hxrt.StringFromLiteral("zeta"))))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringFromLiteral("param.id="), idName(hxrt.StringFromLiteral("beta"))), hxrt.StringFromLiteral(",")), stringToName(hxrt.StringFromLiteral("gamma"))))

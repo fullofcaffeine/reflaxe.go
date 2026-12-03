@@ -161,6 +161,7 @@ func locals(string_local *string) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var box any = New_Box()
 	var v any = hxrt.DynamicAdd(Reflect_callMethod(box, Reflect_field(box, hxrt.StringFromLiteral("add")), hxrt.NewArray(1, 2)), Main_len(hxrt.StringFromLiteral("ab")))
 	hxrt.Println(v)

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.TryCatch(func() {
 		hxrt.TryCatch(func() {
 			hxrt.Throw(haxe__Exception_thrown(true))

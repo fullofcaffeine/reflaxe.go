@@ -94,6 +94,7 @@ func half(value float64) float64 {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	g := New_Gauge(1.5, 5)
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatAny(hxrt.StringFromLiteral("init="), g.amount), hxrt.StringFromLiteral(":")), (func(hx_value_4 any) float64 {
 		if hx_value_4 == nil {

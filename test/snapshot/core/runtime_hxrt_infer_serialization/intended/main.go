@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	encoded := haxe__Serializer_run(New_SerializationSnapshotChild(1, hxrt.StringFromLiteral("ok")))
 	decoded := hx_recover_class_SerializationSnapshotChild(haxe__Unserializer_run(encoded))
 	var v any = any((decoded.readBase() == 1))

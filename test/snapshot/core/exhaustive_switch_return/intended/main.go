@@ -242,6 +242,7 @@ func loopUntil(limit int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	log := hxrt.NewArray()
 	_g := 0
 	_g1 := hxrt.NewArray(Shape_Circle(11), Shape_Square(0), Shape_Square(3), Shape_Empty)

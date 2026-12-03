@@ -46,6 +46,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	leaf := New_Leaf()
 	copy_local := leaf
 	var v any = any(copy_local.ping())

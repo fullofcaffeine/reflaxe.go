@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ch := go__concurrency_newChan__int_95e97e5e(1)
 	empty := go__concurrency_tryRecv__int_95e97e5e(ch.__hx_native)
 	var v any = any(func(hx_value_1 any) bool {

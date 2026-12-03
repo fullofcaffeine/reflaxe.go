@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	result := func() *GoHTTPRequestResult {
 		hx_tuple_1, hx_tuple_2 := http.NewRequest(*hxrt.StdString(hxrt.StringFromLiteral("GET")), *hxrt.StdString(hxrt.StringFromLiteral("https://example.com")), nil)
 		return New_GoHTTPRequestResult(hx_tuple_1, func(err interface{ Error() string }) *go___Error {

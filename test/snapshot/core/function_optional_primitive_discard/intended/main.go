@@ -21,6 +21,7 @@ func invoke(callback *hxrt.Function[func(any)]) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	invoke(hx_recover_callable_d9d0d490(Main_make()))
 }
 

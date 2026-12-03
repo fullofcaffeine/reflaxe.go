@@ -50,6 +50,7 @@ func (self *Child) String() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := New_Child()
 	base := func(hx_value *Child) *haxe__Exception {
 		if hx_value == nil {

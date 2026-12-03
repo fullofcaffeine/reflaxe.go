@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	token := _Main__Token_Impl__make(hxrt.StringFromLiteral("exact bytes"))
 	var this1 *string
 	this1 = _Main__Token_Impl__make(hxrt.StringFromLiteral("nested"))

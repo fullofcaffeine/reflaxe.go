@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	rendered := hxrt.StdString(fmt.Sprint([]any{*hxrt.StdString(hxrt.StringFromLiteral("left")), 7, *hxrt.StdString(hxrt.StringFromLiteral("right"))}...))
 	if !hxrt.StringEqualStringPtr(rendered, hxrt.StringFromLiteral("left7right")) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("variadic extern arguments were not expanded as native values")))

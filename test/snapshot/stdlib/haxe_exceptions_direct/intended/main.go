@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	hx_obj_1["fileName"] = hxrt.StringFromLiteral("Main.hx")
 	hx_obj_1["lineNumber"] = 7

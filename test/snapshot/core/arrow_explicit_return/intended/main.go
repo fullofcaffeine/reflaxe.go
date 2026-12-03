@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	rows := hxrt.NewArray(func() hxrt.Anonymous {
 		hx_obj_1 := map[string]any{}
 		hx_obj_1["index"] = 0

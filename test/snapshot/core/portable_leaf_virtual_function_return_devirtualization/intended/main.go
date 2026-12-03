@@ -50,6 +50,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(Factory_makeLeaf().ping())
 	hxrt.Println(v)
 }

@@ -4,6 +4,7 @@ import "snapshot/hxrt"
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	server := New_sys__net__Socket()
 	server.__hx_this.bind(New_sys__net__Host(hxrt.StringFromLiteral("127.0.0.1")), 0)
 	server.__hx_this.listen(1)

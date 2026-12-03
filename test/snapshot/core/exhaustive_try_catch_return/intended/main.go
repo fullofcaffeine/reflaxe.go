@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if (!hxrt.StringEqualStringPtr(_GuardedTry__GuardedTry_Fields__readValue(true, false), hxrt.StringFromLiteral("")) || !hxrt.StringEqualStringPtr(_GuardedTry__GuardedTry_Fields__readValue(false, false), hxrt.StringFromLiteral("value"))) || !hxrt.StringEqualStringPtr(_GuardedTry__GuardedTry_Fields__readValue(false, true), hxrt.StringFromLiteral("fallback")) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("unexpected result")))
 	}

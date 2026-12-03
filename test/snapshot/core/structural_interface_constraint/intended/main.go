@@ -45,6 +45,7 @@ type HasNext interface {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := New_Cursor()
 	var nominal HasNext = source
 	narrow := func(hx_structural_source_1 HasNext) hxrt.Anonymous {

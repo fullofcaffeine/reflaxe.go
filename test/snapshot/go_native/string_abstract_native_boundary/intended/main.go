@@ -14,6 +14,7 @@ func keepNumber(value *json.Number) *json.Number {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if keepNumber(nil) != nil {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("native carrier null changed")))
 	}

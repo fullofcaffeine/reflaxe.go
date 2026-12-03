@@ -14,6 +14,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value any = hxrt.StringFromLiteral("value")
 	var target any = &hxrt__TypeClassValue{name: hxrt.StringFromLiteral("String")}
 	if !hx_is_of_type_token(value, target) {

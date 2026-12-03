@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	buffered := go__concurrency_newChan__int_95e97e5e(1)
 	var v any = any(go__concurrency_trySend__int_95e97e5e(buffered.__hx_native, 10))
 	hxrt.Println(v)

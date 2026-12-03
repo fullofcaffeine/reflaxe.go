@@ -46,6 +46,7 @@ func (self *C) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var erased any = New_C()
 	view := hx_structural_recover(hx_structural_recover(erased))
 	var v any = any(func(hx_value_1 any) int {

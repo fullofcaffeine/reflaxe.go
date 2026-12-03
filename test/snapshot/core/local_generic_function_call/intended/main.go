@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	report := hxrt.NewFunction(func(expected *hxrt.Array, value any) {
 		var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StdString(expected.Get(0)), hxrt.StringFromLiteral(":")), hxrt.StdString(value)))
 		hxrt.Println(v)

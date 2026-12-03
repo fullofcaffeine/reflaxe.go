@@ -30,6 +30,7 @@ func describe(value *MaybeFloat) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(describe(MaybeFloat_Some(nil)))
 	hxrt.Println(v)
 	var v_1 any = any(describe(MaybeFloat_Some(1.5)))

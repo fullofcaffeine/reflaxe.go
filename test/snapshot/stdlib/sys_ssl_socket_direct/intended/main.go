@@ -8,6 +8,7 @@ var KEY_PEM *string = hxrt.StringFromLiteral("-----BEGIN PRIVATE KEY-----\nMIIEv
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	cert := sys__ssl__Certificate_fromString(CERT_PEM)
 	key := sys__ssl__Key_readPEM(KEY_PEM, false, nil)
 	server := New_sys__ssl__Socket()

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var this1 *hxrt.AtomicIntCell
 	this1 = hxrt.AtomicIntNew(1)
 	count := this1

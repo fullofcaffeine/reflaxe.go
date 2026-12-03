@@ -48,6 +48,7 @@ func (self *Holder) HxClassName() string {
 var calls int = 0
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	s := hxrt.StringFromLiteral("abc")
 	var v any = any(func(hx_receiver_1 *string) *string {
 		if hx_receiver_1 == nil {

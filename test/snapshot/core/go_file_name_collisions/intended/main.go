@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(a_b__Util_name())
 	hxrt.Println(v)
 	var v_1 any = any(a__b__Util_name())

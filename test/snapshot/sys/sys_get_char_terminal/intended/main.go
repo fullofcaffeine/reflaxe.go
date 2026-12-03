@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	arguments := Sys_args()
 	echo := ((arguments.Len() > 0) && hxrt.StringEqualAny(arguments.Get(0), hxrt.StringFromLiteral("echo")))
 	hxrt.Print(any(hxrt.StringFromLiteral("ready|")))

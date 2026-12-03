@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	a := hxrt.StringFromLiteral("portable")
 	b := hxrt.StringFromLiteral("nullx")
 	c := true

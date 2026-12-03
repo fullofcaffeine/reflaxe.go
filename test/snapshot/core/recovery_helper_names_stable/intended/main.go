@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(Edited_run(New_Square(2), New_Circle(3), hxrt.NewFunction(func(text *string) int {
 		return hxrt.StringLengthStringPtr(text)
 	})))

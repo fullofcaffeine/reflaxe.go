@@ -19,6 +19,7 @@ func compare(left *string, right *string) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := hxrt.NewArray(hxrt.StringFromLiteral("beta"), hxrt.StringFromLiteral("alpha"), hxrt.StringFromLiteral("gamma"))
 	hxrt.ArraySort(values, func(hx_comparator_5 *hxrt.Function[func(*string, *string) int]) *hxrt.Function[func(any, any) int] {
 		return hxrt.AdaptFunction(hx_comparator_5, func(hx_cmp_left_3 any, hx_cmp_right_4 any) int {

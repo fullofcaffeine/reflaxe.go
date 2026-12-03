@@ -102,6 +102,7 @@ func (self *Child) HxClassName() string {
 var keys *haxe__ds__ObjectMap = New_haxe__ds__ObjectMap()
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := New_Child()
 	var v any = any(same(saved, child))
 	hxrt.Println(v)

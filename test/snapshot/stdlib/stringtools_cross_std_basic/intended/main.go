@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("trim="), StringTools_trim(hxrt.StringFromLiteral("  hi  "))))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("starts="), hxrt.StdString(StringTools_startsWith(hxrt.StringFromLiteral("hello"), hxrt.StringFromLiteral("he")))))

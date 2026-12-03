@@ -26,6 +26,7 @@ func hexAll(parts *hxrt.Array) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	s := haxe__io__Bytes_ofHex(hxrt.StringFromLiteral("61ff62")).__hx_this.toString()
 	var v any = any(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("bytes="), hex(s)), hxrt.StringFromLiteral(" length=")), hxrt.StringLengthStringPtr(s)))
 	hxrt.Println(v)

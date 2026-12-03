@@ -42,6 +42,7 @@ func flag(value bool) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	minInt := -2147483648
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("fraction="), all(2.5, 2)))
 	hxrt.Println(v)

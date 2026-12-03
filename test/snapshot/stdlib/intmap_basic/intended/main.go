@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	m := New_haxe__ds__IntMap()
 	m.__hx_this.set(1, hxrt.StringFromLiteral("one"))
 	m.__hx_this.set(2, hxrt.StringFromLiteral("two"))

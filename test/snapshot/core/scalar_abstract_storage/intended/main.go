@@ -48,6 +48,7 @@ func (self *Counter) HxClassName() string {
 var Counter_start int = 7
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	count := 5
 	plusOne := int((hxrt.Int32Wrap(count) + hxrt.Int32Wrap(1)))
 	low := int((hxrt.Int32Wrap(1) + hxrt.Int32Wrap(2)))

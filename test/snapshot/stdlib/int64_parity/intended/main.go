@@ -8,6 +8,7 @@ func emit(label *string, value *haxe___Int64_____Int64) {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	max_local := haxe__Int64Helper_parseString(hxrt.StringFromLiteral("9223372036854775807"))
 	min_local := haxe__Int64Helper_parseString(hxrt.StringFromLiteral("-9223372036854775808"))
 	var b_low int

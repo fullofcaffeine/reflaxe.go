@@ -94,6 +94,7 @@ func (self *DefaultedValueImpl) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var value DefaultedValue = New_DefaultedValueImpl()
 	var v any = any(value.get(nil))
 	hxrt.Println(v)

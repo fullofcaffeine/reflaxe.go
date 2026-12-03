@@ -56,6 +56,7 @@ func isBlocked(operation *hxrt.Function[func()]) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	host := New_sys__net__Host(hxrt.StringFromLiteral("127.0.0.1"))
 	server := New_sys__net__Socket()
 	client := New_sys__net__Socket()

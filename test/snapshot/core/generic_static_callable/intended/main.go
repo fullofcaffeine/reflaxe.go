@@ -19,6 +19,7 @@ func identity(value any) any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	typed := hx_recover_callable_408c8b7a(hxrt.NamedFunction(identity, "Main.identity"))
 	var v any = any(func() int {
 		var hx_callable_1 *hxrt.Function[func(int) int] = typed

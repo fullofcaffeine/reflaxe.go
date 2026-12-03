@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ch := go___Go_newChan(2)
 	ch.send(10)
 	ch.send(20)

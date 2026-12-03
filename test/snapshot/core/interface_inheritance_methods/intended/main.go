@@ -15,6 +15,7 @@ type LeftQuery interface {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	printQuery(New_QueryService())
 }
 

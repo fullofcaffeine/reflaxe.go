@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	path := hxrt.StringFromLiteral("runtime_hxrt_infer_file.bin")
 	sys__io__File_saveBytes(path, haxe__io__Bytes_ofHex(hxrt.StringFromLiteral("00ff80")))
 	output := sys__io__File_update(path, true)

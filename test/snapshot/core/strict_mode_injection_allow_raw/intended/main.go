@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	base := 1
 	_ = base
 	direct := func(hx_value_1 any) int {

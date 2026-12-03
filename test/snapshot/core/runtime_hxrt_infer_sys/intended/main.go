@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	cwd := hxrt.StdString(hxrt.SysGetCwd())
 	if hxrt.StringLengthStringPtr(cwd) == 0 {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("expected a current working directory")))

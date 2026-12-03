@@ -132,6 +132,7 @@ func call(callback *hxrt.Function[func(any) int], value any) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	original := hxrt.NewFunction(func(value *Base) int {
 		return value.n
 	})

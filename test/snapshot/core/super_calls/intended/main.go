@@ -98,6 +98,7 @@ func (self *Child) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	child := New_Child()
 	base := func(hx_value *Child) *Base {
 		if hx_value == nil {

@@ -46,6 +46,7 @@ func (self *Defaults) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	defaults := New_Defaults()
 	hx_callable_4 := func() *hxrt.Function[func(any) int] {
 		hx_receiver_1 := defaults

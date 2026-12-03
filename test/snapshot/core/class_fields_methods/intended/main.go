@@ -44,6 +44,7 @@ func (self *Counter) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	counter := New_Counter(5)
 	var v any = any(counter.value)
 	hxrt.Println(v)

@@ -30,6 +30,7 @@ func fail() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var error_local any = New_haxe__exceptions__NotImplementedException(nil, nil, func() hxrt.Anonymous {
 		hx_obj_2 := map[string]any{}
 		hx_obj_2["fileName"] = hxrt.StringFromLiteral("Main.hx")

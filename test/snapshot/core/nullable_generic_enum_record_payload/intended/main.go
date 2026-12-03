@@ -90,6 +90,7 @@ func describeInterface(outcome *Outcome) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if !hxrt.StringEqualStringPtr(describe(Outcome_Success(nil)), hxrt.StringFromLiteral("missing")) {
 		hxrt.Throw(haxe__Exception_thrown(hxrt.StringFromLiteral("null payload changed")))
 	}

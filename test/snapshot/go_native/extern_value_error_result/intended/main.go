@@ -7,6 +7,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ok := go__result_fromValueError(strconv.Atoi(*hxrt.StdString(hxrt.StringFromLiteral("42"))))
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("ok.isOk="), hxrt.StdString(func(hx_value_1 any) bool {
 		if hx_value_1 == nil {

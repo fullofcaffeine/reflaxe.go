@@ -72,6 +72,7 @@ func (self *Child) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var d any = New_Child()
 	var v any = any(hx_is_nominal_Base(d))
 	hxrt.Println(v)

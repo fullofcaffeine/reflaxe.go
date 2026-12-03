@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	d := Date_fromString(hxrt.StringFromLiteral("2024-02-03 04:05:06"))
 	var v any = any(d.__hx_this.getFullYear())
 	hxrt.Println(v)

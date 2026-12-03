@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	s := hxrt.StringFromLiteral("héllo")
 	var v any = any(hxrt.StringLength(s))
 	hxrt.Println(v)

@@ -8,6 +8,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	text := hxrt.StringFromLiteral("-9223372036854775808")
 	parsed := go__result_fromValueError(strconv.ParseInt(*hxrt.StdString(text), 10, 64))
 	if !go__result_isOk__int64_03d22364(parsed) {

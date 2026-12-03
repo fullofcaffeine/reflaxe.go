@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	request := New_sys__Http(hxrt.StringFromLiteral("data:text/plain,hello%20world"))
 	output := New__Main__DataOutput()
 	request.onStatus = hxrt.NewFunction(func(status int) {

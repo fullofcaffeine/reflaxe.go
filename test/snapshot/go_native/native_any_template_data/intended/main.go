@@ -23,6 +23,7 @@ func issue(id *string, title *string, priority int, labels *hxrt.Array) map[stri
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	parent := issue(hxrt.StringFromLiteral("bd-1"), hxrt.StringFromLiteral("Fix the parser"), 1, hxrt.NewArray(hxrt.StringFromLiteral("parser"), hxrt.StringFromLiteral("p1")))
 	dependency := map[string]any{}
 	dependency["IssueID"] = "bd-1"

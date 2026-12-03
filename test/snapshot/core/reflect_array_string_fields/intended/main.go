@@ -172,6 +172,7 @@ func lengthWrites() {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	reflectReads()
 	boundArrayMethods()
 	boundStringMethods()

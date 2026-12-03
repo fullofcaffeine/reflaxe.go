@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	a := New_Node(hxrt.StringFromLiteral("a"))
 	b := New_Node(hxrt.StringFromLiteral("a"))
 	c := New_Node(hxrt.StringFromLiteral("c"))

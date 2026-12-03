@@ -8,6 +8,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	point := &image.Point{}
 	point.X = 20
 	point.Y = 22

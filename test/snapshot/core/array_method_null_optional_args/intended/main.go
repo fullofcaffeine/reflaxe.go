@@ -44,6 +44,7 @@ func dynamicValue(value any) any {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	a := hxrt.NewArray(hxrt.StringFromLiteral("a"), hxrt.StringFromLiteral("b"), hxrt.StringFromLiteral("c"), hxrt.StringFromLiteral("a"), hxrt.StringFromLiteral("b"), hxrt.StringFromLiteral("c"))
 	ints := hxrt.NewArray(1, 2, 3, 1, 2, 3)
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("omitted="), hxrt.StringJoinAny(hxrt.NewArray(hxrt.StdString(func() int {

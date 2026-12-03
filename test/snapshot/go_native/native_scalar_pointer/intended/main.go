@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	original := 3
 	number := func(hx_native_pointer_value_1 int) *int {
 		return &hx_native_pointer_value_1

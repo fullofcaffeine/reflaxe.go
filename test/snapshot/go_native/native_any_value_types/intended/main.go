@@ -10,6 +10,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	created := func() *time.Time {
 		hx_extern_value_2 := func() *time.Time {
 			hx_extern_value_1 := time.Unix(1795608000, 0)

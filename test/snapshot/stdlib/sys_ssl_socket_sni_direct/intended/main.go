@@ -29,6 +29,7 @@ func connectAndPrint(server *sys__ssl__Socket, port int, hostname *string) {
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	defaultCert := sys__ssl__Certificate_fromString(DEFAULT_CERT_PEM)
 	defaultKey := sys__ssl__Key_readPEM(DEFAULT_KEY_PEM, false, nil)
 	sniCert := sys__ssl__Certificate_fromString(SNI_CERT_PEM)

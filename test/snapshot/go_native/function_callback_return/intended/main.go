@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	calls := 0
 	callback := func() *hxrt.Function[func()] {
 		hx_extern_method_1 := sync.OnceFunc(hxrt.FunctionNative(hxrt.NewFunction(func() {

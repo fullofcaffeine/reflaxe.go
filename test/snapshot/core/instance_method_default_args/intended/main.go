@@ -58,6 +58,7 @@ func (self *Greeter) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	greeter := New_Greeter()
 	var v any = any(greeter.greet(hxrt.StringFromLiteral("world"), hxrt.StringFromLiteral("!")))
 	hxrt.Println(v)

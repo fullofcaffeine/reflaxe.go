@@ -48,6 +48,7 @@ func integer(value any) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(integer(nil))
 	hxrt.Println(v)
 	var v_1 any = any(integer(0))

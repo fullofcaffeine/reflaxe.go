@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hxrt.TryCatch(func() {
 		New_haxe__ds__WeakMap()
 		hxrt.Println(any(hxrt.StringFromLiteral("constructed")))

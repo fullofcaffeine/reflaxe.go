@@ -4,6 +4,7 @@ import "snapshot/hxrt"
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	ran := false
 	var event *haxe__MainEvent = nil
 	event = haxe__MainLoop_add(hxrt.NewFunction(func() {

@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("startup.throws="), hxrt.StdString(throws(hxrt.NewFunction(func() {
 		New_sys__io__Process(hxrt.StringFromLiteral("__haxe_go_missing_process__"), hxrt.NewArray(), false)
 	})))))

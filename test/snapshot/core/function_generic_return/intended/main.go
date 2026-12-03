@@ -67,6 +67,7 @@ func (self *Holder) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	read := hx_recover_callable_e273723c(New_Holder(19).reader())
 	alias := read
 	var v any = any(func() int {

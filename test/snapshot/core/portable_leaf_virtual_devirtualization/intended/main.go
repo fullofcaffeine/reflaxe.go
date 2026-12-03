@@ -46,6 +46,7 @@ func (self *Leaf) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	leaf := New_Leaf()
 	var v any = any(leaf.ping())
 	hxrt.Println(v)

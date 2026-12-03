@@ -18,6 +18,7 @@ var Demo___rtti *string = hxrt.StringFromLiteral("<class path=\"Demo\" params=\"
 var Demo_value int = 1
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	fields := Type_getClassFields(&hxrt__TypeClassValue{name: hxrt.StringFromLiteral("Demo")})
 	var v any = any(hxrt.StringConcatAny(hxrt.StringFromLiteral("fields.len="), fields.Len()))
 	hxrt.Println(v)

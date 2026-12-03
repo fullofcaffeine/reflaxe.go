@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	hx_obj_1["count"] = nil
 	value := hxrt.AnonymousFromMap(hx_obj_1)

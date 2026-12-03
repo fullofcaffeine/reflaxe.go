@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	tree := New_haxe__ds__BalancedTree()
 	tree.__hx_this.set(2, hxrt.StringFromLiteral("two"))
 	tree.__hx_this.set(1, hxrt.StringFromLiteral("one"))

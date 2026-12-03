@@ -119,6 +119,7 @@ func collect(iterator hxrt.Anonymous) *string {
 var events *hxrt.Array = hxrt.NewArray()
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	note(hxrt.StringFromLiteral("generic:effect"))
 	generic := func(hx_structural_source_14 *SnapshotInlineGenericIterator) hxrt.Anonymous {
 		return hxrt.NewAnonymousView(hx_structural_source_14, func(name string) hxrt.AnonymousField {

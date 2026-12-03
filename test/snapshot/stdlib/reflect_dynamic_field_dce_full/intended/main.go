@@ -11,6 +11,7 @@ type hxrt__TypeEnumValue struct {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var parsed any = hxrt.JsonParse(hxrt.StringFromLiteral("{\"x\":-4500}"))
 	var v any = Reflect_field(parsed, hxrt.StringFromLiteral("x"))
 	hxrt.Println(v)

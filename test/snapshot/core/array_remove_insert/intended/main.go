@@ -17,6 +17,7 @@ func insertGeneric(first any, second any, pos int, value any) *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	duplicate := hxrt.NewArray(1, 2, 1)
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("remove.duplicate="), hxrt.StdString(func() bool {
 		var hx_remove_value_5 any = 1

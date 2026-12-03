@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	error_local := New_haxe__ValueException(hxrt.StringFromLiteral("boom"), nil, nil)
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("msg="), error_local.__hx_this.get_message()))
 	hxrt.Println(v)

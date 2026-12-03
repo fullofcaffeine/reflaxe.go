@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	x := 3.8
 	var v any = any(hxrt.MathFloorInt(x))
 	hxrt.Println(v)

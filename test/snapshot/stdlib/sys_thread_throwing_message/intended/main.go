@@ -53,6 +53,7 @@ func (self *BadMessage) String() string {
 
 func main() {
 	defer hxrt.ThreadWaitForAll()
+	defer hxrt.ReportUncaughtException()
 	sys__thread__Thread_create(hxrt.NewFunction(func() {
 		hxrt.Throw(haxe__Exception_thrown(New_BadMessage()))
 	}))

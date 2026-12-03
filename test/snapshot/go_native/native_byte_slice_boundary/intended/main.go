@@ -64,6 +64,7 @@ func keepInts(value []int) int {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	check(hxrt.StringEqualStringPtr(compactData(bytes.NewBufferString(*hxrt.StdString(hxrt.StringFromLiteral("{ \"ok\": true }"))).Bytes()), hxrt.StringFromLiteral("{\"ok\":true}")), hxrt.StringFromLiteral("typed []byte parameter"))
 	var absent []byte = nil
 	check(((absent == nil) && (bytes.Clone(absent) == nil)), hxrt.StringFromLiteral("nil byte slice"))

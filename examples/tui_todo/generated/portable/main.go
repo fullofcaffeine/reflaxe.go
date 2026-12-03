@@ -22,6 +22,7 @@ func hasArg(flag *string) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var runtime profile__TodoRuntime = profile__RuntimeFactory_create()
 	if hasArg(hxrt.StringFromLiteral("--scripted")) {
 		var v any = any(Harness_run(runtime))

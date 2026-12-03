@@ -295,6 +295,7 @@ func isNull(s *string) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	floatSlots(3)
 	floatSlots(2.5)
 	boolSlots(true)

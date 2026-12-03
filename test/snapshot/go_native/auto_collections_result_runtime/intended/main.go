@@ -139,6 +139,7 @@ func fallbackPath() *string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	var v any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("typed="), typedPath()))
 	hxrt.Println(v)
 	var v_1 any = any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("fallback="), fallbackPath()))

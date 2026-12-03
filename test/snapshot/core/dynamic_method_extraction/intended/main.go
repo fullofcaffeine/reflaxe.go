@@ -42,6 +42,7 @@ func (self *Main) HxClassName() string {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	source := New_Main()
 	view := func(hx_structural_source_1 *Main) hxrt.Anonymous {
 		return hxrt.NewAnonymousView(hx_structural_source_1, func(name string) hxrt.AnonymousField {

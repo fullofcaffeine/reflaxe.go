@@ -48,6 +48,7 @@ func hasArg(name *string) bool {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	if hasArg(hxrt.StringFromLiteral("--scripted")) {
 		var v any = any(Harness_run())
 		hxrt.Println(v)

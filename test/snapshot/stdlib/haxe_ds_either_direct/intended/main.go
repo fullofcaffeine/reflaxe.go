@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	left := haxe__ds__Either_Left(hxrt.StringFromLiteral("go"))
 	right := haxe__ds__Either_Right(7)
 	var hx_switch_1 any

@@ -29,6 +29,7 @@ func CollectionFeatureKey_Entry(value int) *CollectionFeatureKey {
 }
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	values := New_haxe__ds__EnumValueMap()
 	values.__hx_this.set(CollectionFeatureKey_Entry(1), hxrt.StringFromLiteral("one"))
 	func(hx_value_1 any) bool {

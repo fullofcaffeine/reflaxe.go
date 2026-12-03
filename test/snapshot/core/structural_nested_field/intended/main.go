@@ -3,6 +3,7 @@ package main
 import "snapshot/hxrt"
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	hx_obj_1 := map[string]any{}
 	hx_obj_2 := map[string]any{}
 	hx_obj_2["next"] = hxrt.NewFunction(func() int {

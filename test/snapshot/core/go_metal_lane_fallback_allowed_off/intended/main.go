@@ -6,6 +6,7 @@ import (
 )
 
 func main() {
+	defer hxrt.ReportUncaughtException()
 	ch := go___Go_newChan(0)
 	ch.send(hxrt.StringFromLiteral("lane"))
 	func() {
