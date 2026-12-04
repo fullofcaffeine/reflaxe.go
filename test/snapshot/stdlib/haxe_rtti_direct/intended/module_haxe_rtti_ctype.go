@@ -821,8 +821,8 @@ func haxe__rtti__CTypeTools_joinFunctionArguments(args *hxrt.Array) *string {
 }
 
 func haxe__rtti__CTypeTools_joinStringArray(parts *hxrt.Array, separator *string) *string {
-	var buf_b *string
-	buf_b = hxrt.StringFromLiteral("")
+	var buf_b *hxrt.StringBufCell
+	buf_b = hxrt.StringBufNew()
 	_g := 0
 	_g1 := parts.Len()
 	for _g < _g1 {
@@ -830,11 +830,11 @@ func haxe__rtti__CTypeTools_joinStringArray(parts *hxrt.Array, separator *string
 		_g = int(int32((_g + 1)))
 		i := hx_post_170
 		if i > 0 {
-			buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(separator))
+			hxrt.StringBufAdd(buf_b, hxrt.StdString(separator))
 		}
-		buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(parts.Get(i)))
+		hxrt.StringBufAdd(buf_b, hxrt.StdString(parts.Get(i)))
 	}
-	return buf_b
+	return hxrt.StdString(hxrt.StringBufToString(buf_b))
 }
 
 func haxe__rtti__CTypeTools_nameWithParams(name *string, params *hxrt.Array) *string {

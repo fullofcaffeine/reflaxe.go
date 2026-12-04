@@ -271,8 +271,8 @@ func (self *haxe__io__Bytes) toString() *string {
 }
 
 func (self *haxe__io__Bytes) toHex() *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	digits := hxrt.StringFromLiteral("0123456789abcdef")
 	_g := 0
 	_g1 := self.length
@@ -282,11 +282,11 @@ func (self *haxe__io__Bytes) toHex() *string {
 		index := hx_post_7
 		value := self.b[index]
 		c := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(digits, int((hxrt.Int32Wrap(value) >> uint(4)))))
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromCharCode(c))
+		hxrt.StringBufAddChar(out_b, c)
 		c_1 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(digits, int((hxrt.Int32Wrap(value) & hxrt.Int32Wrap(15)))))
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromCharCode(c_1))
+		hxrt.StringBufAddChar(out_b, c_1)
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *haxe__io__Bytes) getData() []int {

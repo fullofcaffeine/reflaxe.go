@@ -13,22 +13,22 @@ var DateTools_MONTH_NAMES *hxrt.Array = hxrt.NewArray(hxrt.StringFromLiteral("Ja
 var DateTools_MONTH_SHORT_NAMES *hxrt.Array = hxrt.NewArray(hxrt.StringFromLiteral("Jan"), hxrt.StringFromLiteral("Feb"), hxrt.StringFromLiteral("Mar"), hxrt.StringFromLiteral("Apr"), hxrt.StringFromLiteral("May"), hxrt.StringFromLiteral("Jun"), hxrt.StringFromLiteral("Jul"), hxrt.StringFromLiteral("Aug"), hxrt.StringFromLiteral("Sep"), hxrt.StringFromLiteral("Oct"), hxrt.StringFromLiteral("Nov"), hxrt.StringFromLiteral("Dec"))
 
 func DateTools___format(d *Date, f *string) *string {
-	var result_b *string
-	result_b = hxrt.StringFromLiteral("")
+	var result_b *hxrt.StringBufCell
+	result_b = hxrt.StringBufNew()
 	pos := 0
 	length := hxrt.StringLengthStringPtr(f)
 	for pos < length {
 		if hxrt.StringEqualStringPtr(hxrt.StringCharAtStringPtr(f, pos), hxrt.StringFromLiteral("%")) {
 			x := DateTools___format_get(d, hxrt.StringSubstrStringPtr(f, int((hxrt.Int32Wrap(pos)+hxrt.Int32Wrap(1))), 1, true))
-			result_b = hxrt.StringConcatStringPtr(result_b, hxrt.StdString(x))
+			hxrt.StringBufAdd(result_b, hxrt.StdString(x))
 			pos = int((hxrt.Int32Wrap(pos) + hxrt.Int32Wrap(2)))
 			continue
 		}
 		x_1 := hxrt.StringCharAtStringPtr(f, pos)
-		result_b = hxrt.StringConcatStringPtr(result_b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(result_b, hxrt.StdString(x_1))
 		pos = int(int32((pos + 1)))
 	}
-	return result_b
+	return hxrt.StdString(hxrt.StringBufToString(result_b))
 }
 
 func DateTools___format_get(d *Date, e *string) *string {

@@ -1941,8 +1941,8 @@ func (self *haxe__rtti__XmlParser) defplat() *hxrt.Array {
 }
 
 func (self *haxe__rtti__XmlParser) joinStringArray(values *hxrt.Array, separator *string) *string {
-	var buf_b *string
-	buf_b = hxrt.StringFromLiteral("")
+	var buf_b *hxrt.StringBufCell
+	buf_b = hxrt.StringBufNew()
 	_g := 0
 	_g1 := values.Len()
 	for _g < _g1 {
@@ -1950,11 +1950,11 @@ func (self *haxe__rtti__XmlParser) joinStringArray(values *hxrt.Array, separator
 		_g = int(int32((_g + 1)))
 		i := hx_post_376
 		if i > 0 {
-			buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(separator))
+			hxrt.StringBufAdd(buf_b, hxrt.StdString(separator))
 		}
-		buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(values.Get(i)))
+		hxrt.StringBufAdd(buf_b, hxrt.StdString(values.Get(i)))
 	}
-	return buf_b
+	return hxrt.StdString(hxrt.StringBufToString(buf_b))
 }
 
 func (self *haxe__rtti__XmlParser) splitString(value *string, separator *string) *hxrt.Array {
@@ -2079,8 +2079,8 @@ func (self *haxe__rtti__XmlParser) innerData(x *Xml) *string {
 }
 
 func (self *haxe__rtti__XmlParser) innerHTML(x *Xml) *string {
-	var buf_b *string
-	buf_b = hxrt.StringFromLiteral("")
+	var buf_b *hxrt.StringBufCell
+	buf_b = hxrt.StringBufNew()
 	var _g_current int
 	var _g_array *hxrt.Array
 	x.__hx_this.ensureElementType()
@@ -2092,9 +2092,9 @@ func (self *haxe__rtti__XmlParser) innerHTML(x *Xml) *string {
 		_g_current = int(int32((_g_current + 1)))
 		child := hx_recover_class_Xml(_g_array.Get(hx_post_386))
 		x_1 := child.__hx_this.toString()
-		buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(buf_b, hxrt.StdString(x_1))
 	}
-	return buf_b
+	return hxrt.StdString(hxrt.StringBufToString(buf_b))
 }
 
 func (self *haxe__rtti__XmlParser) parseIntString(value *string) int {

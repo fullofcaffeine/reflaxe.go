@@ -250,8 +250,8 @@
       "in_full_sweep": true,
       "in_strict_sweep": false,
       "module": "StringBuf",
-      "notes": "Covered by semantic-diff/runtime contracts in test/semantic_diff and documented in docs/feature-support-matrix.md.",
-      "owner": "unassigned",
+      "notes": "Covered by semantic-diff/runtime contracts in test/semantic_diff and documented in docs/feature-support-matrix.md. Canonical staged StringBuf keeps Std.string conversion, String.substr ranges for addSub, and String.fromCharCode results for addChar in Haxe source. Typed NativeStringBuf calls append to an amortized Go strings.Builder and count characters like String.length, so building a long string is linear. Evidence: stringbuf_full_api_contract, stdlib/stringbuf_amortized_buffer, and runtime/hxrt/string_buf_test.go; migration haxe_go-n4ck.",
+      "owner": "mixed",
       "portable_eligible": true,
       "status": "semantic-diff"
     },

@@ -172,9 +172,9 @@ func StringTools_ltrim(s *string) *string {
 
 func StringTools_replace(s *string, sub *string, by *string) *string {
 	if hxrt.StringLengthStringPtr(sub) == 0 {
-		var every_b *string
-		every_b = hxrt.StringFromLiteral("")
-		every_b = hxrt.StringConcatStringPtr(every_b, hxrt.StdString(by))
+		var every_b *hxrt.StringBufCell
+		every_b = hxrt.StringBufNew()
+		hxrt.StringBufAdd(every_b, hxrt.StdString(by))
 		_g := 0
 		_g1 := hxrt.StringLengthStringPtr(s)
 		for _g < _g1 {
@@ -182,25 +182,25 @@ func StringTools_replace(s *string, sub *string, by *string) *string {
 			_g = int(int32((_g + 1)))
 			index := hx_post_7
 			x := hxrt.StringSubstrStringPtr(s, index, 1, true)
-			every_b = hxrt.StringConcatStringPtr(every_b, hxrt.StdString(x))
-			every_b = hxrt.StringConcatStringPtr(every_b, hxrt.StdString(by))
+			hxrt.StringBufAdd(every_b, hxrt.StdString(x))
+			hxrt.StringBufAdd(every_b, hxrt.StdString(by))
 		}
-		return every_b
+		return hxrt.StdString(hxrt.StringBufToString(every_b))
 	}
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	index_1 := 0
 	for index_1 < hxrt.StringLengthStringPtr(s) {
 		if (int((hxrt.Int32Wrap(index_1) + hxrt.Int32Wrap(hxrt.StringLengthStringPtr(sub)))) <= hxrt.StringLengthStringPtr(s)) && hxrt.StringEqualStringPtr(hxrt.StringSubstrStringPtr(s, index_1, hxrt.StringLengthStringPtr(sub), true), sub) {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(by))
+			hxrt.StringBufAdd(out_b, hxrt.StdString(by))
 			index_1 = int((hxrt.Int32Wrap(index_1) + hxrt.Int32Wrap(hxrt.StringLengthStringPtr(sub))))
 		} else {
 			x_1 := hxrt.StringSubstrStringPtr(s, index_1, 1, true)
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_1))
+			hxrt.StringBufAdd(out_b, hxrt.StdString(x_1))
 			index_1 = int(int32((index_1 + 1)))
 		}
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func StringTools_rpad(s *string, c *string, l int) *string {
@@ -292,8 +292,8 @@ func StringTools_urlDecode(s *string) *string {
 
 func StringTools_urlEncode(s *string) *string {
 	bytes := haxe__io__Bytes_ofString(s, nil)
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	ascii := haxe__io__Bytes_alloc(1)
 	_g := 0
 	_g1 := bytes.length
@@ -307,18 +307,18 @@ func StringTools_urlEncode(s *string) *string {
 			ascii.b[0] = int((hxrt.Int32Wrap(b) & hxrt.Int32Wrap(255)))
 			ascii.__hx_rawValid = false
 			x := ascii.__hx_this.toString()
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+			hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 		} else {
 			if b == 32 {
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("%20"))
+				hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("%20"))
 			} else {
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("%"))
+				hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("%"))
 				x_1 := StringTools_hex(b, 2)
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_1))
+				hxrt.StringBufAdd(out_b, hxrt.StdString(x_1))
 			}
 		}
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func StringTools_utf16CodePointAt(s *string, index int) int {

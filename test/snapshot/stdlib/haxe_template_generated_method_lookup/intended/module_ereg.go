@@ -174,8 +174,8 @@ func (self *EReg) split(s *string) *hxrt.Array {
 }
 
 func (self *EReg) replace(s *string, by *string) *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	copyOffset := 0
 	searchStart := 0
 	for true {
@@ -186,9 +186,9 @@ func (self *EReg) replace(s *string, by *string) *string {
 		start := current.Indices[0]
 		end := current.Indices[1]
 		x := hxrt.StringSubstrStringPtr(s, copyOffset, int((hxrt.Int32Wrap(start) - hxrt.Int32Wrap(copyOffset))), true)
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 		x_1 := self.__hx_this.expandReplacement(by, s, current)
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x_1))
 		copyOffset = end
 		if !self.global {
 			break
@@ -203,25 +203,25 @@ func (self *EReg) replace(s *string, by *string) *string {
 		}
 	}
 	x_2 := hxrt.StringSubstrStringPtr(s, copyOffset, 0, false)
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_2))
-	return out_b
+	hxrt.StringBufAdd(out_b, hxrt.StdString(x_2))
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *EReg) map_(s *string, f *hxrt.Function[func(*EReg) *string]) *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	offset := 0
 	for offset < hxrt.StringLengthStringPtr(s) {
 		current := hxrt.RegexFind(self.handle, s, offset)
 		if current == nil {
 			x := hxrt.StringSubstrStringPtr(s, offset, 0, false)
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+			hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 			break
 		}
 		start := current.Indices[0]
 		end := current.Indices[1]
 		x_1 := hxrt.StringSubstrStringPtr(s, offset, int((hxrt.Int32Wrap(start) - hxrt.Int32Wrap(offset))), true)
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x_1))
 		self.lastSource = s
 		self.lastMatch = current
 		x_2 := func() *string {
@@ -229,10 +229,10 @@ func (self *EReg) map_(s *string, f *hxrt.Function[func(*EReg) *string]) *string
 			var hx_argument_9 *EReg = self
 			return hxrt.FunctionCall(hx_callable_8)(hx_argument_9)
 		}()
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_2))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x_2))
 		if start == end {
 			x_3 := hxrt.StringSubstrStringPtr(s, start, 1, true)
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_3))
+			hxrt.StringBufAdd(out_b, hxrt.StdString(x_3))
 			offset = int((hxrt.Int32Wrap(start) + hxrt.Int32Wrap(1)))
 		} else {
 			offset = end
@@ -240,12 +240,12 @@ func (self *EReg) map_(s *string, f *hxrt.Function[func(*EReg) *string]) *string
 		if !self.global {
 			if offset < hxrt.StringLengthStringPtr(s) {
 				x_4 := hxrt.StringSubstrStringPtr(s, offset, 0, false)
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_4))
+				hxrt.StringBufAdd(out_b, hxrt.StdString(x_4))
 			}
 			break
 		}
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *EReg) remember(source *string, match *hxrt.RegexMatch) {
@@ -261,15 +261,15 @@ func (self *EReg) requireMatch() *hxrt.RegexMatch {
 }
 
 func (self *EReg) expandReplacement(by *string, source *string, currentMatch *hxrt.RegexMatch) *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	index := 0
 	for index < hxrt.StringLengthStringPtr(by) {
 		current := hxrt.StringCharAtStringPtr(by, index)
 		if hxrt.StringEqualStringPtr(current, hxrt.StringFromLiteral("$")) && (int((hxrt.Int32Wrap(index) + hxrt.Int32Wrap(1))) < hxrt.StringLengthStringPtr(by)) {
 			next := hxrt.StringCharAtStringPtr(by, int((hxrt.Int32Wrap(index) + hxrt.Int32Wrap(1))))
 			if hxrt.StringEqualStringPtr(next, hxrt.StringFromLiteral("$")) {
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("$"))
+				hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("$"))
 				index = int((hxrt.Int32Wrap(index) + hxrt.Int32Wrap(2)))
 				continue
 			}
@@ -312,16 +312,16 @@ func (self *EReg) expandReplacement(by *string, source *string, currentMatch *hx
 				}
 				value := hx_if_11
 				if !hxrt.StringEqualStringPtr(value, nil) {
-					out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(value))
+					hxrt.StringBufAdd(out_b, hxrt.StdString(value))
 				}
 				index = int((hxrt.Int32Wrap(index) + hxrt.Int32Wrap(2)))
 				continue
 			}
 		}
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(current))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(current))
 		index = int(int32((index + 1)))
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *EReg) HxClassName() string {

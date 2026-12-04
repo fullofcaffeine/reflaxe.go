@@ -25,16 +25,16 @@ RELEASE_RUNNER_PATH = ROOT / "test" / "run-release-contracts.py"
 
 
 EXPECTED_INVENTORY = {
-    "canonicalOverrideSources": 109,
-    "ledgerEntries": 195,
+    "canonicalOverrideSources": 110,
+    "ledgerEntries": 198,
     "ownershipClasses": {
-        "hxrt_binding": 76,
+        "hxrt_binding": 78,
         "public_go_facade": 5,
         "staged_support": 5,
-        "upstream_std_override": 109,
+        "upstream_std_override": 110,
     },
-    "packagedArchiveMembers": 473,
-    "packagedManifestEntries": 472,
+    "packagedArchiveMembers": 476,
+    "packagedManifestEntries": 475,
     "trackedCrossHxFiles": 0,
 }
 

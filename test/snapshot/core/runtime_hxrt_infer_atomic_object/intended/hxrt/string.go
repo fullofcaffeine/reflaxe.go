@@ -931,3 +931,78 @@ func StringToLowerCase(value any) *string {
 func StringToUpperCase(value any) *string {
 	return StringToUpperCaseStringPtr(StdString(value))
 }
+
+// StringBufCell is the growable storage of the staged StringBuf
+// (std/go/_std/StringBuf.hx).
+//
+// What: It holds the exact bytes added so far and the number of characters
+// they form, which is the String.length of the content.
+// Why: The generic Haxe StringBuf stores a String and appends with `b += x`.
+// Each add then copied the whole content, so building a long string took
+// quadratic time (haxe_go-n4ck). A strings.Builder grows its byte slice by
+// doubling, so an add costs amortized constant time, and String() returns
+// the bytes without a copy. The builder never changes bytes it already
+// holds, so a String returned earlier stays valid while adds continue.
+// How: runes counts the characters of text[:counted]. After an add, the
+// character that starts at the last non-continuation byte may still be
+// incomplete; its bytes stay after counted until a later add completes it.
+// See countCompleteCharacters.
+type StringBufCell struct {
+	text    strings.Builder
+	runes   int
+	counted int
+}
+
+// StringBufNew returns empty StringBuf storage.
+func StringBufNew() *StringBufCell {
+	return &StringBufCell{}
+}
+
+// StringBufAdd appends a String; null appends "null", as `b += x` did.
+func StringBufAdd(cell *StringBufCell, value *string) {
+	cell.text.WriteString(stringValueOrNullToken(value))
+	cell.countCompleteCharacters()
+}
+
+// StringBufAddChar appends the character with the code point code. It writes
+// what String.fromCharCode(code) returns, so an invalid code point appends
+// U+FFFD as before.
+func StringBufAddChar(cell *StringBufCell, code int) {
+	cell.text.WriteRune(rune(code))
+	cell.countCompleteCharacters()
+}
+
+// StringBufLength returns the String.length of the content in characters.
+func StringBufLength(cell *StringBufCell) int {
+	return cell.runes + utf8.RuneCountInString(cell.text.String()[cell.counted:])
+}
+
+// StringBufToString returns the content without copying its bytes.
+func StringBufToString(cell *StringBufCell) *string {
+	return StringFromLiteral(cell.text.String())
+}
+
+// countCompleteCharacters moves counted past every character that later adds
+// cannot change, so StringBufLength reads at most three uncounted bytes.
+//
+// String.length counts characters the way utf8.RuneCountInString does: each
+// byte that does not start a valid UTF-8 sequence is one character. A later
+// byte can change that count only for a lead byte whose sequence runs past
+// the current end. Such a lead byte is the last non-continuation byte and
+// sits in the last three bytes. A non-continuation byte never continues an
+// earlier sequence, so the count of the bytes before it is final.
+func (cell *StringBufCell) countCompleteCharacters() {
+	pending := cell.text.String()[cell.counted:]
+	complete := len(pending)
+	for back := 1; back < utf8.UTFMax && back <= len(pending); back++ {
+		start := len(pending) - back
+		if utf8.RuneStart(pending[start]) {
+			if !utf8.FullRuneInString(pending[start:]) {
+				complete = start
+			}
+			break
+		}
+	}
+	cell.runes += utf8.RuneCountInString(pending[:complete])
+	cell.counted += complete
+}

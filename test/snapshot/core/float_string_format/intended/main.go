@@ -25,10 +25,10 @@ func main() {
 		value := hxrt.DynamicToFloatSlot(floats.Get(_g))
 		_g = int(int32((_g + 1)))
 		var dyn any = value
-		var buffer_b *string
-		buffer_b = hxrt.StringFromLiteral("")
-		buffer_b = hxrt.StringConcatStringPtr(buffer_b, hxrt.StdString(value))
-		var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StdString(value), hxrt.StringFromLiteral(" | ")), hxrt.StringConcatAny(hxrt.StringFromLiteral(""), value)), hxrt.StringFromLiteral(" | ")), hxrt.StringConcatAny(hxrt.StringFromLiteral(""), value)), hxrt.StringFromLiteral(" | ")), buffer_b), hxrt.StringFromLiteral(" | ")), hxrt.StdString(dyn)), hxrt.StringFromLiteral(" | ")), hxrt.StdString(hxrt.NewArray(value))), hxrt.StringFromLiteral(" | ")), hxrt.StdString(Holder_Hold(value))), hxrt.StringFromLiteral(" | ")), hxrt.StdString(func() hxrt.Anonymous {
+		var buffer_b *hxrt.StringBufCell
+		buffer_b = hxrt.StringBufNew()
+		hxrt.StringBufAdd(buffer_b, hxrt.StdString(value))
+		var v any = any(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StdString(value), hxrt.StringFromLiteral(" | ")), hxrt.StringConcatAny(hxrt.StringFromLiteral(""), value)), hxrt.StringFromLiteral(" | ")), hxrt.StringConcatAny(hxrt.StringFromLiteral(""), value)), hxrt.StringFromLiteral(" | ")), hxrt.StdString(hxrt.StringBufToString(buffer_b))), hxrt.StringFromLiteral(" | ")), hxrt.StdString(dyn)), hxrt.StringFromLiteral(" | ")), hxrt.StdString(hxrt.NewArray(value))), hxrt.StringFromLiteral(" | ")), hxrt.StdString(Holder_Hold(value))), hxrt.StringFromLiteral(" | ")), hxrt.StdString(func() hxrt.Anonymous {
 			hx_obj_1 := map[string]any{}
 			hx_obj_1["value"] = value
 			return hxrt.AnonymousFromMap(hx_obj_1)

@@ -44,13 +44,13 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 	switch _g {
 	case 0:
 		_this := self.output
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("<"))))
+		hxrt.StringBufAdd(_this.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("<"))))
 		if value.nodeType != Xml_Element {
 			hxrt.Throw(haxe__Exception_thrown(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("Bad node type, expected Element but found "), _Xml__XmlType_Impl__toString(value.nodeType))))
 		}
 		input := value.nodeName
 		_this_1 := self.output
-		_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StdString(input))
+		hxrt.StringBufAdd(_this_1.b, hxrt.StdString(input))
 		attribute := value.__hx_this.attributes()
 		for func() bool {
 			var hx_callable_1 *hxrt.Function[func() bool] = hx_recover_callable_cf6928b1(hxrt.AnonymousGet(attribute, "hasNext"))
@@ -61,19 +61,19 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 				return hxrt.FunctionCall(hx_callable_2)()
 			}()
 			_this_2 := self.output
-			_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StdString(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral(" "), attribute_1), hxrt.StringFromLiteral("=\""))))
+			hxrt.StringBufAdd(_this_2.b, hxrt.StdString(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral(" "), attribute_1), hxrt.StringFromLiteral("=\""))))
 			input_1 := StringTools_htmlEscape(value.__hx_this.get(attribute_1), true)
 			_this_3 := self.output
-			_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StdString(input_1))
+			hxrt.StringBufAdd(_this_3.b, hxrt.StdString(input_1))
 			_this_4 := self.output
-			_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StringFromLiteral("\""))
+			hxrt.StringBufAdd(_this_4.b, hxrt.StringFromLiteral("\""))
 		}
 		if self.__hx_this.hasChildren(value) {
 			_this_5 := self.output
-			_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hxrt.StringFromLiteral(">"))
+			hxrt.StringBufAdd(_this_5.b, hxrt.StringFromLiteral(">"))
 			if self.pretty {
 				_this_6 := self.output
-				_this_6.b = hxrt.StringConcatStringPtr(_this_6.b, hxrt.StringFromLiteral("\n"))
+				hxrt.StringBufAdd(_this_6.b, hxrt.StringFromLiteral("\n"))
 			}
 			var _g_current int
 			var _g_array *hxrt.Array
@@ -96,25 +96,25 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 				}())
 			}
 			_this_8 := self.output
-			_this_8.b = hxrt.StringConcatStringPtr(_this_8.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("</"))))
+			hxrt.StringBufAdd(_this_8.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("</"))))
 			if value.nodeType != Xml_Element {
 				hxrt.Throw(haxe__Exception_thrown(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("Bad node type, expected Element but found "), _Xml__XmlType_Impl__toString(value.nodeType))))
 			}
 			input_2 := value.nodeName
 			_this_9 := self.output
-			_this_9.b = hxrt.StringConcatStringPtr(_this_9.b, hxrt.StdString(input_2))
+			hxrt.StringBufAdd(_this_9.b, hxrt.StdString(input_2))
 			_this_10 := self.output
-			_this_10.b = hxrt.StringConcatStringPtr(_this_10.b, hxrt.StringFromLiteral(">"))
+			hxrt.StringBufAdd(_this_10.b, hxrt.StringFromLiteral(">"))
 			if self.pretty {
 				_this_11 := self.output
-				_this_11.b = hxrt.StringConcatStringPtr(_this_11.b, hxrt.StringFromLiteral("\n"))
+				hxrt.StringBufAdd(_this_11.b, hxrt.StringFromLiteral("\n"))
 			}
 		} else {
 			_this_12 := self.output
-			_this_12.b = hxrt.StringConcatStringPtr(_this_12.b, hxrt.StringFromLiteral("/>"))
+			hxrt.StringBufAdd(_this_12.b, hxrt.StringFromLiteral("/>"))
 			if self.pretty {
 				_this_13 := self.output
-				_this_13.b = hxrt.StringConcatStringPtr(_this_13.b, hxrt.StringFromLiteral("\n"))
+				hxrt.StringBufAdd(_this_13.b, hxrt.StringFromLiteral("\n"))
 			}
 		}
 	case 1:
@@ -125,26 +125,26 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 		if hxrt.StringLengthStringPtr(nodeValue) != 0 {
 			input_3 := hxrt.StringConcatStringPtr(tabs, StringTools_htmlEscape(nodeValue, nil))
 			_this_14 := self.output
-			_this_14.b = hxrt.StringConcatStringPtr(_this_14.b, hxrt.StdString(input_3))
+			hxrt.StringBufAdd(_this_14.b, hxrt.StdString(input_3))
 			if self.pretty {
 				_this_15 := self.output
-				_this_15.b = hxrt.StringConcatStringPtr(_this_15.b, hxrt.StringFromLiteral("\n"))
+				hxrt.StringBufAdd(_this_15.b, hxrt.StringFromLiteral("\n"))
 			}
 		}
 	case 2:
 		_this_16 := self.output
-		_this_16.b = hxrt.StringConcatStringPtr(_this_16.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("<![CDATA["))))
+		hxrt.StringBufAdd(_this_16.b, hxrt.StdString(hxrt.StringConcatStringPtr(tabs, hxrt.StringFromLiteral("<![CDATA["))))
 		if (value.nodeType == Xml_Document) || (value.nodeType == Xml_Element) {
 			hxrt.Throw(haxe__Exception_thrown(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("Bad node type, unexpected "), _Xml__XmlType_Impl__toString(value.nodeType))))
 		}
 		input_4 := value.nodeValue
 		_this_17 := self.output
-		_this_17.b = hxrt.StringConcatStringPtr(_this_17.b, hxrt.StdString(input_4))
+		hxrt.StringBufAdd(_this_17.b, hxrt.StdString(input_4))
 		_this_18 := self.output
-		_this_18.b = hxrt.StringConcatStringPtr(_this_18.b, hxrt.StringFromLiteral("]]>"))
+		hxrt.StringBufAdd(_this_18.b, hxrt.StringFromLiteral("]]>"))
 		if self.pretty {
 			_this_19 := self.output
-			_this_19.b = hxrt.StringConcatStringPtr(_this_19.b, hxrt.StringFromLiteral("\n"))
+			hxrt.StringBufAdd(_this_19.b, hxrt.StringFromLiteral("\n"))
 		}
 	case 3:
 		if (value.nodeType == Xml_Document) || (value.nodeType == Xml_Element) {
@@ -156,13 +156,13 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 		commentContent = StringTools_replace(commentContent, hxrt.StringFromLiteral("\t"), hxrt.StringFromLiteral(""))
 		commentContent = hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("<!--"), commentContent), hxrt.StringFromLiteral("-->"))
 		_this_20 := self.output
-		_this_20.b = hxrt.StringConcatStringPtr(_this_20.b, hxrt.StdString(tabs))
+		hxrt.StringBufAdd(_this_20.b, hxrt.StdString(tabs))
 		input_5 := StringTools_trim(commentContent)
 		_this_21 := self.output
-		_this_21.b = hxrt.StringConcatStringPtr(_this_21.b, hxrt.StdString(input_5))
+		hxrt.StringBufAdd(_this_21.b, hxrt.StdString(input_5))
 		if self.pretty {
 			_this_22 := self.output
-			_this_22.b = hxrt.StringConcatStringPtr(_this_22.b, hxrt.StringFromLiteral("\n"))
+			hxrt.StringBufAdd(_this_22.b, hxrt.StringFromLiteral("\n"))
 		}
 	case 4:
 		input_6 := hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("<!DOCTYPE "), func() *string {
@@ -172,10 +172,10 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 			return value.nodeValue
 		}()), hxrt.StringFromLiteral(">"))
 		_this_23 := self.output
-		_this_23.b = hxrt.StringConcatStringPtr(_this_23.b, hxrt.StdString(input_6))
+		hxrt.StringBufAdd(_this_23.b, hxrt.StdString(input_6))
 		if self.pretty {
 			_this_24 := self.output
-			_this_24.b = hxrt.StringConcatStringPtr(_this_24.b, hxrt.StringFromLiteral("\n"))
+			hxrt.StringBufAdd(_this_24.b, hxrt.StringFromLiteral("\n"))
 		}
 	case 5:
 		input_7 := hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("<?"), func() *string {
@@ -185,10 +185,10 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 			return value.nodeValue
 		}()), hxrt.StringFromLiteral("?>"))
 		_this_25 := self.output
-		_this_25.b = hxrt.StringConcatStringPtr(_this_25.b, hxrt.StdString(input_7))
+		hxrt.StringBufAdd(_this_25.b, hxrt.StdString(input_7))
 		if self.pretty {
 			_this_26 := self.output
-			_this_26.b = hxrt.StringConcatStringPtr(_this_26.b, hxrt.StringFromLiteral("\n"))
+			hxrt.StringBufAdd(_this_26.b, hxrt.StringFromLiteral("\n"))
 		}
 	case 6:
 		var _g_current_1 int
@@ -208,13 +208,13 @@ func (self *haxe__xml__Printer) writeNode(value *Xml, tabs *string) {
 
 func (self *haxe__xml__Printer) write(input *string) {
 	_this := self.output
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StdString(input))
+	hxrt.StringBufAdd(_this.b, hxrt.StdString(input))
 }
 
 func (self *haxe__xml__Printer) newline() {
 	if self.pretty {
 		_this := self.output
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("\n"))
+		hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("\n"))
 	}
 }
 
@@ -261,5 +261,6 @@ func haxe__xml__Printer_print(xml *Xml, pretty bool) *string {
 		return hx_value_7.(bool)
 	}(pretty))
 	printer.__hx_this.writeNode(xml, hxrt.StringFromLiteral(""))
-	return printer.output.b
+	_this := printer.output
+	return hxrt.StdString(hxrt.StringBufToString(_this.b))
 }

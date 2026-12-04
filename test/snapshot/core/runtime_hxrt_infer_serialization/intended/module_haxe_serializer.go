@@ -58,7 +58,8 @@ func hx_init_haxe__Serializer(self *haxe__Serializer) *haxe__Serializer {
 }
 
 func (self *haxe__Serializer) toString() *string {
-	return self.buf.b
+	_this := self.buf
+	return hxrt.StdString(hxrt.StringBufToString(_this.b))
 }
 
 func (self *haxe__Serializer) serializeString(value *string) {
@@ -70,9 +71,9 @@ func (self *haxe__Serializer) serializeString(value *string) {
 	}(self.shash.__hx_this.get(value))
 	if known != nil {
 		_this := self.buf
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("R"))
+		hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("R"))
 		_this_1 := self.buf
-		_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StdString(known.(int)))
+		hxrt.StringBufAdd(_this_1.b, hxrt.StdString(known.(int)))
 		return
 	}
 	self.shash.__hx_this.set(value, func() int {
@@ -81,15 +82,15 @@ func (self *haxe__Serializer) serializeString(value *string) {
 		return hx_post_2
 	}())
 	_this_2 := self.buf
-	_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StringFromLiteral("y"))
+	hxrt.StringBufAdd(_this_2.b, hxrt.StringFromLiteral("y"))
 	encoded := StringTools_urlEncode(value)
 	_this_3 := self.buf
 	x := hxrt.StringLengthStringPtr(encoded)
-	_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StdString(x))
+	hxrt.StringBufAdd(_this_3.b, hxrt.StdString(x))
 	_this_4 := self.buf
-	_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StringFromLiteral(":"))
+	hxrt.StringBufAdd(_this_4.b, hxrt.StringFromLiteral(":"))
 	_this_5 := self.buf
-	_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hxrt.StdString(encoded))
+	hxrt.StringBufAdd(_this_5.b, hxrt.StdString(encoded))
 }
 
 func (self *haxe__Serializer) serializeRef(value any) bool {
@@ -101,9 +102,9 @@ func (self *haxe__Serializer) serializeRef(value any) bool {
 		index := hx_post_3
 		if hxrt.HaxeEqual(self.cache.Get(index), value) {
 			_this := self.buf
-			_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("r"))
+			hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("r"))
 			_this_1 := self.buf
-			_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StdString(index))
+			hxrt.StringBufAdd(_this_1.b, hxrt.StdString(index))
 			return true
 		}
 	}
@@ -128,13 +129,13 @@ func (self *haxe__Serializer) serializeFields(value any) {
 		self.__hx_this.serialize(Reflect_field(value, field))
 	}
 	_this := self.buf
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("g"))
+	hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("g"))
 }
 
 func (self *haxe__Serializer) serializeArray(value *hxrt.Array) {
 	nullCount := 0
 	_this := self.buf
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("a"))
+	hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("a"))
 	_g := 0
 	for _g < value.Len() {
 		var item any = value.Get(_g)
@@ -145,13 +146,13 @@ func (self *haxe__Serializer) serializeArray(value *hxrt.Array) {
 		}
 		if nullCount == 1 {
 			_this_1 := self.buf
-			_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StringFromLiteral("n"))
+			hxrt.StringBufAdd(_this_1.b, hxrt.StringFromLiteral("n"))
 		} else {
 			if nullCount > 1 {
 				_this_2 := self.buf
-				_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StringFromLiteral("u"))
+				hxrt.StringBufAdd(_this_2.b, hxrt.StringFromLiteral("u"))
 				_this_3 := self.buf
-				_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StdString(nullCount))
+				hxrt.StringBufAdd(_this_3.b, hxrt.StdString(nullCount))
 			}
 		}
 		nullCount = 0
@@ -159,42 +160,42 @@ func (self *haxe__Serializer) serializeArray(value *hxrt.Array) {
 	}
 	if nullCount == 1 {
 		_this_4 := self.buf
-		_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StringFromLiteral("n"))
+		hxrt.StringBufAdd(_this_4.b, hxrt.StringFromLiteral("n"))
 	} else {
 		if nullCount > 1 {
 			_this_5 := self.buf
-			_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hxrt.StringFromLiteral("u"))
+			hxrt.StringBufAdd(_this_5.b, hxrt.StringFromLiteral("u"))
 			_this_6 := self.buf
-			_this_6.b = hxrt.StringConcatStringPtr(_this_6.b, hxrt.StdString(nullCount))
+			hxrt.StringBufAdd(_this_6.b, hxrt.StdString(nullCount))
 		}
 	}
 	_this_7 := self.buf
-	_this_7.b = hxrt.StringConcatStringPtr(_this_7.b, hxrt.StringFromLiteral("h"))
+	hxrt.StringBufAdd(_this_7.b, hxrt.StringFromLiteral("h"))
 }
 
 func (self *haxe__Serializer) flushNulls(count int) {
 	if count == 1 {
 		_this := self.buf
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("n"))
+		hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("n"))
 	} else {
 		if count > 1 {
 			_this_1 := self.buf
-			_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StringFromLiteral("u"))
+			hxrt.StringBufAdd(_this_1.b, hxrt.StringFromLiteral("u"))
 			_this_2 := self.buf
-			_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StdString(count))
+			hxrt.StringBufAdd(_this_2.b, hxrt.StdString(count))
 		}
 	}
 }
 
 func (self *haxe__Serializer) serializeBytes(value *haxe__io__Bytes) {
 	_this := self.buf
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("s"))
+	hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("s"))
 	_this_1 := self.buf
 	v := (float64(int((hxrt.Int32Wrap(value.length) * hxrt.Int32Wrap(8)))) / float64(6))
 	x := hxrt.MathCeilInt(v)
-	_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StdString(x))
+	hxrt.StringBufAdd(_this_1.b, hxrt.StdString(x))
 	_this_2 := self.buf
-	_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StringFromLiteral(":"))
+	hxrt.StringBufAdd(_this_2.b, hxrt.StringFromLiteral(":"))
 	index := 0
 	max_local := int((hxrt.Int32Wrap(value.length) - hxrt.Int32Wrap(2)))
 	for index < max_local {
@@ -212,16 +213,16 @@ func (self *haxe__Serializer) serializeBytes(value *haxe__io__Bytes) {
 		third := value.b[pos_2]
 		_this_3 := self.buf
 		c := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(first) >> uint(2)))))
-		_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StringFromCharCode(c))
+		hxrt.StringBufAddChar(_this_3.b, c)
 		_this_4 := self.buf
 		c_1 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(first) << uint(4)))) | hxrt.Int32Wrap(int((hxrt.Int32Wrap(second) >> uint(4))))))) & hxrt.Int32Wrap(63)))))
-		_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StringFromCharCode(c_1))
+		hxrt.StringBufAddChar(_this_4.b, c_1)
 		_this_5 := self.buf
 		c_2 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(second) << uint(2)))) | hxrt.Int32Wrap(int((hxrt.Int32Wrap(third) >> uint(6))))))) & hxrt.Int32Wrap(63)))))
-		_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hxrt.StringFromCharCode(c_2))
+		hxrt.StringBufAddChar(_this_5.b, c_2)
 		_this_6 := self.buf
 		c_3 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(third) & hxrt.Int32Wrap(63)))))
-		_this_6.b = hxrt.StringConcatStringPtr(_this_6.b, hxrt.StringFromCharCode(c_3))
+		hxrt.StringBufAddChar(_this_6.b, c_3)
 	}
 	if index == max_local {
 		hx_post_10 := index
@@ -234,13 +235,13 @@ func (self *haxe__Serializer) serializeBytes(value *haxe__io__Bytes) {
 		second_1 := value.b[pos_4]
 		_this_7 := self.buf
 		c_4 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(first_1) >> uint(2)))))
-		_this_7.b = hxrt.StringConcatStringPtr(_this_7.b, hxrt.StringFromCharCode(c_4))
+		hxrt.StringBufAddChar(_this_7.b, c_4)
 		_this_8 := self.buf
 		c_5 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(first_1) << uint(4)))) | hxrt.Int32Wrap(int((hxrt.Int32Wrap(second_1) >> uint(4))))))) & hxrt.Int32Wrap(63)))))
-		_this_8.b = hxrt.StringConcatStringPtr(_this_8.b, hxrt.StringFromCharCode(c_5))
+		hxrt.StringBufAddChar(_this_8.b, c_5)
 		_this_9 := self.buf
 		c_6 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(second_1) << uint(2)))) & hxrt.Int32Wrap(63)))))
-		_this_9.b = hxrt.StringConcatStringPtr(_this_9.b, hxrt.StringFromCharCode(c_6))
+		hxrt.StringBufAddChar(_this_9.b, c_6)
 	} else {
 		if index == int((hxrt.Int32Wrap(max_local) + hxrt.Int32Wrap(1))) {
 			hx_post_12 := index
@@ -249,10 +250,10 @@ func (self *haxe__Serializer) serializeBytes(value *haxe__io__Bytes) {
 			first_2 := value.b[pos_5]
 			_this_10 := self.buf
 			c_7 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(first_2) >> uint(2)))))
-			_this_10.b = hxrt.StringConcatStringPtr(_this_10.b, hxrt.StringFromCharCode(c_7))
+			hxrt.StringBufAddChar(_this_10.b, c_7)
 			_this_11 := self.buf
 			c_8 := hxrt.IntFromNullableAny(hxrt.StringCharCodeAtAnyStringPtr(haxe__Serializer_BASE64, int((hxrt.Int32Wrap(int((hxrt.Int32Wrap(first_2) << uint(4)))) & hxrt.Int32Wrap(63)))))
-			_this_11.b = hxrt.StringConcatStringPtr(_this_11.b, hxrt.StringFromCharCode(c_8))
+			hxrt.StringBufAddChar(_this_11.b, c_8)
 		}
 	}
 }
@@ -278,13 +279,13 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 	case *hxrt.StdString(hxrt.StringFromLiteral("Date")):
 		date := hx_recover_class_Date(value)
 		_this := self.buf
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("v"))
+		hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("v"))
 		_this_1 := self.buf
 		x := date.ms
-		_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StdString(x))
+		hxrt.StringBufAdd(_this_1.b, hxrt.StdString(x))
 	case *hxrt.StdString(hxrt.StringFromLiteral("haxe.ds.IntMap")):
 		_this_2 := self.buf
-		_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StringFromLiteral("q"))
+		hxrt.StringBufAdd(_this_2.b, hxrt.StringFromLiteral("q"))
 		map_ := hx_recover_class_haxe__ds__IntMap(value)
 		key := map_.__hx_this.keys()
 		for func() bool {
@@ -296,16 +297,16 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 				return hxrt.FunctionCall(hx_callable_16)()
 			}()
 			_this_3 := self.buf
-			_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StringFromLiteral(":"))
+			hxrt.StringBufAdd(_this_3.b, hxrt.StringFromLiteral(":"))
 			_this_4 := self.buf
-			_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StdString(key_1))
+			hxrt.StringBufAdd(_this_4.b, hxrt.StdString(key_1))
 			self.__hx_this.serialize(map_.__hx_this.get(key_1))
 		}
 		_this_5 := self.buf
-		_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hxrt.StringFromLiteral("h"))
+		hxrt.StringBufAdd(_this_5.b, hxrt.StringFromLiteral("h"))
 	case *hxrt.StdString(hxrt.StringFromLiteral("haxe.ds.List")):
 		_this_6 := self.buf
-		_this_6.b = hxrt.StringConcatStringPtr(_this_6.b, hxrt.StringFromLiteral("l"))
+		hxrt.StringBufAdd(_this_6.b, hxrt.StringFromLiteral("l"))
 		list := hx_recover_class_haxe__ds__List(value)
 		item := hx_recover_class_haxe__ds___List__GoListIterator(list.__hx_this.iterator())
 		for func(hx_value_17 any) bool {
@@ -319,10 +320,10 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 			self.__hx_this.serialize(item_1)
 		}
 		_this_7 := self.buf
-		_this_7.b = hxrt.StringConcatStringPtr(_this_7.b, hxrt.StringFromLiteral("h"))
+		hxrt.StringBufAdd(_this_7.b, hxrt.StringFromLiteral("h"))
 	case *hxrt.StdString(hxrt.StringFromLiteral("haxe.ds.ObjectMap")):
 		_this_8 := self.buf
-		_this_8.b = hxrt.StringConcatStringPtr(_this_8.b, hxrt.StringFromLiteral("M"))
+		hxrt.StringBufAdd(_this_8.b, hxrt.StringFromLiteral("M"))
 		map__1 := hx_recover_class_haxe__ds__ObjectMap(value)
 		key_2 := map__1.__hx_this.keys()
 		for func() bool {
@@ -337,10 +338,10 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 			self.__hx_this.serialize(map__1.__hx_this.get(key_3))
 		}
 		_this_9 := self.buf
-		_this_9.b = hxrt.StringConcatStringPtr(_this_9.b, hxrt.StringFromLiteral("h"))
+		hxrt.StringBufAdd(_this_9.b, hxrt.StringFromLiteral("h"))
 	case *hxrt.StdString(hxrt.StringFromLiteral("haxe.ds.StringMap")):
 		_this_10 := self.buf
-		_this_10.b = hxrt.StringConcatStringPtr(_this_10.b, hxrt.StringFromLiteral("b"))
+		hxrt.StringBufAdd(_this_10.b, hxrt.StringFromLiteral("b"))
 		map__2 := hx_recover_class_haxe__ds__StringMap(value)
 		key_4 := map__2.__hx_this.keys()
 		for func() bool {
@@ -355,7 +356,7 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 			self.__hx_this.serialize(map__2.__hx_this.get(key_5))
 		}
 		_this_11 := self.buf
-		_this_11.b = hxrt.StringConcatStringPtr(_this_11.b, hxrt.StringFromLiteral("h"))
+		hxrt.StringBufAdd(_this_11.b, hxrt.StringFromLiteral("h"))
 	case *hxrt.StdString(hxrt.StringFromLiteral("haxe.io.Bytes")):
 		self.__hx_this.serializeBytes(hx_recover_class_haxe__io__Bytes(value))
 	default:
@@ -366,7 +367,7 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 		var hook any = Reflect_field(value, hxrt.StringFromLiteral("hxSerialize"))
 		if !hxrt.AnyEqualsNull(hook) {
 			_this_12 := self.buf
-			_this_12.b = hxrt.StringConcatStringPtr(_this_12.b, hxrt.StringFromLiteral("C"))
+			hxrt.StringBufAdd(_this_12.b, hxrt.StringFromLiteral("C"))
 			self.__hx_this.serializeString(className)
 			if self.useCache {
 				hx_arr_24 := self.cache
@@ -374,10 +375,10 @@ func (self *haxe__Serializer) serializeClass(value any, declaration any) {
 			}
 			Reflect_callMethod(value, hook, hxrt.NewArray(self))
 			_this_13 := self.buf
-			_this_13.b = hxrt.StringConcatStringPtr(_this_13.b, hxrt.StringFromLiteral("g"))
+			hxrt.StringBufAdd(_this_13.b, hxrt.StringFromLiteral("g"))
 		} else {
 			_this_14 := self.buf
-			_this_14.b = hxrt.StringConcatStringPtr(_this_14.b, hxrt.StringFromLiteral("c"))
+			hxrt.StringBufAdd(_this_14.b, hxrt.StringFromLiteral("c"))
 			self.__hx_this.serializeString(className)
 			if self.useCache {
 				hx_arr_25 := self.cache
@@ -404,23 +405,23 @@ func (self *haxe__Serializer) serializeEnum(value any, declaration any) {
 		hx_if_27 = hxrt.StringFromLiteral("w")
 	}
 	x := hx_if_27
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StdString(x))
+	hxrt.StringBufAdd(_this.b, hxrt.StdString(x))
 	self.__hx_this.serializeString(Type_getEnumName(declaration))
 	if self.useEnumIndex {
 		_this_1 := self.buf
-		_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StringFromLiteral(":"))
+		hxrt.StringBufAdd(_this_1.b, hxrt.StringFromLiteral(":"))
 		_this_2 := self.buf
 		x_1 := Type_enumIndex(value)
-		_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(_this_2.b, hxrt.StdString(x_1))
 	} else {
 		self.__hx_this.serializeString(Type_enumConstructor(value))
 	}
 	_this_3 := self.buf
-	_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StringFromLiteral(":"))
+	hxrt.StringBufAdd(_this_3.b, hxrt.StringFromLiteral(":"))
 	parameters := Type_enumParameters(value)
 	_this_4 := self.buf
 	x_2 := parameters.Len()
-	_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StdString(x_2))
+	hxrt.StringBufAdd(_this_4.b, hxrt.StdString(x_2))
 	_g := 0
 	for _g < parameters.Len() {
 		var parameter any = parameters.Get(_g)
@@ -445,50 +446,54 @@ func (self *haxe__Serializer) serialize(value any) {
 	switch _g.tag {
 	case 0:
 		_this := self.buf
-		_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("n"))
+		hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("n"))
 	case 1:
 		integer := hxrt.IntFromNullableAny(value)
 		if integer == 0 {
 			_this_1 := self.buf
-			_this_1.b = hxrt.StringConcatStringPtr(_this_1.b, hxrt.StringFromLiteral("z"))
+			hxrt.StringBufAdd(_this_1.b, hxrt.StringFromLiteral("z"))
 		} else {
 			_this_2 := self.buf
-			_this_2.b = hxrt.StringConcatStringPtr(_this_2.b, hxrt.StringFromLiteral("i"))
+			hxrt.StringBufAdd(_this_2.b, hxrt.StringFromLiteral("i"))
 			_this_3 := self.buf
-			_this_3.b = hxrt.StringConcatStringPtr(_this_3.b, hxrt.StdString(integer))
+			hxrt.StringBufAdd(_this_3.b, hxrt.StdString(integer))
 		}
 	case 2:
 		number := hxrt.DynamicToFloatSlot(value)
 		if math.IsNaN(number) {
 			_this_4 := self.buf
-			_this_4.b = hxrt.StringConcatStringPtr(_this_4.b, hxrt.StringFromLiteral("k"))
+			hxrt.StringBufAdd(_this_4.b, hxrt.StringFromLiteral("k"))
 		} else {
 			if !(!math.IsInf(number, 0) && !math.IsNaN(number)) {
 				_this_5 := self.buf
-				var hx_if_29 *string
-				if number < 0 {
-					hx_if_29 = hxrt.StringFromLiteral("m")
-				} else {
-					hx_if_29 = hxrt.StringFromLiteral("p")
-				}
-				_this_5.b = hxrt.StringConcatStringPtr(_this_5.b, hx_if_29)
+				hxrt.StringBufAdd(_this_5.b, func() *string {
+					var hx_if_29 *string
+					if number < 0 {
+						hx_if_29 = hxrt.StringFromLiteral("m")
+					} else {
+						hx_if_29 = hxrt.StringFromLiteral("p")
+					}
+					return hx_if_29
+				}())
 			} else {
 				_this_6 := self.buf
-				_this_6.b = hxrt.StringConcatStringPtr(_this_6.b, hxrt.StringFromLiteral("d"))
+				hxrt.StringBufAdd(_this_6.b, hxrt.StringFromLiteral("d"))
 				_this_7 := self.buf
-				_this_7.b = hxrt.StringConcatStringPtr(_this_7.b, hxrt.StdString(number))
+				hxrt.StringBufAdd(_this_7.b, hxrt.StdString(number))
 			}
 		}
 	case 3:
 		boolean := hxrt.DynamicToBool(value)
 		_this_8 := self.buf
-		var hx_if_30 *string
-		if boolean {
-			hx_if_30 = hxrt.StringFromLiteral("t")
-		} else {
-			hx_if_30 = hxrt.StringFromLiteral("f")
-		}
-		_this_8.b = hxrt.StringConcatStringPtr(_this_8.b, hx_if_30)
+		hxrt.StringBufAdd(_this_8.b, func() *string {
+			var hx_if_30 *string
+			if boolean {
+				hx_if_30 = hxrt.StringFromLiteral("t")
+			} else {
+				hx_if_30 = hxrt.StringFromLiteral("f")
+			}
+			return hx_if_30
+		}())
 	case 4:
 		if func(hx_value any) bool {
 			switch hx_value.(type) {
@@ -499,7 +504,7 @@ func (self *haxe__Serializer) serialize(value any) {
 			}
 		}(value) {
 			_this_9 := self.buf
-			_this_9.b = hxrt.StringConcatStringPtr(_this_9.b, hxrt.StringFromLiteral("A"))
+			hxrt.StringBufAdd(_this_9.b, hxrt.StringFromLiteral("A"))
 			self.__hx_this.serializeString(Type_getClassName(value))
 		} else {
 			if func(hx_value any) bool {
@@ -511,14 +516,14 @@ func (self *haxe__Serializer) serialize(value any) {
 				}
 			}(value) {
 				_this_10 := self.buf
-				_this_10.b = hxrt.StringConcatStringPtr(_this_10.b, hxrt.StringFromLiteral("B"))
+				hxrt.StringBufAdd(_this_10.b, hxrt.StringFromLiteral("B"))
 				self.__hx_this.serializeString(Type_getEnumName(value))
 			} else {
 				if self.useCache && self.__hx_this.serializeRef(value) {
 					return
 				}
 				_this_11 := self.buf
-				_this_11.b = hxrt.StringConcatStringPtr(_this_11.b, hxrt.StringFromLiteral("o"))
+				hxrt.StringBufAdd(_this_11.b, hxrt.StringFromLiteral("o"))
 				self.__hx_this.serializeFields(value)
 			}
 		}
@@ -539,7 +544,7 @@ func (self *haxe__Serializer) serialize(value any) {
 
 func (self *haxe__Serializer) serializeException(value any) {
 	_this := self.buf
-	_this.b = hxrt.StringConcatStringPtr(_this.b, hxrt.StringFromLiteral("x"))
+	hxrt.StringBufAdd(_this.b, hxrt.StringFromLiteral("x"))
 	self.__hx_this.serialize(value)
 }
 

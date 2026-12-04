@@ -237,8 +237,8 @@ func haxe__io__Path_normalize(path *string) *string {
 		}
 	}
 	tmp := hxrt.StringJoinAny(target.Values(), slash)
-	var acc_b *string
-	acc_b = hxrt.StringFromLiteral("")
+	var acc_b *hxrt.StringBufCell
+	acc_b = hxrt.StringBufNew()
 	colon := false
 	slashes := false
 	var _g_s *string
@@ -269,25 +269,25 @@ func haxe__io__Path_normalize(path *string) *string {
 				i := c
 				colon = false
 				if slashes {
-					acc_b = hxrt.StringConcatStringPtr(acc_b, hxrt.StringFromLiteral("/"))
+					hxrt.StringBufAdd(acc_b, hxrt.StringFromLiteral("/"))
 					slashes = false
 				}
-				acc_b = hxrt.StringConcatStringPtr(acc_b, hxrt.StringFromCharCode(i))
+				hxrt.StringBufAddChar(acc_b, i)
 			}
 		case 58:
-			acc_b = hxrt.StringConcatStringPtr(acc_b, hxrt.StringFromLiteral(":"))
+			hxrt.StringBufAdd(acc_b, hxrt.StringFromLiteral(":"))
 			colon = true
 		default:
 			i_1 := c
 			colon = false
 			if slashes {
-				acc_b = hxrt.StringConcatStringPtr(acc_b, hxrt.StringFromLiteral("/"))
+				hxrt.StringBufAdd(acc_b, hxrt.StringFromLiteral("/"))
 				slashes = false
 			}
-			acc_b = hxrt.StringConcatStringPtr(acc_b, hxrt.StringFromCharCode(i_1))
+			hxrt.StringBufAddChar(acc_b, i_1)
 		}
 	}
-	return acc_b
+	return hxrt.StdString(hxrt.StringBufToString(acc_b))
 }
 
 func haxe__io__Path_removeTrailingSlashes(path *string) *string {

@@ -1,0 +1,11 @@
+negative pos <ef> [2] same=true
+negative pos len <cd> [2] same=true
+pos before start <ab> [2] same=true
+len past end <ef> [2] same=true
+pos past end len <> [0] same=true
+negative len <bcd> [3] same=true
+unicode negative pos <😀b> [2] same=true
+unicode len past end <bé> [2] same=true
+null😀yz
+290
+900001 900000 abéabé abé!

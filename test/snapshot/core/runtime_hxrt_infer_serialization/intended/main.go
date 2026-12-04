@@ -3783,12 +3783,12 @@ func hxrt__generated_field_set__StringBuf(value *StringBuf, key string, incoming
 	switch key {
 	case "b":
 		if incoming == nil {
-			var zero *string
+			var zero *hxrt.StringBufCell
 			value.b = zero
 			return true
 		}
 		switch typed := incoming.(type) {
-		case *string:
+		case *hxrt.StringBufCell:
 			value.b = typed
 			return true
 		default:

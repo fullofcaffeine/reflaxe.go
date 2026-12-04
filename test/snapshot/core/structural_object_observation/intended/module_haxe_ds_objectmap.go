@@ -171,9 +171,9 @@ func (self *haxe__ds__ObjectMap) copy() *haxe__ds__ObjectMap {
 }
 
 func (self *haxe__ds__ObjectMap) toString() *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("["))
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("["))
 	iterator := self.__hx_this.keys()
 	for func() bool {
 		var hx_callable_15 *hxrt.Function[func() bool] = hx_recover_callable_cf6928b1(hxrt.AnonymousGet(iterator, "hasNext"))
@@ -184,19 +184,19 @@ func (self *haxe__ds__ObjectMap) toString() *string {
 			return hxrt.FunctionCall(hx_callable_16)()
 		}()
 		x := hxrt.StdString(key)
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral(" => "))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x))
+		hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral(" => "))
 		x_1 := hxrt.StdString(self.__hx_this.get(key))
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x_1))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x_1))
 		if func() bool {
 			var hx_callable_17 *hxrt.Function[func() bool] = hx_recover_callable_cf6928b1(hxrt.AnonymousGet(iterator, "hasNext"))
 			return hxrt.FunctionCall(hx_callable_17)()
 		}() {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral(", "))
+			hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral(", "))
 		}
 	}
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("]"))
-	return out_b
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("]"))
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *haxe__ds__ObjectMap) clear() {

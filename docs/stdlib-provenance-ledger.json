@@ -20,6 +20,7 @@
     "migrationBeads": {
       "upstream_std_override": [
         "haxe_go-4de3",
+        "haxe_go-n4ck",
         "haxe_go-vfp.10.5.1",
         "haxe_go-vfp.5.3",
         "haxe_go-vfp.8.7.10",
@@ -48,6 +49,7 @@
         "haxe_go-vfp.8.7.15.6"
       ],
       "hxrt_binding": [
+        "haxe_go-n4ck",
         "haxe_go-vfp.10.5.1",
         "haxe_go-vfp.10.8.3",
         "haxe_go-vfp.10.8.4",
@@ -987,6 +989,15 @@
       "notes": "Go staged portable override for deprecated haxe.Utf8 helper ownership, keeping legacy UTF-8 buffer and encode/decode semantics out of GoCompiler while upstream lowerings remain incomplete."
     },
     {
+      "path": "std/go/_std/StringBuf.hx",
+      "provenanceKind": "repo_authored_override",
+      "ownershipClass": "upstream_std_override",
+      "destination": "std/go/_std/StringBuf.hx",
+      "migrationBead": "haxe_go-n4ck",
+      "compilerShimGroups": [],
+      "notes": "Canonical staged root StringBuf. The upstream class appends to a String with b += x, which copies the whole content on every add and makes building a long string quadratic on Go. Haxe source keeps Std.string conversion, String.substr ranges for addSub, and String.fromCharCode results for addChar; typed NativeStringBuf calls append to an amortized runtime buffer and count characters like String.length."
+    },
+    {
       "path": "std/go/_std/StringTools.hx",
       "provenanceKind": "repo_authored_override",
       "ownershipClass": "upstream_std_override",
@@ -1093,6 +1104,24 @@
       "migrationBead": "haxe_go-vfp.5.4",
       "compilerShimGroups": [],
       "notes": "Typed extern for representation-level runtime/hxrt/string.go operations used by staged string iterators and UnicodeString. It exposes only rune length, code-point lookup, and already-normalized slicing; Haxe source retains all library policy."
+    },
+    {
+      "path": "std/hxrt/string/NativeStringBuf.hx",
+      "provenanceKind": "repo_authored_override",
+      "ownershipClass": "hxrt_binding",
+      "destination": "std/hxrt/string/NativeStringBuf.hx",
+      "migrationBead": "haxe_go-n4ck",
+      "compilerShimGroups": [],
+      "notes": "Typed extern for the runtime/hxrt/string.go StringBuf storage: create, append an already converted String, append a code point, character length, and the content. Staged StringBuf retains Std.string conversion and substr range policy."
+    },
+    {
+      "path": "std/hxrt/string/StringBufHandle.hx",
+      "provenanceKind": "repo_authored_override",
+      "ownershipClass": "hxrt_binding",
+      "destination": "std/hxrt/string/StringBufHandle.hx",
+      "migrationBead": "haxe_go-n4ck",
+      "compilerShimGroups": [],
+      "notes": "Opaque typed extern carrier for one runtime/hxrt StringBufCell; staged StringBuf owns the public API."
     },
     {
       "path": "std/go/_std/haxe/iterators/HashMapKeyValueIterator.hx",

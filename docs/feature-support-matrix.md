@@ -96,6 +96,7 @@ Coverage is tracked in explicit tiers; a surface can appear in multiple tiers, a
 | `Array` + `IntIterator` core subset (`push`/`pop` statement-form, length/index access, array iteration, `0...N` range iteration) | `semantic-diff` | `array_string_intiterator_contract` |
 | `String` core subset (`length`, `charAt`, `charCodeAt` with null on out-of-range, `substring`, `fromCharCode`, `toLowerCase`, `toUpperCase`) | `semantic-diff` + `snapshot` | `array_string_intiterator_contract`, `string_charcodeat_bounds_contract`, `sys/socket_input_service_surface` |
 | `StringBuf` + `DateTools` (`add`/`addChar`/`addSub`, `DateTools.delta` with duration helpers, staged-std `DateTools.format` strftime subset plus `getMonthDays`/`parse`/`make`) | `semantic-diff` | `stringbuf_datetools_lambda_contract`, `datetools_cross_std_contract` |
+| Complete root `StringBuf` API (`length` in characters, `add` through `Std.string` with null printed as `null`, `addChar` beyond the Basic Multilingual Plane, `addSub` with an omitted or null length, `toString` followed by more adds) on a staged class whose adds append to an amortized Go `strings.Builder`, so building a long string takes linear time; `addSub` ranges outside the string, which the Haxe docs leave unspecified, follow `String.substr` | `semantic-diff` + `snapshot` | `stringbuf_full_api_contract`, `stdlib/stringbuf_amortized_buffer`, `runtime/hxrt/string_buf_test.go` |
 | Complete Haxe 4.3.7 `Lambda` API: `array`, `list`, `map`, `mapi`, `flatten`, `flatMap`, `has`, `exists`, `foreach`, `iter`, `filter`, `fold`, `foldi`, `count`, `empty`, `indexOf`, `find`, `findIndex`, and `concat`. Every input-taking helper accepts `Array<T>`, `haxe.ds.List<T>`, and a concrete manual `Iterable<T>` carrier; callbacks and generic/nullable results are restored to their typed Haxe contract. Existing function-value coverage includes `map` and `fold`. | `semantic-diff` | `lambda_full_api_contract`, `lambda_list_contract`, `lambda_generic_iterable_count_empty_contract`, `lambda_iter_array_list_contract`, `lambda_iter_generic_iterable_contract` |
 | `Lambda.flatten` / `Lambda.flatMap` nested-carrier boundary: nested arrays, staged lists, and concrete manual iterables are supported, as are callbacks returning concrete arrays or lists. Array-to-structural casts used to erase a nested array to `Iterable<Iterable<T>>`, or an array result to `Iterable<U>`, are rejected at the cast during Haxe compilation, including inside inlined calls. Source-retaining structural views of runtime arrays are not implemented; keep the concrete array carrier. This diagnostic is a limitation, not erased-iterable support. | `semantic-diff` + negative snapshot | `lambda_full_api_contract`, `negative/lambda_flatten_erased_nested`, `negative/lambda_flat_map_erased_result`, `negative/array_structural_cast` |
 | Core `Class`/`Enum`/`EnumValue` type-value subset | `semantic-diff` | `type_expr_contract` |
@@ -193,6 +194,7 @@ Coverage is tracked in explicit tiers; a surface can appear in multiple tiers, a
 - `test/semantic_diff/stringtools_math`
 - `test/semantic_diff/string_charcodeat_bounds_contract`
 - `test/semantic_diff/stringbuf_datetools_lambda_contract`
+- `test/semantic_diff/stringbuf_full_api_contract`
 - `test/semantic_diff/lambda_list_contract`
 - `test/semantic_diff/lambda_generic_iterable_count_empty_contract`
 - `test/semantic_diff/option_date_path`
@@ -298,6 +300,7 @@ Shim strategy and alternatives are documented in:
 - `stdlib/json_parse_stringify`
 - `stdlib/math_basic`
 - `stdlib/option_enum_basic`
+- `stdlib/stringbuf_amortized_buffer`
 - `stdlib/posinfos_basic`
 - `stdlib/posinfos_custom_params_smoke`
 - `stdlib/stringtools_basic`

@@ -166,8 +166,8 @@ func sortedMessages(count int) *string {
 			}(hx_cmp_right_13))
 		})
 	}(hx_recover_callable_4f8fe1be(hxrt.NamedFunction(Reflect_compare, "Reflect.compare"))))
-	var buf_b *string
-	buf_b = hxrt.StringFromLiteral("")
+	var buf_b *hxrt.StringBufCell
+	buf_b = hxrt.StringBufNew()
 	var _g_current int
 	var _g_array *hxrt.Array
 	_g_current = 0
@@ -188,11 +188,11 @@ func sortedMessages(count int) *string {
 		index := _g_key
 		value := _g_value
 		if index > 0 {
-			buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StringFromLiteral(","))
+			hxrt.StringBufAdd(buf_b, hxrt.StringFromLiteral(","))
 		}
-		buf_b = hxrt.StringConcatStringPtr(buf_b, hxrt.StdString(value))
+		hxrt.StringBufAdd(buf_b, hxrt.StdString(value))
 	}
-	return buf_b
+	return hxrt.StdString(hxrt.StringBufToString(buf_b))
 }
 
 func hxrt__generated_method_field(obj any, key string) any {

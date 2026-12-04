@@ -71,6 +71,14 @@ SOURCE_SPECIAL_DESTINATIONS = {
         "hxrt_binding",
         "std/hxrt/string/GoStringRuntime.hx",
     ),
+    "std/hxrt/string/NativeStringBuf.hx": (
+        "hxrt_binding",
+        "std/hxrt/string/NativeStringBuf.hx",
+    ),
+    "std/hxrt/string/StringBufHandle.hx": (
+        "hxrt_binding",
+        "std/hxrt/string/StringBufHandle.hx",
+    ),
     "std/hxrt/atomic/AtomicIntHandle.hx": (
         "hxrt_binding",
         "std/hxrt/atomic/AtomicIntHandle.hx",

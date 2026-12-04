@@ -7,7 +7,7 @@ type I_StringBuf interface {
 
 type StringBuf struct {
 	__hx_this I_StringBuf
-	b         *string
+	b         *hxrt.StringBufCell
 }
 
 func (self *StringBuf) HxFunctionReceiver() any {
@@ -29,7 +29,7 @@ func hx_alloc_StringBuf(owner any) *StringBuf {
 }
 
 func hx_init_StringBuf(self *StringBuf) *StringBuf {
-	self.b = hxrt.StringFromLiteral("")
+	self.b = hxrt.StringBufNew()
 	return self
 }
 

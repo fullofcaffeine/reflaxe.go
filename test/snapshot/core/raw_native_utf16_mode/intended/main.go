@@ -3,8 +3,8 @@ package main
 import "snapshot/hxrt"
 
 func bytesHex(value *haxe__io__Bytes) *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	_g := 0
 	_g1 := value.length
 	for _g < _g1 {
@@ -12,12 +12,12 @@ func bytesHex(value *haxe__io__Bytes) *string {
 		_g = int(int32((_g + 1)))
 		i := hx_post_1
 		if i > 0 {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral(","))
+			hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral(","))
 		}
 		x := value.b[i]
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func main() {

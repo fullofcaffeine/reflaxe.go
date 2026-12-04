@@ -63,28 +63,28 @@ func app__core__Incident_boolJson(value bool) *string {
 }
 
 func app__core__Incident_jsonEscape(value *string) *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
 	i := 0
 	for i < hxrt.StringLengthStringPtr(value) {
 		var code any = hxrt.StringCharCodeAtAnyStringPtr(value, i)
 		if code == 34 {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("\\\""))
+			hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("\\\""))
 		} else {
 			if code == 92 {
-				out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("\\\\"))
+				hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("\\\\"))
 			} else {
 				if code == 10 {
-					out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("\\n"))
+					hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("\\n"))
 				} else {
 					if code == 13 {
-						out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("\\r"))
+						hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("\\r"))
 					} else {
 						if code == 9 {
-							out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("\\t"))
+							hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("\\t"))
 						} else {
 							c := hxrt.IntFromNullableAny(code)
-							out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromCharCode(c))
+							hxrt.StringBufAddChar(out_b, c)
 						}
 					}
 				}
@@ -92,5 +92,5 @@ func app__core__Incident_jsonEscape(value *string) *string {
 		}
 		i = int(int32((i + 1)))
 	}
-	return out_b
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }

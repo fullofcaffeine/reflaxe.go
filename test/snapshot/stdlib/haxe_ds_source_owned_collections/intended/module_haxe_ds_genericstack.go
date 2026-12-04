@@ -99,22 +99,22 @@ func (self *haxe__ds__GenericStack) iterator() hxrt.Anonymous {
 }
 
 func (self *haxe__ds__GenericStack) toString() *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("{"))
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("{"))
 	current := self.head
 	firstItem := true
 	for current != nil {
 		if !firstItem {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral(","))
+			hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral(","))
 		}
 		x := hxrt.StdString(current.elt)
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 		firstItem = false
 		current = current.next
 	}
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("}"))
-	return out_b
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("}"))
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *haxe__ds__GenericStack) String() string {

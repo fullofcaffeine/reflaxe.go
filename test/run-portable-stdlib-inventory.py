@@ -116,6 +116,7 @@ OWNER_OVERRIDES = {
     "Date": "mixed",
     "DateTools": "staged_std",
     "Math": "mixed",
+    "StringBuf": "mixed",
     "StringTools": "staged_std",
     "UnicodeString": "staged_std",
     "haxe.SysTools": "staged_std",
@@ -181,6 +182,13 @@ UNSUPPORTED_EXPLICIT = {
 }
 
 MODULE_NOTES_OVERRIDES = {
+	"StringBuf": (
+		"Canonical staged StringBuf keeps Std.string conversion, String.substr ranges for addSub, and "
+		"String.fromCharCode results for addChar in Haxe source. Typed NativeStringBuf calls append to an "
+		"amortized Go strings.Builder and count characters like String.length, so building a long string is "
+		"linear. Evidence: stringbuf_full_api_contract, stdlib/stringbuf_amortized_buffer, and "
+		"runtime/hxrt/string_buf_test.go; migration haxe_go-n4ck."
+	),
 	"Std": (
 		"Canonical staged Std owns the complete Haxe 4.3.7 API, including parseInt/parseFloat scanning, overflow behavior, "
 		"aliases, downcast policy, truncation, and random guards. Typed bindings retain only native conversion/random facts; "

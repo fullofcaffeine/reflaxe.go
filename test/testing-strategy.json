@@ -208,8 +208,8 @@
   "portfolio": {
     "method": "Count stable behavior owners, not files, assertions, or CI minutes. Overlapping owners are not forced into a percentage.",
     "currentInventory": {
-      "snapshotOwners": 568,
-      "portableSemanticDiffOwners": 258,
+      "snapshotOwners": 569,
+      "portableSemanticDiffOwners": 259,
       "laneSemanticDiffOwners": 1,
       "exampleProfileOwners": 13,
       "strictStdlibModules": 55,

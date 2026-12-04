@@ -97,7 +97,7 @@ func (self *_Main__SnapConnection) quote(s *string) *string {
 
 func (self *_Main__SnapConnection) addValue(s *StringBuf, v any) {
 	x := hxrt.StdString(v)
-	s.b = hxrt.StringConcatStringPtr(s.b, hxrt.StdString(x))
+	hxrt.StringBufAdd(s.b, hxrt.StdString(x))
 }
 
 func (self *_Main__SnapConnection) lastInsertId() int {

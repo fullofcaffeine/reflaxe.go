@@ -77,20 +77,20 @@ func (self *app__core__IncidentStore) resolve(id int) *app__core__Incident {
 }
 
 func (self *app__core__IncidentStore) listJson() *string {
-	var out_b *string
-	out_b = hxrt.StringFromLiteral("")
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("["))
+	var out_b *hxrt.StringBufCell
+	out_b = hxrt.StringBufNew()
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("["))
 	i := 0
 	for i < self.incidents.Len() {
 		if i > 0 {
-			out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral(","))
+			hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral(","))
 		}
 		x := hx_recover_class_app__core__Incident(self.incidents.Get(i)).toJson()
-		out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StdString(x))
+		hxrt.StringBufAdd(out_b, hxrt.StdString(x))
 		i = int(int32((i + 1)))
 	}
-	out_b = hxrt.StringConcatStringPtr(out_b, hxrt.StringFromLiteral("]"))
-	return out_b
+	hxrt.StringBufAdd(out_b, hxrt.StringFromLiteral("]"))
+	return hxrt.StdString(hxrt.StringBufToString(out_b))
 }
 
 func (self *app__core__IncidentStore) metricsJson(serviceName *string, requests int) *string {
