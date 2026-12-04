@@ -1032,6 +1032,15 @@ class GoTypeMapper {
 		};
 	}
 
+	/** True only for one native Go value in an `any`, `go.NativeAny`, also through typedefs and `Null`. */
+	public static function isNativeAnyType(type:Type):Bool {
+		return switch (Context.follow(type)) {
+			case TAbstract(abstractRef, _): declarationPath(abstractRef) == "go.NativeAny";
+			case _:
+				false;
+		};
+	}
+
 	/** True only for the explicit native Go `map[string]any` boundary, `go.NativeAnyMap`. */
 	public static function isNativeAnyMapType(type:Type):Bool {
 		return switch (Context.follow(type)) {

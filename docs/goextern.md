@@ -259,16 +259,82 @@ Native pointer destinations:
   that replaces the map, for example with nil for JSON `null`, changes only the
   storage. Read the decoded map with `get()`.
 - Call `of` and `get` directly. Their method values, other element types, and
-  nullable scalar elements are not supported. The `...any` extern parameter
-  remains `haxe.Rest<Dynamic>` because that is the Go signature; this carrier
-  does not make the generator's broader typed-any boundaries complete.
+  nullable scalar elements are not supported.
+- Declare the `...any` parameter that receives the destinations as
+  `haxe.Rest<go.NativeAny>`, as the next part describes.
+
+Typed `...any` parameters:
+
+Go code passes SQL arguments and scan destinations through `...any`, as in
+`db.Exec(query, nil, title, int64(n))` and `rows.Scan(&count, &title)`. An
+extern parameter typed `haxe.Rest<Dynamic>` accepts any Haxe value, and each
+value keeps its Haxe form: a null String arrives as the text `"null"`, so a
+write cannot bind SQL `NULL`. Declare the parameter as
+`haxe.Rest<go.NativeAny>` instead. Each argument then converts through a
+`go.NativeAny` constructor, and Go receives the value that Go code passes:
+
+| Haxe argument | Go value |
+| --- | --- |
+| `NativeAny.nil()` | `nil` |
+| `String` | `string`; a null String is `"null"` |
+| `Int`, `Float`, `Bool` | `int`, `float64`, `bool` |
+| `go.NativeInt64` | the exact `int64` |
+| `go.NativePointer<Int>`, `<String>`, `<Bool>`, `<go.NativeAnyMap>` | the same `*int`, `*string`, `*bool` or `*map[string]any` |
+| `NativeAny.ofValue(t)` | the Go value of a precise extern value type, such as `time.Time` |
+| `go.NativeAnyMap`, `go.NativeSlice<go.NativeAny>`, `go.NativeStringSlice` | `map[string]any`, `[]any`, `[]string` |
+
+```haxe
+import go.NativeAny;
+import go.NativePointer;
+
+@:go.import("fmt")
+extern class NativeFmt {
+	// func Sprintf(format string, a ...any) string
+	@:go.name("Sprintf") static function sprintf(format:String, values:haxe.Rest<NativeAny>):String;
+
+	// func Sscan(str string, a ...any) (n int, err error)
+	@:go.name("Sscan") static function sscan(input:String, destinations:haxe.Rest<NativeAny>):Void;
+}
+
+static function bind(text:Null<String>):NativeAny {
+	return text == null ? NativeAny.nil() : text;  // Go nil, or a Go string
+}
+
+NativeFmt.sprintf("%T %T", bind(null), bind("open"));  // "<nil> string"
+final count = NativePointer.of(0);
+final word = NativePointer.of("");
+NativeFmt.sscan("42 answer", count, word);              // Go writes through *int and *string
+count.get();                                            // 42
+```
+
+- Use `NativeAny.nil()` for Go `nil`, such as SQL `NULL`. A null String is
+  the text `"null"`, as at every Go `string` parameter.
+- The generated Go passes one `[]any{...}` literal, in argument order, as
+  `fmt.Sscan(input, []any{count, word}...)`. A spread `...values` of an
+  `Array<go.NativeAny>` passes a copy of its values.
+- The compiler refuses three arguments that no constructor converts, because
+  Go would receive their Haxe form: a `Dynamic` value (a String in a `Dynamic`
+  is a `*string`), an `Any` value, and a value cast to `go.NativeAny` from
+  another type (`cast item` passes the Haxe class pointer). It also refuses a
+  spread of a `Dynamic` value, which failed only at run time before. Haxe
+  typing refuses every other type that has no constructor, such as
+  `haxe.Int64` or a Haxe class.
+- The check covers each argument expression written at the extern call. A
+  `Dynamic` value inside a conditional branch, or one that became a
+  `go.NativeAny` earlier, for example at a `go.NativeAny` parameter of a Haxe
+  function, still keeps its Haxe form; convert typed values instead.
+- `goextern` still generates `haxe.Rest<Dynamic>` for a Go `...any`
+  parameter. Write the precise extern yourself to use `go.NativeAny`.
+- Evidence: `test/snapshot/go_native/native_any_rest` and the
+  `test/snapshot/negative/native_any_rest_*` cases.
 
 Strings at `any` parameters:
 
 - A Haxe `String`, or a value of an abstract over `String`, passed to an
   imported extern parameter typed `Dynamic` or `Any` (Go `any`) arrives as a Go
   `string`, as it does through `...any`. A null String arrives as `"null"`, as
-  it does at a Go `string` parameter.
+  it does at a Go `string` parameter. For Go `nil`, type the parameter
+  `go.NativeAny` or `haxe.Rest<go.NativeAny>` and pass `NativeAny.nil()`.
 - The conversion follows the argument's static type. A string held in a
   `Dynamic` value, or inside an Array or anonymous object, keeps its Haxe
   carrier (`*string`). Build such data with `go.NativeAnyMap` instead.
@@ -300,7 +366,8 @@ template.execute(writer, data);  // extern parameter typed go.NativeAny
 
 - `set(key, value)` stores the key as a Go `string`. The value is a
   `go.NativeAny`, and its implicit casts store a Go `string`, `int`, `float64`,
-  `bool`, `map[string]any` (`NativeAnyMap`), `[]any`
+  `bool`, exact `int64` (`go.NativeInt64`), the pointer of a
+  `go.NativePointer<T>`, `map[string]any` (`NativeAnyMap`), `[]any`
   (`go.NativeSlice<go.NativeAny>`) or `[]string` (`go.NativeStringSlice`).
   `NativeAny.ofFloat(2)` stores `float64`, and `NativeAny.nil()` stores Go
   `nil`.

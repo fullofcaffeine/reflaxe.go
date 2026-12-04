@@ -1,0 +1,12 @@
+nil=<nil>(<nil>)
+bound-null=<nil>(<nil>)
+bound-text=string(open)
+null-string=string(null)
+string=string("title")
+int64=int64(9223372036854775807) int64(-9007199254740993)
+scalars=int float64 bool
+pointer-types=*int *string *bool
+pointer-writes=42 answer true
+order=1-2 calls=2
+empty=[]
+spread=<nil> string int
