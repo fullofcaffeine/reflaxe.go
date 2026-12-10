@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"unicode"
 	"unicode/utf8"
 )
@@ -508,7 +509,114 @@ func StringEqualStringPtr(left *string, right *string) bool {
 	return *left == *right
 }
 
+const (
+	stringIndexMinBytes   = 64
+	stringIndexCacheSlots = 8
+	stringIndexStride     = 64
+)
+
+// stringIndexEntry caches rune counts and checkpoint byte offsets for one
+// immutable Haxe *string carrier of at least stringIndexMinBytes bytes.
+//
+// Why: Haxe code commonly scans strings in a loop with `s.length`, `s.charAt(i)`,
+// and `s.charCodeAt(i)`. Walking UTF-8 runes from byte 0 on every call turns
+// a linear scan over an N-character string into O(N^2) (haxe_go-tc1h).
+// How: Haxe-generated Go treats *string values as immutable pointers (never
+// mutating *p in place), and retaining ptr pins its address in GC so a live
+// cache entry cannot collide with a reallocated *string. ASCII strings index
+// directly in O(1) without allocating an offsets slice; non-ASCII strings
+// store one byte offset every stringIndexStride runes so every lookup scans at
+// most stringIndexStride-1 runes.
+type stringIndexEntry struct {
+	ptr     *string
+	byteLen int
+	runeLen int
+	ascii   bool
+	offsets []int
+}
+
+var (
+	stringIndexCache [stringIndexCacheSlots]atomic.Pointer[stringIndexEntry]
+	stringIndexNext  atomic.Uint32
+)
+
+func lookupStringIndex(value *string) *stringIndexEntry {
+	if value == nil {
+		return nil
+	}
+	raw := *value
+	if len(raw) < stringIndexMinBytes {
+		return nil
+	}
+	for slot := 0; slot < stringIndexCacheSlots; slot++ {
+		if entry := stringIndexCache[slot].Load(); entry != nil && entry.ptr == value && entry.byteLen == len(raw) {
+			return entry
+		}
+	}
+	entry := buildStringIndex(value, raw)
+	slot := stringIndexNext.Add(1) & (stringIndexCacheSlots - 1)
+	stringIndexCache[slot].Store(entry)
+	return entry
+}
+
+func buildStringIndex(value *string, raw string) *stringIndexEntry {
+	ascii := true
+	for i := 0; i < len(raw); i++ {
+		if raw[i] >= utf8.RuneSelf {
+			ascii = false
+			break
+		}
+	}
+	if ascii {
+		return &stringIndexEntry{
+			ptr:     value,
+			byteLen: len(raw),
+			runeLen: len(raw),
+			ascii:   true,
+		}
+	}
+	offsets := make([]int, 0, len(raw)/stringIndexStride+1)
+	runeCount := 0
+	for byteIndex := range raw {
+		if runeCount&(stringIndexStride-1) == 0 {
+			offsets = append(offsets, byteIndex)
+		}
+		runeCount++
+	}
+	return &stringIndexEntry{
+		ptr:     value,
+		byteLen: len(raw),
+		runeLen: runeCount,
+		ascii:   false,
+		offsets: offsets,
+	}
+}
+
+func (entry *stringIndexEntry) byteOffsetForRune(raw string, target int) int {
+	if target <= 0 {
+		return 0
+	}
+	if target >= entry.runeLen {
+		return len(raw)
+	}
+	if entry.ascii {
+		return target
+	}
+	chunk := target / stringIndexStride
+	byteIndex := entry.offsets[chunk]
+	runeIndex := chunk * stringIndexStride
+	for runeIndex < target && byteIndex < len(raw) {
+		_, size := utf8.DecodeRuneInString(raw[byteIndex:])
+		byteIndex += size
+		runeIndex++
+	}
+	return byteIndex
+}
+
 func StringLengthStringPtr(value *string) int {
+	if entry := lookupStringIndex(value); entry != nil {
+		return entry.runeLen
+	}
 	return utf8.RuneCountInString(stringValueOrNullToken(value))
 }
 
@@ -539,6 +647,18 @@ func StringCharAtStringPtr(value *string, index int) *string {
 	if index < 0 {
 		return StringFromLiteral("")
 	}
+	if entry := lookupStringIndex(value); entry != nil {
+		if index >= entry.runeLen {
+			return StringFromLiteral("")
+		}
+		raw := *value
+		if entry.ascii {
+			return StringFromLiteral(raw[index : index+1])
+		}
+		byteIndex := entry.byteOffsetForRune(raw, index)
+		_, width := utf8.DecodeRuneInString(raw[byteIndex:])
+		return StringFromLiteral(raw[byteIndex : byteIndex+width])
+	}
 	raw := stringValueOrNullToken(value)
 	runeIndex := 0
 	for byteIndex, runeValue := range raw {
@@ -557,6 +677,18 @@ func StringCharCodeAtStringPtr(value *string, index int) int {
 	if index < 0 {
 		return -1
 	}
+	if entry := lookupStringIndex(value); entry != nil {
+		if index >= entry.runeLen {
+			return -1
+		}
+		raw := *value
+		if entry.ascii {
+			return int(raw[index])
+		}
+		byteIndex := entry.byteOffsetForRune(raw, index)
+		runeValue, _ := utf8.DecodeRuneInString(raw[byteIndex:])
+		return int(runeValue)
+	}
 	raw := stringValueOrNullToken(value)
 	runeIndex := 0
 	for _, runeValue := range raw {
@@ -572,6 +704,19 @@ func StringCharCodeAtStringPtr(value *string, index int) int {
 // to typed staged std code. Haxe owns bounds and range policy; this helper only
 // converts an already-normalized half-open code-point range into a string.
 func StringSliceCodePointsStringPtr(value *string, start int, end int) *string {
+	if entry := lookupStringIndex(value); entry != nil {
+		if start < 0 || start >= end || start >= entry.runeLen {
+			return StringFromLiteral("")
+		}
+		if end > entry.runeLen {
+			end = entry.runeLen
+		}
+		raw := *value
+		if entry.ascii {
+			return StringFromLiteral(raw[start:end])
+		}
+		return StringFromLiteral(raw[entry.byteOffsetForRune(raw, start):entry.byteOffsetForRune(raw, end)])
+	}
 	return StringFromLiteral(sliceStringByRuneRange(stringValueOrNullToken(value), start, end))
 }
 
@@ -584,6 +729,17 @@ func StringCharCodeAtAnyStringPtr(value *string, index int) any {
 }
 
 func StringSubstringStringPtr(value *string, start int, end int) *string {
+	if entry := lookupStringIndex(value); entry != nil {
+		clampedStart, clampedEnd := clampSubstringRange(start, end, entry.runeLen)
+		if clampedStart >= clampedEnd {
+			return StringFromLiteral("")
+		}
+		raw := *value
+		if entry.ascii {
+			return StringFromLiteral(raw[clampedStart:clampedEnd])
+		}
+		return StringFromLiteral(raw[entry.byteOffsetForRune(raw, clampedStart):entry.byteOffsetForRune(raw, clampedEnd)])
+	}
 	raw := stringValueOrNullToken(value)
 	total := utf8.RuneCountInString(raw)
 	clampedStart, clampedEnd := clampSubstringRange(start, end, total)
@@ -591,8 +747,14 @@ func StringSubstringStringPtr(value *string, start int, end int) *string {
 }
 
 func StringSubstrStringPtr(value *string, pos int, length int, hasLength bool) *string {
+	entry := lookupStringIndex(value)
 	raw := stringValueOrNullToken(value)
-	total := utf8.RuneCountInString(raw)
+	total := 0
+	if entry != nil {
+		total = entry.runeLen
+	} else {
+		total = utf8.RuneCountInString(raw)
+	}
 
 	start := pos
 	if start < 0 {
@@ -618,6 +780,15 @@ func StringSubstrStringPtr(value *string, pos int, length int, hasLength bool) *
 	}
 	if end < start {
 		end = start
+	}
+	if entry != nil {
+		if start >= end {
+			return StringFromLiteral("")
+		}
+		if entry.ascii {
+			return StringFromLiteral(raw[start:end])
+		}
+		return StringFromLiteral(raw[entry.byteOffsetForRune(raw, start):entry.byteOffsetForRune(raw, end)])
 	}
 	return StringFromLiteral(sliceStringByRuneRange(raw, start, end))
 }
