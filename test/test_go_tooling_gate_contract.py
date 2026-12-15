@@ -13,6 +13,7 @@ RUNTIME_FIXTURE = REPO_ROOT / "test" / "go_tooling" / "hxrt_gate_test.go"
 FLAGSHIP_FIXTURE = REPO_ROOT / "test" / "go_tooling" / "flagship_gate_test.go"
 THREAD_POOL_FIXTURE = REPO_ROOT / "test" / "go_tooling" / "thread_pool_gate_test.go"
 CHANNEL_FIXTURE = REPO_ROOT / "test" / "go_tooling" / "channel_gate_test.go"
+SELECT_DSL_FIXTURE = REPO_ROOT / "test" / "go_tooling" / "select_dsl_gate_test.go"
 POLICY_DOC = REPO_ROOT / "docs" / "go-tooling-gates.md"
 TOOLCHAIN_POLICY = REPO_ROOT / "docs" / "toolchain-policy.json"
 CI_HARNESS = REPO_ROOT / ".github" / "workflows" / "ci-harness.yml"
@@ -30,6 +31,7 @@ class GoToolingGateContractTest(unittest.TestCase):
         self.assertIn("runtime/hxrt", runner)
         self.assertIn("test/snapshot/stdlib/sys_thread_runtime_direct/intended", runner)
         self.assertIn("test/snapshot/go_native/channel_try_recv/intended", runner)
+        self.assertIn("test/snapshot/go_native/select_dsl_basic/intended", runner)
         for app in ("pulseforge", "fluxproxy"):
             for profile in ("portable", "metal"):
                 self.assertIn(f"examples/{app}/generated/{profile}", runner)
@@ -75,6 +77,10 @@ class GoToolingGateContractTest(unittest.TestCase):
         self.assertIn("send after close", channels)
         self.assertIn("double close", channels)
         self.assertIn("nil channel", channels)
+
+        select_dsl = SELECT_DSL_FIXTURE.read_text(encoding="utf-8")
+        self.assertIn("TestGoSelectDslMainNoRace", select_dsl)
+        self.assertIn("TestGoSelectDslConcurrentReturnAndDefault", select_dsl)
 
     def test_ci_matrix_blocks_release_and_always_uploads_reports(self) -> None:
         policy = json.loads(TOOLCHAIN_POLICY.read_text(encoding="utf-8"))

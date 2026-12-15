@@ -1,0 +1,1 @@
+go.Select.run allows at most one onDefault clause

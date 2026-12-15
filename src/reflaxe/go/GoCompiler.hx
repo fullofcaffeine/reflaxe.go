@@ -64,6 +64,7 @@ import reflaxe.go.ast.GoASTPrinter;
 import reflaxe.go.ast.GoASTTransformer;
 import reflaxe.go.ast.GoBinaryOperator;
 import reflaxe.go.ast.GoBuiltinType;
+import reflaxe.go.ast.GoChannelDirection;
 import reflaxe.go.ast.GoCompositeElement;
 import reflaxe.go.ast.GoImportPath;
 import reflaxe.go.ast.GoPackageName;
@@ -5226,6 +5227,10 @@ class GoCompiler {
 		still receive the enclosing function's required Go zero return.
 	**/
 	function lowerBlock(exprs:Array<TypedExpr>):Array<GoStmt> {
+		var goSelectStmts = tryLowerGoSelectBlock(exprs);
+		if (goSelectStmts != null) {
+			return goSelectStmts;
+		}
 		pushLocalScope();
 		var out = new Array<GoStmt>();
 		var appliedNonNullFacts = new Map<Int, Null<String>>();
@@ -5248,6 +5253,335 @@ class GoCompiler {
 		restoreBlockNonNullPrimitiveFacts(appliedNonNullFacts);
 		popLocalScope();
 		return out;
+	}
+
+	/**
+		What: Lowers a `go.Select.run(...)` macro-expanded marker block directly into
+		a structured `GoStmt.GoSelect` statement.
+
+		Why: Go `select` needs real native channel send/receive/comma-ok/default
+		clauses with unbiased runtime selection and blocking waits, without raw
+		`__go__` injection or `reflect.Select` fallback.
+
+		How: Recognizes the `__selectBegin()` .. `__selectEnd()` marker block emitted
+		by `GoSelectMacro`, lowers the single-evaluation prefix bindings in source
+		order, extracts nil-safe typed native Go channels (`chan T` when specialized,
+		`chan any` otherwise), and builds `GoStmt.GoSelect` with `switchDepth++` so
+		Haxe `break` inside an arm continues to target any enclosing Haxe loop.
+	**/
+	function tryLowerGoSelectBlock(exprs:Array<TypedExpr>):Null<Array<GoStmt>> {
+		if (exprs.length < 2) {
+			return null;
+		}
+		if (!isSelectIntrinsicExpr(exprs[0], "__selectBegin")) {
+			return null;
+		}
+
+		var endIndex = isSelectIntrinsicExpr(exprs[exprs.length - 1], "__selectEnd") ? (exprs.length - 1) : exprs.length;
+		if (endIndex < 2) {
+			return null;
+		}
+
+		pushLocalScope();
+		var out = new Array<GoStmt>();
+		var chainIndex = endIndex - 1;
+		for (index in 1...chainIndex) {
+			out = out.concat(lowerToStatements(exprs[index]));
+		}
+
+		var rawArms = new Array<{cond:TypedExpr, bodyStmts:Array<TypedExpr>, pos:Position}>();
+		var cursor:Null<TypedExpr> = exprs[chainIndex];
+		while (cursor != null) {
+			var unwrapped = unwrapSelectTransparent(cursor);
+			switch (unwrapped.expr) {
+				case TIf(cond, thenExpr, elseExpr):
+					rawArms.push({cond: unwrapSelectTransparent(cond), bodyStmts: selectBlockStatements(thenExpr), pos: thenExpr.pos});
+					cursor = elseExpr;
+				case _:
+					var tailStmts = selectBlockStatements(unwrapped);
+					if (tailStmts.length > 0 && extractSelectIntrinsicCall(tailStmts[0]) != null) {
+						rawArms.push({cond: unwrapSelectTransparent(tailStmts[0]), bodyStmts: tailStmts.slice(1), pos: unwrapped.pos});
+					} else {
+						Context.fatalError("Malformed go.Select.run expansion: expected select clause chain", unwrapped.pos);
+					}
+					cursor = null;
+			}
+		}
+
+		var selectCases = new Array<GoSelectCase>();
+		for (arm in rawArms) {
+			var armCall = extractSelectIntrinsicCall(arm.cond);
+			if (armCall == null) {
+				Context.fatalError("Malformed go.Select.run expansion: expected __SelectIntrinsics arm marker", arm.cond.pos);
+				continue;
+			}
+			var armExprs = arm.bodyStmts;
+			switch (armCall.name) {
+				case "__armDefault":
+					var defaultBody = lowerSelectArmBody(armExprs);
+					selectCases.push({
+						clause: GoSelectClause.GoSelectDefault,
+						body: defaultBody
+					});
+				case "__armRecvDiscard":
+					var chExpr = armCall.args[0];
+					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
+					var discardBody = lowerSelectArmBody(armExprs);
+					selectCases.push({
+						clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName))),
+						body: discardBody
+					});
+				case "__armSend":
+					var chExpr = armCall.args[0];
+					var valExpr = armCall.args[1];
+					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
+					var loweredVal = if (handle.specialized && handle.elemType != null) {
+						var expected = lowerReturnedExprWithExpectedType(valExpr, handle.elemType);
+						out = out.concat(expected.prefix);
+						expected.expr;
+					} else {
+						lowerExpr(valExpr).expr;
+					};
+					if (handle.specialized && handle.elemGoType != "any" && exprBackedByAny(valExpr)) {
+						loweredVal = GoExpr.GoTypeAssert(loweredVal, GoType.parse(handle.elemGoType));
+					}
+					var sendBody = lowerSelectArmBody(armExprs);
+					selectCases.push({
+						clause: GoSelectClause.GoSelectSend(GoExpr.GoIdent(handle.varName), loweredVal),
+						body: sendBody
+					});
+				case "__armRecv":
+					var chExpr = armCall.args[0];
+					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
+					if (armExprs.length == 0) {
+						Context.fatalError("Malformed go.Select recv arm: missing value binding", arm.pos);
+					}
+					var valVar = extractSelectBindingVar(armExprs[0], "__recvValue");
+					pushLocalScope();
+					var valName = localVarName(valVar);
+					var valGoType = valueStorageGoType(valVar.t);
+					var userStmts = lowerSelectArmBody(armExprs.slice(1));
+					popLocalScope();
+					if (handle.specialized && valGoType == handle.elemGoType) {
+						var body = [GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))].concat(userStmts);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(valName), GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							body: body
+						});
+					} else {
+						var rawName = freshTempName("hx_sel_raw");
+						var prefix = lowerSelectBindFromRaw(rawName, null, valName, valVar.t, valGoType, handle.specialized);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(rawName), GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							body: prefix.concat(userStmts)
+						});
+					}
+				case "__armRecvOk":
+					var chExpr = armCall.args[0];
+					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
+					if (armExprs.length < 2) {
+						Context.fatalError("Malformed go.Select recvOk arm: missing value/ok bindings", arm.pos);
+					}
+					var valVar = extractSelectBindingVar(armExprs[0], "__recvValue");
+					var okVar = extractSelectBindingVar(armExprs[1], "__recvOkFlag");
+					var discardVal = StringTools.startsWith(valVar.name, "__hx_sel_discard_val_");
+					var discardOk = StringTools.startsWith(okVar.name, "__hx_sel_discard_ok_");
+					pushLocalScope();
+					var valName = localVarName(valVar);
+					var okName = localVarName(okVar);
+					var valGoType = valueStorageGoType(valVar.t);
+					var userStmts = lowerSelectArmBody(armExprs.slice(2));
+					popLocalScope();
+					if (discardVal && discardOk) {
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName))),
+							body: userStmts
+						});
+					} else if (discardVal) {
+						var body = [GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName))].concat(userStmts);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName),
+								GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							body: body
+						});
+					} else if (handle.specialized && valGoType == handle.elemGoType) {
+						var okTarget = discardOk ? GoExpr.GoIdent("_") : GoExpr.GoIdent(okName);
+						var guards = [GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))];
+						if (!discardOk) {
+							guards.push(GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName)));
+						}
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(valName), okTarget, GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)),
+								true),
+							body: guards.concat(userStmts)
+						});
+					} else {
+						var rawName = freshTempName("hx_sel_raw");
+						var prefix = lowerSelectBindFromRaw(rawName, discardOk ? null : okName, valName, valVar.t, valGoType, handle.specialized);
+						if (!discardOk) {
+							prefix.push(GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName)));
+						}
+						var okTarget = discardOk ? GoExpr.GoIdent("_") : GoExpr.GoIdent(okName);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(rawName), okTarget, GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)),
+								true),
+							body: prefix.concat(userStmts)
+						});
+					}
+				case other:
+					Context.fatalError('Unsupported go.Select intrinsic arm "$other"', arm.cond.pos);
+			}
+		}
+
+		out.push(GoStmt.GoSelect(selectCases));
+		popLocalScope();
+		return out;
+	}
+
+	function lowerSelectArmBody(exprs:Array<TypedExpr>):Array<GoStmt> {
+		switchDepth++;
+		var body = new Array<GoStmt>();
+		for (index in 0...exprs.length) {
+			var inner = exprs[index];
+			registerBlockLocalReassignmentInfo(inner, exprs, index);
+			body = body.concat(lowerToStatements(inner));
+		}
+		switchDepth--;
+		return body;
+	}
+
+	function lowerSelectBindFromRaw(rawName:String, okName:Null<String>, valName:String, valType:Type, valGoType:String, specialized:Bool):Array<GoStmt> {
+		if (valGoType == "any") {
+			return [
+				GoStmt.GoVarDecl(valName, GoType.parse("any"), GoExpr.GoIdent(rawName), false),
+				GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))
+			];
+		}
+		var coerced = specialized ? coerceAnyExprToType(GoExpr.GoIdent(rawName), valType, valType,
+			false) : coerceAnyExprToType(GoExpr.GoIdent(rawName), TDynamic(null), valType, true);
+		var guard:GoExpr = if (okName != null && !specialized) {
+			GoExpr.GoBinary("&&", GoExpr.GoIdent(okName), GoExpr.GoBinary("!=", GoExpr.GoIdent(rawName), GoExpr.GoNil));
+		} else if (okName != null) {
+			GoExpr.GoIdent(okName);
+		} else {
+			GoExpr.GoBinary("!=", GoExpr.GoIdent(rawName), GoExpr.GoNil);
+		};
+		return [
+			GoStmt.GoVarDecl(valName, GoType.parse(valGoType), null, false),
+			GoStmt.GoIf(guard, [GoStmt.GoAssign(GoExpr.GoIdent(valName), coerced)], null),
+			GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))
+		];
+	}
+
+	function lowerSelectChannelHandle(chExpr:TypedExpr, pos:Position, out:Array<GoStmt>):{
+		varName:String,
+		elemType:Null<Type>,
+		elemGoType:String,
+		specialized:Bool
+	} {
+		var elemType = goChanElementType(chExpr.t);
+		var elemGoType = "any";
+		var specialized = false;
+		if (useTypedGoConcurrencySpecialization()) {
+			noteLoweringAttempt("go.concurrency.typed", "go_select_arm", pos, "Attempt typed go.Select channel specialization.");
+			var eligibility = goChanElementEligibility(chExpr.t, "Could not resolve go.Chan element type for go.Select specialization.");
+			if (eligibility.eligible && eligibility.goType != null) {
+				elemGoType = eligibility.goType;
+				specialized = true;
+				requireStdlibShimGroup("go_concurrency");
+				registerNativeChanElementGoType(elemGoType);
+				noteProvenConcurrencyFastpathHit(pos);
+				noteLoweringSuccess("go.concurrency.typed", "go_select_arm", pos,
+					"Applied typed go.Select channel specialization (element type: " + elemGoType + ").");
+			} else {
+				if (elemType != null) {
+					switch (Context.follow(elemType)) {
+						case TInst(classRef, _) if (switch (classRef.get().kind) {
+								case KTypeParameter(_): true;
+								case _: false;
+							}):
+							Context.fatalError("go.Select.run requires concrete channel element types under typed concurrency specialization; mark generic helpers @:generic",
+								pos);
+						case _:
+					}
+				}
+				noteProvenConcurrencyFastpathFallback(pos);
+				noteLoweringFallback("go.concurrency.typed", "go_select_unmorphable", pos,
+					withEligibilityReason("Could not monomorphize go.Select channel element type for native specialization.", eligibility));
+			}
+		}
+
+		var chanGoType = GoType.channel(GoChannelDirection.Bidirectional, GoType.parse(elemGoType));
+		var nativeChanVar = freshTempName("hx_sel_ch");
+		var loweredCh = lowerExpr(chExpr).expr;
+		out.push(GoStmt.GoVarDecl(nativeChanVar, chanGoType, null, false));
+		out.push(GoStmt.GoIf(GoExpr.GoBinary("&&", GoExpr.GoBinary("!=", loweredCh, GoExpr.GoNil),
+			GoExpr.GoBinary("!=", GoExpr.GoSelector(loweredCh, "__hx_native"), GoExpr.GoNil)),
+			[
+				GoStmt.GoAssign(GoExpr.GoIdent(nativeChanVar), GoExpr.GoTypeAssert(GoExpr.GoSelector(loweredCh, "__hx_native"), chanGoType))
+			], null));
+		return {
+			varName: nativeChanVar,
+			elemType: elemType,
+			elemGoType: elemGoType,
+			specialized: specialized
+		};
+	}
+
+	function extractSelectBindingVar(stmt:TypedExpr, expectedIntrinsic:String):TVar {
+		switch (unwrapSelectTransparent(stmt).expr) {
+			case TVar(variable, init) if (init != null && isSelectIntrinsicExpr(init, expectedIntrinsic)):
+				return variable;
+			case _:
+				Context.fatalError('Malformed go.Select arm: expected binding from $expectedIntrinsic', stmt.pos);
+				return null;
+		}
+	}
+
+	function selectBlockStatements(expr:TypedExpr):Array<TypedExpr> {
+		return switch (unwrapSelectTransparent(expr).expr) {
+			case TBlock(stmts): stmts;
+			case _: [expr];
+		};
+	}
+
+	function unwrapSelectTransparent(expr:TypedExpr):TypedExpr {
+		var current = expr;
+		while (true) {
+			switch (current.expr) {
+				case TParenthesis(inner) | TMeta(_, inner):
+					current = inner;
+				case _:
+					return current;
+			}
+		}
+	}
+
+	function isSelectIntrinsicExpr(expr:TypedExpr, fieldName:String):Bool {
+		var call = extractSelectIntrinsicCall(expr);
+		return call != null && call.name == fieldName;
+	}
+
+	function extractSelectIntrinsicCall(expr:TypedExpr):Null<{name:String, args:Array<TypedExpr>}> {
+		return switch (unwrapSelectTransparent(expr).expr) {
+			case TCall(callee, args):
+				switch (callee.expr) {
+					case TField(_, FStatic(classRef, field)) if (GoTypeMapper.declarationPath(classRef) == "go.__SelectIntrinsics"):
+						{name: GoTypeMapper.referencedFieldName(field), args: args};
+					case _:
+						null;
+				}
+			case _:
+				null;
+		};
+	}
+
+	function rejectDirectSelectIntrinsicCall(callee:TypedExpr):Void {
+		switch (callee.expr) {
+			case TField(_, FStatic(classRef, _)) if (GoTypeMapper.declarationPath(classRef) == "go.__SelectIntrinsics"):
+				Context.fatalError("go.Select.__SelectIntrinsics is internal to go.Select.run(...) and cannot be called directly", callee.pos);
+			case _:
+		}
 	}
 
 	function restoreBlockNonNullPrimitiveFacts(previous:Map<Int, Null<String>>):Void {
@@ -8527,6 +8861,7 @@ class GoCompiler {
 		}
 
 		rejectSyscallAddressOutsideRawSyscall(callee);
+		rejectDirectSelectIntrinsicCall(callee);
 
 		var nativePointerCall = lowerNativePointerCall(callee, args, returnType);
 		if (nativePointerCall != null) {

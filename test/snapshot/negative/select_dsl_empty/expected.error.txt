@@ -1,0 +1,1 @@
+go.Select.run requires at least one select clause

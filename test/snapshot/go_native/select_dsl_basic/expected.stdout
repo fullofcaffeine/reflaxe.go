@@ -1,0 +1,9 @@
+send1=sent evals=2
+send2=full
+recvOpen=42
+recvClosed=0:false
+blocking=ping discarded=true
+loopBreakSum=30
+returned:ok
+extra=true:true
+unbiased=true

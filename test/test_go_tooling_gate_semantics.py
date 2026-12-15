@@ -17,6 +17,7 @@ EXPECTED_TARGETS = {
     "hxrt",
     "sys-thread-runtime",
     "go-channel-runtime",
+    "go-select-dsl",
     "pulseforge-portable",
     "pulseforge-metal",
     "fluxproxy-portable",

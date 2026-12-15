@@ -332,20 +332,23 @@
     {
       "id": "select-priority-polling-helpers",
       "domain": "concurrency",
-      "title": "Deterministic Priority-Polling Select Helpers",
+      "title": "Deterministic Priority-Polling Helpers",
       "go_concept": "Non-blocking sequential tryRecv/trySend helper branching over 1 or 2 go.Chan<T> handles",
-      "status": "partial",
+      "status": "supported",
       "priority": "p0",
-      "summary": "go.Select.recv/recv2/send/send2 provide deterministic branch-priority polling over go.Chan<T> handles.",
+      "summary": "go.PriorityPoll.recv/recv2/send/send2 (with compatibility aliases on go.Select) provide deterministic non-blocking branch-priority polling over go.Chan<T> handles.",
       "typed_api": [
+        "src/go/PriorityPoll.hx",
         "src/go/Select.hx"
       ],
       "generated_shape_tests": [
+        "test/snapshot/go_native/priority_poll_helpers",
         "test/snapshot/go_native/select_helpers",
         "test/snapshot/go_native/select_metal_monomorph",
         "test/snapshot/go_native/channel_select_handshake"
       ],
       "runtime_evidence": [
+        "test/snapshot/go_native/priority_poll_helpers",
         "examples/worker_pool_select",
         "examples/pulseforge",
         "examples/fluxproxy"
@@ -356,7 +359,7 @@
         "test:examples"
       ],
       "profile_authority": {
-        "source_boundary": "go.Select helper methods over go.Chan<T>",
+        "source_boundary": "go.PriorityPoll (and compatibility go.Select helper aliases) over go.Chan<T>",
         "portable_default_behavior": "Guarded native authority; deterministic sequential polling.",
         "metal_compatibility_behavior": "Explicit native authority; eager specialization of go.Chan<T> calls inside helpers.",
         "policy_axes": [
@@ -366,46 +369,59 @@
         ],
         "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
       },
-      "gaps": [
-        "Performs deterministic branch-priority sequential polling rather than native blocking, pseudo-random Go select.",
-        "Scheduled to be renamed under an honest non-native polling name once the true Go select DSL lands."
-      ],
-      "follow_up_beads": [
-        "haxe_go-vfp.9.3"
-      ]
+      "gaps": [],
+      "follow_up_beads": []
     },
     {
       "id": "select-native-go-dsl",
       "domain": "concurrency",
       "title": "True Typed Go Select DSL",
       "go_concept": "Native blocking/non-blocking Go select statement with pseudo-random ready-case choice and comma-ok receive",
-      "status": "planned",
+      "status": "supported",
       "priority": "p0",
-      "summary": "Typed macro DSL lowering directly to GoSelect AST for blocking, default, send, receive, and two-value receive cases.",
-      "typed_api": [],
-      "generated_shape_tests": [
-        "test/snapshot/core/ast_select_stmt_printer"
+      "summary": "go.Select.run(...) macro DSL lowers directly to structured GoStmt.GoSelect for blocking, default, send, receive, discard, and comma-ok receive arms without reflect.Select or raw __go__.",
+      "typed_api": [
+        "src/go/Select.hx",
+        "src/reflaxe/go/macros/GoSelectMacro.hx"
       ],
-      "runtime_evidence": [],
-      "negative_evidence": [],
-      "npm_scripts": [],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_select_stmt_printer",
+        "test/snapshot/go_native/select_dsl_basic",
+        "test/snapshot/go_native/select_dsl_metal",
+        "test/snapshot/go_native/select_dsl_opt_none"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/select_dsl_basic",
+        "test/snapshot/go_native/select_dsl_metal",
+        "test/snapshot/go_native/select_dsl_opt_none",
+        "test/go_tooling/select_dsl_gate_test.go"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/select_dsl_empty",
+        "test/snapshot/negative/select_dsl_duplicate_default",
+        "test/snapshot/negative/select_dsl_unknown_clause",
+        "test/snapshot/negative/select_dsl_wrong_arity",
+        "test/snapshot/negative/select_dsl_non_channel",
+        "test/snapshot/negative/select_dsl_send_type_mismatch",
+        "test/snapshot/negative/select_dsl_direct_intrinsic"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "security:go-tooling"
+      ],
       "profile_authority": {
-        "source_boundary": "Planned typed go.Select macro DSL in explicit Go-native modules",
-        "portable_default_behavior": "Not yet implemented; will require explicit Go-native boundary or guarded authority.",
-        "metal_compatibility_behavior": "Not yet implemented; will emit structured GoSelect AST under both presets.",
+        "source_boundary": "go.Select.run(...) macro DSL over go.Chan<T>",
+        "portable_default_behavior": "Guarded native authority; emits structured Go select with typed chan T when specialized and nil-safe chan any when unspecialized.",
+        "metal_compatibility_behavior": "Explicit native authority; emits structured Go select over specialized chan T and rejects unmonomorphized channel element type parameters.",
         "policy_axes": [
           "native_authority",
+          "native_specialization",
           "strict_policy"
         ],
-        "release_scope_disposition": "not implemented; excluded from current release claim"
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
       },
-      "gaps": [
-        "Only GoSelect AST printing exists today; no user-facing typed macro DSL or runtime/race select suite exists yet."
-      ],
-      "follow_up_beads": [
-        "haxe_go-vfp.9.3",
-        "haxe_go-4etb.2"
-      ]
+      "gaps": [],
+      "follow_up_beads": []
     },
     {
       "id": "native-go-channel-carrier-interop",
@@ -1427,7 +1443,7 @@
         "go-native-module-boundary",
         "raw-go-injection-escape"
       ],
-      "alignment_note": "Exercises goroutines, go.Chan<T>, and deterministic go.Select helpers today, and serves as the primary P0 priority anchor for migrating to the true Go select DSL (haxe_go-vfp.9.3)."
+      "alignment_note": "Exercises goroutines, go.Chan<T>, and deterministic priority polling today alongside the native go.Select.run(...) DSL."
     },
     {
       "example_id": "pulseforge",

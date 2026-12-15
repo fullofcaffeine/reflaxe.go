@@ -63,6 +63,11 @@ TARGETS = (
         fixture="test/go_tooling/channel_gate_test.go",
     ),
     Target(
+        name="go-select-dsl",
+        source="test/snapshot/go_native/select_dsl_basic/intended",
+        fixture="test/go_tooling/select_dsl_gate_test.go",
+    ),
+    Target(
         name="pulseforge-portable",
         source="examples/pulseforge/generated/portable",
         fixture="test/go_tooling/flagship_gate_test.go",

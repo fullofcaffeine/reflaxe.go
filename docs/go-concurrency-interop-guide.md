@@ -7,7 +7,7 @@ Quick context:
 
 - `portable` and `metal` are compatible policy presets. See
   `docs/native-policy-presets.md`.
-- `go.*` APIs (`go.Go`, `go.Chan`, `go.Select`) are Go-native facades. They are powerful, but they are not portability-safe across non-Go targets.
+- `go.*` APIs (`go.Go`, `go.Chan`, `go.Select`, `go.PriorityPoll`) are Go-native facades. They are powerful, but they are not portability-safe across non-Go targets.
 - `interop` means calling Go packages through typed extern metadata (`@:go.import`, `@:go.name`, `@:go.receiver`) instead of raw string injection.
 
 `metal` is not required for good Go output. Start with `portable`; use typed
@@ -24,8 +24,8 @@ Core pattern:
 
 - `go.Go.newChan<T>(buffer)` for buffered queues.
 - `go.Go.spawn(fn)` for worker fan-out.
-- `go.Select.recv/recv2` for typed receive-side branching.
-- `go.Select.send/send2` for typed non-blocking send-side branching.
+- `go.Select.run(...)` for true native Go `select` statements (`recv(ch, v -> ...)`, `recvOk(ch, (v, ok) -> ...)`, `recvDiscard(ch, () -> ...)`, `send(ch, val, () -> ...)`, `onDefault(() -> ...)`) with blocking waits, pseudo-random ready-case choice, nil-channel disabling, single-evaluation channel/value expressions in source order, and loop-targeted `break`/`continue`.
+- `go.PriorityPoll.recv/recv2/send/send2` when deterministic non-blocking branch-priority polling is explicitly wanted (legacy `go.Select.recv/recv2/send/send2` helpers remain as compatibility aliases).
 - `Chan.recvOr(default)` + sentinel values for deterministic loop shutdown loops.
 - `Chan.trySend(value)` / `Chan.tryRecv()` for low-level non-blocking operations.
 
@@ -114,7 +114,7 @@ Practical interpretation:
 
 ## 4) Caveats (important)
 
-- `go.Select` multi-branch helpers are deterministic and branch-priority ordered; they do not mirror Go runtime pseudo-random ready-case selection.
+- Use `go.Select.run(...)` whenever you want native Go `select` semantics (blocking waits, pseudo-random ready-case choice, nil-channel disabling, and comma-ok receive). `go.PriorityPoll` (and the deprecated compatibility aliases `go.Select.recv/recv2/send/send2`) perform deterministic non-blocking branch-priority polling rather than Go `select`.
 - `go.Go.spawn` goroutines are not joined automatically. Use an explicit channel,
   wait-group façade, or another typed Go synchronization boundary when shutdown
   must wait for them.

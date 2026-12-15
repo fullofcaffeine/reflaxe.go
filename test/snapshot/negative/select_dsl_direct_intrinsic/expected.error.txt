@@ -1,0 +1,1 @@
+go.Select.__SelectIntrinsics is internal to go.Select.run(...) and cannot be called directly

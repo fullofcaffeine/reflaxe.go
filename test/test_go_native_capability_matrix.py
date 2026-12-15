@@ -140,10 +140,10 @@ class GoNativeCapabilityMatrixTest(unittest.TestCase):
         by_id = {cap["id"]: cap for cap in manifest["capabilities"]}
 
         # Honest Go-semantics distinctions:
-        self.assertEqual(by_id["select-priority-polling-helpers"]["status"], "partial")
-        self.assertIn("haxe_go-vfp.9.3", by_id["select-priority-polling-helpers"]["follow_up_beads"])
-        self.assertEqual(by_id["select-native-go-dsl"]["status"], "planned")
-        self.assertIn("haxe_go-vfp.9.3", by_id["select-native-go-dsl"]["follow_up_beads"])
+        self.assertEqual(by_id["select-priority-polling-helpers"]["status"], "supported")
+        self.assertIn("src/go/PriorityPoll.hx", by_id["select-priority-polling-helpers"]["typed_api"])
+        self.assertEqual(by_id["select-native-go-dsl"]["status"], "supported")
+        self.assertIn("src/reflaxe/go/macros/GoSelectMacro.hx", by_id["select-native-go-dsl"]["typed_api"])
         self.assertEqual(by_id["native-go-channel-carrier-interop"]["status"], "planned")
         self.assertIn("haxe_go-4etb.2", by_id["native-go-channel-carrier-interop"]["follow_up_beads"])
         self.assertEqual(by_id["raw-go-injection-escape"]["status"], "excluded")
