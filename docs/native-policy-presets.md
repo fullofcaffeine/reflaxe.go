@@ -21,7 +21,10 @@ Here, "supported for compatibility" means existing `metal` build input remains
 accepted and tested. It is not release-scope admission: the generated
 [compatibility matrix](compatibility-support-matrix.md) classifies `metal` as
 `compatibility-only`, while the current pre-1.0 beta claim admits only the
-named portable operation/member surface.
+named portable operation/member surface. For Go-native capability coverage
+(errors/results, concurrency, data, control flow, metadata, stdlib facades,
+tooling, external packages, and unsafe/cgo boundaries), see the generated
+[Go-native capability matrix](go-native-capability-matrix.md).
 
 The product rule is:
 

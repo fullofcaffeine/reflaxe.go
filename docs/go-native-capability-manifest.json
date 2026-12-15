@@ -1,0 +1,1500 @@
+{
+  "schema_version": 1,
+  "kind": "haxe.go-go-native-capability-manifest",
+  "generated_by": "scripts/compatibility/generate_go_native_matrix.py",
+  "source": "docs/go-native-capability-source.json",
+  "source_sha256": "a8ec141b517be430444cbfdf39f0d59089164cb35205d36152c786c4562c6a7e",
+  "qa_manifest": "examples/qa-manifest.json",
+  "qa_manifest_sha256": "e6b832a94ba6351cee399542c5b83d3ef9d55cb6c56e5ab65080806db619eca1",
+  "as_of": "2026-12-14",
+  "authority_boundary": {
+    "release_scope_authority": "docs/compatibility-support-manifest.json",
+    "policy_preset_authority": "docs/native-policy-presets.md",
+    "summary": "This matrix governs Go-native language, runtime, stdlib, tooling, and interop capability evidence. It does not expand the pre-1.0 portable beta release claim, which remains governed exclusively by docs/compatibility-support-manifest.json.",
+    "coverage_rule": "A capability is marked supported only when a Go developer can reason directly from Go semantics with typed API ownership, generated-shape tests, runtime or negative contract evidence, and explicit profile authority\u2014not merely because a portable Haxe workaround exists."
+  },
+  "statuses": {
+    "supported": {
+      "meaning": "Go semantics are modeled by a typed API or compiler contract and verified by generated-shape tests, runtime or negative evidence, and explicit profile authority.",
+      "requires_full_evidence": true
+    },
+    "partial": {
+      "meaning": "A useful subset is implemented and tested, but concrete Go semantic or ergonomic gaps remain and are explicitly documented.",
+      "requires_full_evidence": false
+    },
+    "experimental": {
+      "meaning": "Implemented and exercised in dedicated tests or tools, but the surface or closure contract is still evolving and not yet stabilized.",
+      "requires_full_evidence": false
+    },
+    "planned": {
+      "meaning": "Recognized Go-native requirement on the roadmap with tracked Beads ownership, not yet implemented as a user-facing typed surface.",
+      "requires_full_evidence": false
+    },
+    "excluded": {
+      "meaning": "Deliberately unsupported in typed Go-native Haxe authoring due to safety, semantic-isolation, or ownership boundaries.",
+      "requires_full_evidence": false
+    }
+  },
+  "summary": {
+    "total_capabilities": 33,
+    "by_status": {
+      "supported": 17,
+      "partial": 6,
+      "experimental": 1,
+      "planned": 5,
+      "excluded": 4
+    },
+    "by_domain": {
+      "errors-results": 4,
+      "concurrency": 6,
+      "data": 6,
+      "control-flow": 3,
+      "metadata": 3,
+      "stdlib": 2,
+      "tooling": 3,
+      "external-packages": 2,
+      "unsafe-cgo": 4
+    },
+    "by_priority": {
+      "p0": 15,
+      "p1": 14,
+      "p2": 4,
+      "p3": 0
+    },
+    "canonical_example_count": 4
+  },
+  "domains": [
+    {
+      "id": "errors-results",
+      "title": "Errors and Results",
+      "summary": "Go error values, multi-return (T, error) tuples, comma-ok patterns, and the boundary between Go panics and Haxe exceptions."
+    },
+    {
+      "id": "concurrency",
+      "title": "Concurrency",
+      "summary": "Native goroutines, typed Go channels, blocking select, cancellation, and synchronization primitives."
+    },
+    {
+      "id": "data",
+      "title": "Data and Native Types",
+      "summary": "Native slices, maps, exact Go integer widths, reflection-safe any carriers, pointers, structs, tags, and interfaces."
+    },
+    {
+      "id": "control-flow",
+      "title": "Control Flow",
+      "summary": "Go-specific control flow including defer, select AST/lowering, and panic/recover boundaries."
+    },
+    {
+      "id": "metadata",
+      "title": "Metadata and Source Boundaries",
+      "summary": "Explicit Go-native module authority, extern binding metadata, build constraints, and native policy axes."
+    },
+    {
+      "id": "stdlib",
+      "title": "Go Standard Library Facades",
+      "summary": "Typed std/go/* facades over Go standard-library packages."
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and Quality Gates",
+      "summary": "Existing Go module mode, Go vet/race/checkptr/staticcheck/govulncheck gates, and extern generation tooling."
+    },
+    {
+      "id": "external-packages",
+      "title": "External Go Packages",
+      "summary": "Typed interop with third-party and standard Go packages via extern metadata, value/callback ABI, and variadics."
+    },
+    {
+      "id": "unsafe-cgo",
+      "title": "Unsafe and CGO Boundaries",
+      "summary": "Constrained syscall buffer addressing, unsafe.Pointer exclusions, raw __go__ confinement, and CGO boundaries."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "go-result-error-facade",
+      "domain": "errors-results",
+      "title": "Typed Result<T> and (T, error) Value-Error Mapping",
+      "go_concept": "(T, error) return convention mapped to go.Result<T> / go.Error via @:go.valueError",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Maps Go (T, error) extern returns and explicit application results through typed go.Result<T> and go.Error without raw injection.",
+      "typed_api": [
+        "src/go/Result.hx",
+        "src/go/Error.hx",
+        "src/go/Go.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/result_basic",
+        "test/snapshot/go_native/result_metal_monomorph",
+        "test/snapshot/go_native/error_result_mapping",
+        "test/snapshot/go_native/extern_value_error_result"
+      ],
+      "runtime_evidence": [
+        "examples/interop_smoke",
+        "test/snapshot/go_native/result_constructor_dce_full"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/go_metal_lane_fallback_result",
+        "test/snapshot/negative/go_result_not_portable_result"
+      ],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.Result<T> / go.Error or @:go.valueError extern declaration",
+        "portable_default_behavior": "Guarded native authority (diagnostic outside @:goNative); proven specialization with fallback allowed.",
+        "metal_compatibility_behavior": "Explicit native authority; eager typed Result specialization; fallback errors.",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization",
+          "native_fallback"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-error-carrier",
+      "domain": "errors-results",
+      "title": "Lossless Native Go Error Interface Carrier",
+      "go_concept": "Go error interface preserving concrete value, wrapped causes, and nil vs typed-nil distinction",
+      "status": "partial",
+      "priority": "p0",
+      "summary": "go.NativeError retains the original Go error interface across extern boundaries without flattening to a string snapshot.",
+      "typed_api": [
+        "src/go/NativeError.hx",
+        "runtime/hxrt/native_error.go"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_error_identity",
+        "test/snapshot/go_native/extern_native_error_vars",
+        "test/snapshot/go_native/extern_single_error_return"
+      ],
+      "runtime_evidence": [
+        "runtime/hxrt/native_error_test.go"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.NativeError at typed Go extern boundaries",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; lossless hxrt.NativeErrorValue transport.",
+        "metal_compatibility_behavior": "Explicit native authority; identical lossless hxrt.NativeErrorValue transport.",
+        "policy_axes": [
+          "native_authority",
+          "runtime_packaging"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "Static extern error variable identity and explicit native root equality/classification ergonomics (errors.Is / errors.As) are still being finalized.",
+        "First-class native Go error creation and comma-ok destructuring remain open."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.2",
+        "haxe_go-vfp.9.2.2",
+        "haxe_go-vfp.9.2.3"
+      ]
+    },
+    {
+      "id": "go-tuple-multi-result-returns",
+      "domain": "errors-results",
+      "title": "Extern Tuple Multi-Return and Comma-Ok Results",
+      "go_concept": "Multi-value Go returns (T1, T2, ...) and comma-ok destructuring",
+      "status": "partial",
+      "priority": "p0",
+      "summary": "Extern functions and callbacks annotated with @:go.tupleReturn / @:go.tupleValueResults lower Go multi-value returns into typed result carriers.",
+      "typed_api": [
+        "src/reflaxe/go/GoCompiler.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_tuple_return",
+        "test/snapshot/go_native/function_callback_tuple_return"
+      ],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "@:go.tupleReturn / @:go.tupleValueResults on typed Go externs and callbacks",
+        "portable_default_behavior": "Available at typed extern boundaries under guarded native authority.",
+        "metal_compatibility_behavior": "Available under explicit native authority with identical ABI lowering.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "No first-class Haxe syntax for authoring multi-return Go functions or native comma-ok destructuring outside extern tuple carriers.",
+        "Go IR multi-result modeling is still being generalized in haxe_go-vfp.8.4."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.2",
+        "haxe_go-vfp.8.4"
+      ]
+    },
+    {
+      "id": "go-native-panic-catch-boundary",
+      "domain": "errors-results",
+      "title": "Native Go Panic vs Haxe Exception Isolation",
+      "go_concept": "Native Go panic remains fatal and is never intercepted by Haxe try/catch",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Preserves strict separation between Haxe throw/catch and native Go runtime panics across both main and spawned goroutines.",
+      "typed_api": [
+        "src/go/Go.hx",
+        "src/go/Chan.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_panic_not_haxe_catch",
+        "test/snapshot/go_native/goroutine_native_panic"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_panic_not_haxe_catch",
+        "test/snapshot/go_native/goroutine_native_panic",
+        "runtime/hxrt/thread_test.go"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "Any Go-native API or runtime operation that triggers a native Go panic",
+        "portable_default_behavior": "Native panics are not caught by Haxe try/catch.",
+        "metal_compatibility_behavior": "Identical panic isolation semantics.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "consistent with docs/concurrency-contract.md; Go-native APIs remain outside portable beta admission"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-spawn-detached-goroutine",
+      "domain": "concurrency",
+      "title": "Detached Native Goroutine Spawn",
+      "go_concept": "go fn() detached goroutine execution",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "go.Go.spawn(fn) launches a real detached Go goroutine without implicit main-exit joining or panic recovery.",
+      "typed_api": [
+        "src/go/Go.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/goroutine_smoke",
+        "test/snapshot/go_native/goroutine_native_shutdown",
+        "test/snapshot/go_native/goroutine_native_panic"
+      ],
+      "runtime_evidence": [
+        "examples/worker_pool_select",
+        "examples/pulseforge",
+        "examples/fluxproxy",
+        "test/go_tooling/flagship_gate_test.go"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/portable_native_import_error"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:examples"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.Go.spawn(fn)",
+        "portable_default_behavior": "Guarded native authority (diagnostic outside @:goNative); emits native go statement with optional sys.thread TLS cleanup scope.",
+        "metal_compatibility_behavior": "Explicit native authority; identical native goroutine lowering.",
+        "policy_axes": [
+          "native_authority",
+          "runtime_packaging"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-chan-facade",
+      "domain": "concurrency",
+      "title": "Typed go.Chan<T> Channel Facade",
+      "go_concept": "Buffered and unbuffered Go channels with send, recv, trySend, tryRecv, recvOr, and close",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Provides typed blocking and non-blocking Go channel operations backed by native Go channels with Go close/panic semantics.",
+      "typed_api": [
+        "src/go/Chan.hx",
+        "src/go/Go.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/channel_basic",
+        "test/snapshot/go_native/channel_metal_monomorph",
+        "test/snapshot/go_native/channel_try_recv",
+        "test/snapshot/go_native/channel_without_try_recv_dce_full"
+      ],
+      "runtime_evidence": [
+        "test/go_tooling/channel_gate_test.go",
+        "examples/worker_pool_select",
+        "examples/pulseforge",
+        "examples/fluxproxy"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/go_metal_lane_fallback_chan",
+        "test/snapshot/negative/metal_fallback_unmorphable_chan"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "security:go-tooling"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.Chan<T> / go.Go.newChan<T>(buffer)",
+        "portable_default_behavior": "Guarded native authority; proven channel specialization with fallback allowed.",
+        "metal_compatibility_behavior": "Explicit native authority; eager typed channel specialization; fallback errors.",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization",
+          "native_fallback"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "select-priority-polling-helpers",
+      "domain": "concurrency",
+      "title": "Deterministic Priority-Polling Select Helpers",
+      "go_concept": "Non-blocking sequential tryRecv/trySend helper branching over 1 or 2 go.Chan<T> handles",
+      "status": "partial",
+      "priority": "p0",
+      "summary": "go.Select.recv/recv2/send/send2 provide deterministic branch-priority polling over go.Chan<T> handles.",
+      "typed_api": [
+        "src/go/Select.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/select_helpers",
+        "test/snapshot/go_native/select_metal_monomorph",
+        "test/snapshot/go_native/channel_select_handshake"
+      ],
+      "runtime_evidence": [
+        "examples/worker_pool_select",
+        "examples/pulseforge",
+        "examples/fluxproxy"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native",
+        "test:examples"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.Select helper methods over go.Chan<T>",
+        "portable_default_behavior": "Guarded native authority; deterministic sequential polling.",
+        "metal_compatibility_behavior": "Explicit native authority; eager specialization of go.Chan<T> calls inside helpers.",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization",
+          "native_fallback"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "Performs deterministic branch-priority sequential polling rather than native blocking, pseudo-random Go select.",
+        "Scheduled to be renamed under an honest non-native polling name once the true Go select DSL lands."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.3"
+      ]
+    },
+    {
+      "id": "select-native-go-dsl",
+      "domain": "concurrency",
+      "title": "True Typed Go Select DSL",
+      "go_concept": "Native blocking/non-blocking Go select statement with pseudo-random ready-case choice and comma-ok receive",
+      "status": "planned",
+      "priority": "p0",
+      "summary": "Typed macro DSL lowering directly to GoSelect AST for blocking, default, send, receive, and two-value receive cases.",
+      "typed_api": [],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_select_stmt_printer"
+      ],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Planned typed go.Select macro DSL in explicit Go-native modules",
+        "portable_default_behavior": "Not yet implemented; will require explicit Go-native boundary or guarded authority.",
+        "metal_compatibility_behavior": "Not yet implemented; will emit structured GoSelect AST under both presets.",
+        "policy_axes": [
+          "native_authority",
+          "strict_policy"
+        ],
+        "release_scope_disposition": "not implemented; excluded from current release claim"
+      },
+      "gaps": [
+        "Only GoSelect AST printing exists today; no user-facing typed macro DSL or runtime/race select suite exists yet."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.3",
+        "haxe_go-4etb.2"
+      ]
+    },
+    {
+      "id": "native-go-channel-carrier-interop",
+      "domain": "concurrency",
+      "title": "Native Go chan T / chan<- T / <-chan T Extern Interop",
+      "go_concept": "Real Go channel types passable to stdlib APIs like signal.Notify and readable from fields like time.Ticker.C",
+      "status": "planned",
+      "priority": "p0",
+      "summary": "Typed native channel carrier exposing real Go chan T, send-only chan<- T, and receive-only <-chan T types for Go stdlib and third-party interop.",
+      "typed_api": [],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_channel_send_recv_printer"
+      ],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Planned typed native Go channel carrier for extern boundaries",
+        "portable_default_behavior": "Not yet implemented; go.Chan<T> is a wrapper class rather than a bare Go chan T parameter/field carrier.",
+        "metal_compatibility_behavior": "Not yet implemented.",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization"
+        ],
+        "release_scope_disposition": "not implemented; excluded from current release claim"
+      },
+      "gaps": [
+        "go.Chan<T> cannot yet be passed directly to Go APIs taking chan<- os.Signal or bind receive-only fields like time.Ticker.C (<-chan time.Time)."
+      ],
+      "follow_up_beads": [
+        "haxe_go-4etb.2",
+        "haxe_go-vfp.9.4"
+      ]
+    },
+    {
+      "id": "go-sync-atomic-cancellation-surfaces",
+      "domain": "concurrency",
+      "title": "Typed sync, sync/atomic, and Context Cancellation Surfaces",
+      "go_concept": "Go sync.Mutex/WaitGroup/Once, sync/atomic, and context.WithCancel/WithTimeout",
+      "status": "planned",
+      "priority": "p1",
+      "summary": "First-class Go-native synchronization, atomic, and structured cancellation facades beyond portable sys.thread and haxe.atomic.",
+      "typed_api": [],
+      "generated_shape_tests": [],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Planned typed go.* synchronization and context cancellation facades",
+        "portable_default_behavior": "Not yet implemented; portable workloads use sys.thread.* and haxe.atomic.*.",
+        "metal_compatibility_behavior": "Not yet implemented; consumers currently declare narrow @:go.import externs where needed.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "not implemented; excluded from current release claim"
+      },
+      "gaps": [
+        "Only context.Context and context.Background exist in std/go today; cancellation functions, WaitGroup, Mutex, and Go-native atomic wrappers are not yet published."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.4",
+        "haxe_go-vfp.9.6"
+      ]
+    },
+    {
+      "id": "go-slice-map-facades",
+      "domain": "data",
+      "title": "Typed go.Slice<T> and go.Map<K, V> Facades",
+      "go_concept": "Typed Go slices and comparable-key Go maps in explicit native modules",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Provides typed native slice and map collection facades with proven or eager native specialization and strict fallback enforcement.",
+      "typed_api": [
+        "src/go/Slice.hx",
+        "src/go/Map.hx",
+        "src/go/Go.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/slice_map_basic",
+        "test/snapshot/go_native/slice_map_metal_monomorph",
+        "test/snapshot/go_native/native_boundary_collections_strict",
+        "test/snapshot/go_native/auto_collections_result_runtime"
+      ],
+      "runtime_evidence": [
+        "examples/pulseforge",
+        "examples/fluxproxy",
+        "test/go_tooling/flagship_gate_test.go"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/go_metal_lane_fallback_slice",
+        "test/snapshot/negative/go_metal_lane_fallback_map",
+        "test/snapshot/negative/go_metal_lane_fallback_map_noncomparable_key"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:examples:metal-boundary"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.Slice<T> / go.Map<K, V> (and Go.newSlice / Go.newMap)",
+        "portable_default_behavior": "Guarded native authority; proven specialization with semantics-safe fallback allowed.",
+        "metal_compatibility_behavior": "Explicit native authority; eager typed slice/map specialization; non-comparable map keys or fallback sites fail compile.",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization",
+          "native_fallback",
+          "auto_planner"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-slice-interop",
+      "domain": "data",
+      "title": "Direct []T and []string Interop Slice Views",
+      "go_concept": "Raw Go []T, []byte, and []string slice headers at extern boundaries",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "go.NativeSlice<T> and go.NativeStringSlice map directly to Go []T / []string with explicit fromArray/toArray copying.",
+      "typed_api": [
+        "src/go/NativeSlice.hx",
+        "src/go/NativeStringSlice.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_slice_boundary",
+        "test/snapshot/go_native/native_byte_slice_boundary",
+        "test/snapshot/go_native/native_slice_element_projection"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_slice_boundary",
+        "test/snapshot/go_native/native_byte_slice_boundary"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.NativeSlice<T> / go.NativeStringSlice extern boundary types",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; emits bare Go []T / []string.",
+        "metal_compatibility_behavior": "Explicit native authority; identical bare Go slice lowering.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-numeric-carriers",
+      "domain": "data",
+      "title": "Exact Go Scalar Width Carriers (byte, int64, uint*, uintptr)",
+      "go_concept": "Go byte, int64, uint, uint16, uint32, and uintptr without silent Haxe Int coercion",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Opaque extern numeric carriers preserve exact Go integer ABI types at extern boundaries and reject implicit arithmetic or nullability at compile time.",
+      "typed_api": [
+        "src/go/NativeByte.hx",
+        "src/go/NativeInt64.hx",
+        "src/go/NativeUint.hx",
+        "src/go/NativeUint16.hx",
+        "src/go/NativeUint32.hx",
+        "src/go/NativeUintptr.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_int64_boundary",
+        "test/snapshot/go_native/native_unsigned_boundary",
+        "test/snapshot/go_native/native_uintptr_boundary"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_int64_boundary",
+        "test/snapshot/go_native/native_unsigned_boundary"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_byte_arithmetic",
+        "test/snapshot/negative/native_int64_to_int_rejected",
+        "test/snapshot/negative/native_uint32_arithmetic",
+        "test/snapshot/negative/native_uintptr_arithmetic"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.NativeByte / NativeInt64 / NativeUint* / NativeUintptr boundary types",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; explicit conversion helpers required.",
+        "metal_compatibility_behavior": "Explicit native authority; identical ABI and negative compile-time guards.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-any-and-map",
+      "domain": "data",
+      "title": "Reflection-Safe Go any and map[string]any Carriers",
+      "go_concept": "Native Go any and map[string]any values compatible with text/template and encoding/json",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "go.NativeAny and go.NativeAnyMap carry native Go primitives, slices, maps, and extern values instead of Haxe runtime carriers.",
+      "typed_api": [
+        "src/go/NativeAny.hx",
+        "src/go/NativeAnyMap.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_any_value_types",
+        "test/snapshot/go_native/native_any_template_data",
+        "test/snapshot/go_native/native_any_map_reads"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_any_template_data",
+        "test/snapshot/go_native/native_any_map_reads"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_any_value_non_extern",
+        "test/snapshot/negative/native_any_value_nullable",
+        "test/snapshot/negative/native_any_map_get_value"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.NativeAny / go.NativeAnyMap explicit Go-native data carriers",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; lowers directly to Go any / map[string]any.",
+        "metal_compatibility_behavior": "Explicit native authority; identical Go any / map[string]any lowering.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-pointer-box",
+      "domain": "data",
+      "title": "Addressable Native Pointer Carrier (go.NativePointer<T>)",
+      "go_concept": "Go *int, *string, *bool, and *map[string]any out-parameters for scanners and decoders",
+      "status": "partial",
+      "priority": "p1",
+      "summary": "go.NativePointer<T> allocates fresh addressable native Go storage for Go APIs that mutate pointer destinations such as database/sql.Rows.Scan or json.Unmarshal.",
+      "typed_api": [
+        "src/go/NativePointer.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_scalar_pointer"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_scalar_pointer"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_scalar_pointer_unsupported",
+        "test/snapshot/negative/native_scalar_pointer_nullable"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "go.NativePointer<T> at typed extern boundaries",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; restricted to admitted carrier types.",
+        "metal_compatibility_behavior": "Explicit native authority; identical admitted carrier rules.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "Admits only Int, String, Bool, and go.NativeAnyMap; arbitrary struct/slice pointers, taking the address of existing locals/fields, and general nil pointer modeling remain open."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.5"
+      ]
+    },
+    {
+      "id": "go-exported-structs-tags-interfaces",
+      "domain": "data",
+      "title": "Haxe-Authored Exported Go Structs, Tags, Zero/Nil, and Interfaces",
+      "go_concept": "Exported-field Go structs with struct tags, explicit zero/nil values, and structural Go interface satisfaction",
+      "status": "planned",
+      "priority": "p1",
+      "summary": "Typed authoring for exported Go struct fields (visible to Go reflection/templates/JSON), struct tags, zero/nil value rules, and verified Go interface method sets.",
+      "typed_api": [],
+      "generated_shape_tests": [],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Planned Go-native struct/tag/interface declarations",
+        "portable_default_behavior": "Not yet implemented; generated Haxe class fields remain unexported in Go.",
+        "metal_compatibility_behavior": "Not yet implemented; consumers currently use go.NativeAnyMap or extern value structs.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "not implemented; excluded from current release claim"
+      },
+      "gaps": [
+        "Haxe-authored classes emit unexported Go fields and do not yet support Go struct tags or reflection-visible exported struct types.",
+        "Go extern interface satisfaction checking from method sets is still in progress (haxe_go-vfp.8.4.1)."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.5",
+        "haxe_go-vfp.8.4",
+        "haxe_go-vfp.8.4.1",
+        "haxe_go-37b9"
+      ]
+    },
+    {
+      "id": "go-control-flow-ast-printers",
+      "domain": "control-flow",
+      "title": "Structured Go Control-Flow IR and Printers",
+      "go_concept": "Structured Go AST nodes for go, defer, chan send/recv, select, and composite literals",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Typed GoAST nodes and GoASTPrinter emit formatted Go control-flow statements without raw string concatenation in the backend.",
+      "typed_api": [
+        "src/reflaxe/go/ast/GoAST.hx",
+        "src/reflaxe/go/ast/GoASTPrinter.hx",
+        "src/reflaxe/go/ast/GoChannelDirection.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_go_defer_stmt_printer",
+        "test/snapshot/core/ast_channel_send_recv_printer",
+        "test/snapshot/core/ast_select_stmt_printer",
+        "test/snapshot/core/ast_structured_composite_control_printer"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/core/ast_go_defer_stmt_printer",
+        "test/snapshot/core/ast_select_stmt_printer"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/ast_invalid_go_operator",
+        "test/snapshot/negative/ast_invalid_go_type"
+      ],
+      "npm_scripts": [
+        "test:source-formatter"
+      ],
+      "profile_authority": {
+        "source_boundary": "Compiler GoAST IR shared across all profiles",
+        "portable_default_behavior": "Used internally by compiler lowering; never exposes raw Go strings to user code.",
+        "metal_compatibility_behavior": "Identical structured GoAST backend.",
+        "policy_axes": [
+          "strict_policy"
+        ],
+        "release_scope_disposition": "internal compiler IR foundation; release admission remains governed by compatibility-support-manifest.json"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-defer-surface",
+      "domain": "control-flow",
+      "title": "User-Facing Typed defer Authoring Surface",
+      "go_concept": "Go function-scoped defer cleanup statement",
+      "status": "planned",
+      "priority": "p1",
+      "summary": "Typed Go-native defer surface lowering directly to GoDefer AST with lexical LIFO cleanup semantics.",
+      "typed_api": [],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_go_defer_stmt_printer"
+      ],
+      "runtime_evidence": [],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Planned typed go.Go.defer surface in explicit Go-native modules",
+        "portable_default_behavior": "Not yet implemented; portable code uses explicit try/finally cleanup.",
+        "metal_compatibility_behavior": "Not yet implemented; only internal compiler AST printing exists.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "not implemented; excluded from current release claim"
+      },
+      "gaps": [
+        "GoDefer exists in GoASTPrinter, but no public typed Haxe defer API or runtime/panic-order test suite is published yet."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.4"
+      ]
+    },
+    {
+      "id": "go-panic-recover-control-flow",
+      "domain": "control-flow",
+      "title": "Implicit Go recover() Inside Haxe try/catch",
+      "go_concept": "Catching native Go panics through Haxe try/catch blocks",
+      "status": "excluded",
+      "priority": "p2",
+      "summary": "Haxe try/catch intentionally catches only Haxe throw values and does not implicitly translate native Go panics into Haxe exceptions.",
+      "typed_api": [],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_panic_not_haxe_catch"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_panic_not_haxe_catch",
+        "test/snapshot/go_native/goroutine_native_panic",
+        "runtime/hxrt/thread_test.go"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Excluded across both portable and metal presets",
+        "portable_default_behavior": "Haxe try/catch catches only Haxe throws; native Go panics remain fatal.",
+        "metal_compatibility_behavior": "Identical exclusion; native Go panics are not caught by Haxe try/catch.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "explicitly excluded by docs/concurrency-contract.md"
+      },
+      "gaps": [
+        "Converting native Go panics into Haxe exceptions would violate Go failure semantics and mask fatal bugs such as send-on-closed-channel or nil dereferences."
+      ],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-native-module-boundary",
+      "domain": "metadata",
+      "title": "@:goNative Module Authority and Orthogonal Native Policy Axes",
+      "go_concept": "Explicit module-level Go-native opt-in and preset-independent policy resolution",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "@:goNative (with @:goMetal compatibility alias) marks Go-native source ownership while canonical defines govern authority, specialization, fallback, and raw strictness.",
+      "typed_api": [
+        "src/reflaxe/go/ProfileResolver.hx",
+        "src/reflaxe/go/macros/NativeAuthorityGate.hx",
+        "src/reflaxe/go/macros/NativeBoundaryEnforcer.hx",
+        "src/reflaxe/go/macros/PortableNativeImportGate.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/explicit_policy_equivalence",
+        "test/snapshot/go_native/metal_preset_equivalence",
+        "test/snapshot/core/native_boundary_guarded_authority",
+        "test/snapshot/core/report_artifacts_native_policy_overrides"
+      ],
+      "runtime_evidence": [
+        "test/test_metal_preset_retention_contract.py",
+        "test/test_metal_graduation_contract.py",
+        "examples/interop_smoke",
+        "examples/worker_pool_select"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_authority_guarded_metal",
+        "test/snapshot/negative/portable_native_import_error",
+        "test/snapshot/negative/native_fallback_conflict",
+        "test/snapshot/negative/native_specialization_invalid"
+      ],
+      "npm_scripts": [
+        "test:release-contracts",
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "@:goNative / @:goMetal metadata and -D reflaxe_go_native_* defines",
+        "portable_default_behavior": "Resolves to portable_default preset (guarded authority, proven specialization, allow fallback, strict auto=off).",
+        "metal_compatibility_behavior": "Resolves to metal_compatibility preset (explicit authority, eager specialization, error fallback, strict auto=on).",
+        "policy_axes": [
+          "native_authority",
+          "native_specialization",
+          "native_fallback",
+          "strict_policy"
+        ],
+        "release_scope_disposition": "metal preset is compatibility-only in docs/compatibility-support-manifest.json; portable_default is admitted for named portable operations"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-extern-metadata-surface",
+      "domain": "metadata",
+      "title": "Typed Go Extern Binding Metadata (@:go.*)",
+      "go_concept": "Declarative Go package imports, symbol names, receivers, value structs, and ABI annotations",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Supports @:go.import, @:go.name, @:go.receiver, @:go.valueError, @:go.valueType, @:go.valueArgs, @:go.valueReturn, @:go.valueField, @:go.struct, @:go.tupleReturn, and @:go.tupleValueResults.",
+      "typed_api": [
+        "src/reflaxe/go/GoCompiler.hx",
+        "src/reflaxe/go/ast/GoImportPath.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_metadata_mapping",
+        "test/snapshot/go_native/extern_value_error_result",
+        "test/snapshot/go_native/extern_struct_value_abi",
+        "test/snapshot/go_native/extern_named_scalar_value_abi",
+        "test/snapshot/go_native/import_static_symbol_name"
+      ],
+      "runtime_evidence": [
+        "examples/interop_smoke",
+        "test/snapshot/go_native/extern_named_scalar_field_abi"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/ast_invalid_go_import_path",
+        "test/snapshot/negative/extern_value_field_wrong_type",
+        "test/snapshot/negative/extern_value_field_nullable"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "@:go.* extern metadata declarations",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; deterministic import and symbol lowering.",
+        "metal_compatibility_behavior": "Explicit native authority; identical extern ABI lowering.",
+        "policy_axes": [
+          "native_authority",
+          "strict_policy"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-build-constraints-metadata",
+      "domain": "metadata",
+      "title": "Typed Go Build Constraints (@:goBuildConstraint)",
+      "go_concept": "//go:build file-level platform and tag constraints",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Emits validated //go:build directives on generated Go files for platform-specific modules (darwin/linux/windows/cgo) with conflict detection.",
+      "typed_api": [
+        "src/reflaxe/go/GoCompiler.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/core/typed_go_build_constraints",
+        "test/snapshot/core/typed_go_build_constraint_constants",
+        "test/snapshot/core/go_file_name_build_constraints"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/core/typed_go_build_constraint_recovery"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/go_build_constraint_invalid",
+        "test/snapshot/negative/go_build_constraint_module_conflict",
+        "test/snapshot/negative/go_build_constraint_main"
+      ],
+      "npm_scripts": [
+        "test:go-file-names",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "@:goBuildConstraint module metadata",
+        "portable_default_behavior": "Validated and emitted identically under portable and metal presets.",
+        "metal_compatibility_behavior": "Identical validation and //go:build emission.",
+        "policy_axes": [
+          "build_constraints"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-stdlib-baseline-facades",
+      "domain": "stdlib",
+      "title": "Baseline Go Standard-Library Facades (fmt, time, context, net/http)",
+      "go_concept": "Typed std/go/* wrappers for fmt.Println, time.Time, context.Background, and net/http.StatusText",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Framework-owned starter facades in std/go/ lower directly to Go standard-library calls without raw injection.",
+      "typed_api": [
+        "std/go/Fmt.hx",
+        "std/go/Time.hx",
+        "std/go/Context.hx",
+        "std/go/ContextPkg.hx",
+        "std/go/Http.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_metadata_mapping"
+      ],
+      "runtime_evidence": [
+        "examples/interop_smoke"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/portable_native_import_error"
+      ],
+      "npm_scripts": [
+        "test:examples",
+        "test:canonical-std-layout"
+      ],
+      "profile_authority": {
+        "source_boundary": "std/go/*.hx public Go-native facades",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; preset-neutral Go stdlib call emission.",
+        "metal_compatibility_behavior": "Explicit native authority; identical Go stdlib call emission.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-stdlib-core-product-facades",
+      "domain": "stdlib",
+      "title": "Broader Core Go Standard-Library Facade Surface",
+      "go_concept": "Typed facades for os, io, net/http client/server, time timers/tickers, os/signal, encoding/json, and database/sql",
+      "status": "partial",
+      "priority": "p1",
+      "summary": "Only five minimal starter wrappers ship under std/go/ today; broader Go standard-library access currently relies on consumer-authored @:go.import externs.",
+      "typed_api": [
+        "std/go/Fmt.hx",
+        "std/go/Time.hx",
+        "std/go/Context.hx",
+        "std/go/Http.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_metadata_mapping"
+      ],
+      "runtime_evidence": [
+        "examples/interop_smoke"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "std/go/*.hx facades vs consumer-owned @:go.import externs",
+        "portable_default_behavior": "Guarded native authority outside @:goNative.",
+        "metal_compatibility_behavior": "Explicit native authority.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "Most Go standard-library packages do not yet ship first-party std/go/* facades and must be bound manually via @:go.import externs.",
+        "go.Fmt.println Haxe String value preservation is tracked separately in haxe_go-vfp.9.6.1."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.6",
+        "haxe_go-vfp.9.6.1"
+      ]
+    },
+    {
+      "id": "go-existing-module-mode",
+      "domain": "tooling",
+      "title": "Existing Go Module Integration Mode",
+      "go_concept": "Emitting generated Go packages inside a host go.mod repository with ownership confinement",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Preserves an existing Go repository's go.mod and handwritten packages while confining generated output to declared target packages and manifest-owned files.",
+      "typed_api": [
+        "src/reflaxe/go/CompilerInit.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/core/go_module_runtime_import_path"
+      ],
+      "runtime_evidence": [
+        "test/test_existing_module_preservation.py",
+        "test/test_existing_module_package_output.py",
+        "test/test_existing_module_structured_build.py",
+        "test/test_generated_output_confinement.py"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/post_generation_go_build_failure"
+      ],
+      "npm_scripts": [
+        "test:existing-module-preservation",
+        "test:existing-module-package-output",
+        "test:existing-module-structured-build",
+        "test:output-confinement"
+      ],
+      "profile_authority": {
+        "source_boundary": "Existing-module build defines (-D go_output, host go.mod preservation, package output)",
+        "portable_default_behavior": "Works with both portable and metal presets without changing source semantics.",
+        "metal_compatibility_behavior": "Identical existing-module preservation and confinement rules.",
+        "policy_axes": [
+          "runtime_packaging"
+        ],
+        "release_scope_disposition": "contract-tested tooling lane; portable beta release scope remains governed by compatibility-support-manifest.json"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-tooling-static-race-gates",
+      "domain": "tooling",
+      "title": "Go Tooling Gates (vet, -race, checkptr, staticcheck, govulncheck)",
+      "go_concept": "Standard Go safety, race-detector, pointer-check, static-analysis, and vulnerability gates",
+      "status": "supported",
+      "priority": "p1",
+      "summary": "Runs pinned Go vet, race detector, checkptr, staticcheck, and govulncheck gates across runtime, channel, and flagship generated Go targets.",
+      "typed_api": [
+        "scripts/security/run-go-tooling-gates.py"
+      ],
+      "generated_shape_tests": [
+        "test/test_go_tooling_gate_contract.py"
+      ],
+      "runtime_evidence": [
+        "test/test_go_tooling_gate_semantics.py",
+        "test/go_tooling/channel_gate_test.go",
+        "test/go_tooling/flagship_gate_test.go"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "security:go-tooling"
+      ],
+      "profile_authority": {
+        "source_boundary": "Repository CI and release tooling gate",
+        "portable_default_behavior": "Applies to portable runtime and generated targets.",
+        "metal_compatibility_behavior": "Applies equally to Go-native channel and flagship generated targets.",
+        "policy_axes": [
+          "strict_policy",
+          "runtime_packaging"
+        ],
+        "release_scope_disposition": "release-contract quality gate; supports compatibility-support-manifest.json evidence"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "goextern-binding-generator",
+      "domain": "tooling",
+      "title": "goextern Go-Package Extern Generator",
+      "go_concept": "Automated Haxe extern generation from Go packages via go/packages",
+      "status": "experimental",
+      "priority": "p1",
+      "summary": "tools/goextern inspects Go packages and emits typed Haxe externs using @:go.import/@:go.name/@:go.receiver metadata.",
+      "typed_api": [
+        "tools/goextern/main.go",
+        "tools/goextern/writer.go",
+        "tools/goextern/graph.go"
+      ],
+      "generated_shape_tests": [
+        "test/run-goextern-fixtures.py",
+        "test/test_goextern_ci_gate_contract.py"
+      ],
+      "runtime_evidence": [
+        "test/test_goextern_cross_package_e2e.py",
+        "tools/goextern/main_test.go"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:goextern",
+        "test:goextern:fixtures"
+      ],
+      "profile_authority": {
+        "source_boundary": "dev:goextern generator emitting typed @:go.* externs",
+        "portable_default_behavior": "Generated externs are Go-native source boundaries governed by native_authority.",
+        "metal_compatibility_behavior": "Generated externs compile cleanly under explicit native authority.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "experimental tooling; outside portable beta release claim"
+      },
+      "gaps": [
+        "Cross-root dependency closure unification (haxe_go-f58k) and the full typed external Go-package binding workflow (haxe_go-vfp.9.7) are still evolving."
+      ],
+      "follow_up_beads": [
+        "haxe_go-vfp.9.7",
+        "haxe_go-f58k"
+      ]
+    },
+    {
+      "id": "go-external-package-externs",
+      "domain": "external-packages",
+      "title": "Typed External Go Package Interop (Value Structs, Callbacks, Method Values)",
+      "go_concept": "Calling exported Go package functions, methods, callbacks, value structs, and named scalars",
+      "status": "supported",
+      "priority": "p0",
+      "summary": "Supports typed binding to standard-library and independent third-party Go packages including struct value ABI, zero values, named scalar types, callbacks, and method values.",
+      "typed_api": [
+        "src/reflaxe/go/GoCompiler.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_metadata_mapping",
+        "test/snapshot/go_native/extern_struct_value_abi",
+        "test/snapshot/go_native/extern_struct_zero_value",
+        "test/snapshot/go_native/extern_method_value",
+        "test/snapshot/go_native/function_callback_boundary"
+      ],
+      "runtime_evidence": [
+        "examples/interop_smoke",
+        "test/snapshot/go_native/extern_named_scalar_value_abi",
+        "test/snapshot/go_native/function_callback_native_string"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/extern_value_field_wrong_type",
+        "test/snapshot/negative/extern_value_field_nullable"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:examples"
+      ],
+      "profile_authority": {
+        "source_boundary": "Typed @:go.import extern declarations for stdlib or independent third-party Go packages",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; preset-neutral ABI lowering.",
+        "metal_compatibility_behavior": "Explicit native authority; identical ABI lowering.",
+        "policy_axes": [
+          "native_authority",
+          "strict_policy"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-extern-variadic-boundary",
+      "domain": "external-packages",
+      "title": "Typed Go Extern Variadics (...T and ...any)",
+      "go_concept": "Go variadic parameters (...T, ...any) and slice spreading at extern call sites",
+      "status": "partial",
+      "priority": "p0",
+      "summary": "Typed Go externs support variadic rest arguments and slice-spread boundaries for common Go APIs such as fmt and database/sql.",
+      "typed_api": [
+        "src/reflaxe/go/GoCompiler.hx",
+        "src/go/NativeAny.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/extern_variadic_rest",
+        "test/snapshot/go_native/extern_typed_variadic_rest",
+        "test/snapshot/go_native/extern_rest_array_boundary",
+        "test/snapshot/go_native/extern_variadic_error_slice"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/extern_variadic_nested_call"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [
+        "test:go-native"
+      ],
+      "profile_authority": {
+        "source_boundary": "haxe.Rest<T> parameters on @:go.import extern declarations",
+        "portable_default_behavior": "Guarded native authority outside @:goNative.",
+        "metal_compatibility_behavior": "Explicit native authority; identical variadic ABI lowering.",
+        "policy_axes": [
+          "native_authority"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [
+        "Typed haxe.Rest<go.NativeAny> variadic default ergonomics (haxe_go-eg9v) and spreading Array<Dynamic> by value into Go ...any (haxe_go-8jhy) remain open."
+      ],
+      "follow_up_beads": [
+        "haxe_go-eg9v",
+        "haxe_go-8jhy"
+      ]
+    },
+    {
+      "id": "go-native-syscall-buffer-address",
+      "domain": "unsafe-cgo",
+      "title": "Constrained Syscall Byte-Buffer Address Passing",
+      "go_concept": "Passing &buf[0] as uintptr directly in a syscall.Syscall call without general unsafe.Pointer",
+      "status": "supported",
+      "priority": "p2",
+      "summary": "Allows passing the address of a native byte buffer directly to a syscall extern (such as macOS F_GETPATH) while rejecting pointer arithmetic, binding, or escaping addresses.",
+      "typed_api": [
+        "src/go/NativeUintptr.hx",
+        "src/go/NativeSlice.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/go_native/native_syscall_buffer_address",
+        "test/snapshot/go_native/native_syscall_address_unsafe_name"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_syscall_buffer_address"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_syscall_address_int_arithmetic",
+        "test/snapshot/negative/native_syscall_address_return",
+        "test/snapshot/negative/native_syscall_address_local",
+        "test/snapshot/negative/native_syscall_address_bind"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "Direct syscall extern call argument taking NativeUintptr buffer address",
+        "portable_default_behavior": "Guarded native authority outside @:goNative; all non-call-site escapes fail compile.",
+        "metal_compatibility_behavior": "Explicit native authority; identical strict escape rejections.",
+        "policy_axes": [
+          "native_authority",
+          "strict_policy"
+        ],
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
+      },
+      "gaps": [],
+      "follow_up_beads": []
+    },
+    {
+      "id": "go-general-unsafe-pointer",
+      "domain": "unsafe-cgo",
+      "title": "Arbitrary unsafe.Pointer Arithmetic and Type Punning",
+      "go_concept": "General Go unsafe.Pointer casts and uintptr arithmetic",
+      "status": "excluded",
+      "priority": "p2",
+      "summary": "General unsafe.Pointer manipulation is excluded from typed Go-native authoring to preserve memory safety and Go checkptr invariants.",
+      "typed_api": [],
+      "generated_shape_tests": [],
+      "runtime_evidence": [],
+      "negative_evidence": [
+        "test/snapshot/negative/native_syscall_address_int_arithmetic",
+        "test/snapshot/negative/native_uintptr_arithmetic"
+      ],
+      "npm_scripts": [
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "Excluded across all presets and modules",
+        "portable_default_behavior": "Rejected at compile time.",
+        "metal_compatibility_behavior": "Rejected at compile time.",
+        "policy_axes": [
+          "strict_policy"
+        ],
+        "release_scope_disposition": "explicitly excluded"
+      },
+      "gaps": [
+        "Arbitrary pointer arithmetic violates Go GC safety and checkptr rules; narrow platform needs must use a checked boundary like constrained syscall buffer addressing."
+      ],
+      "follow_up_beads": []
+    },
+    {
+      "id": "raw-go-injection-escape",
+      "domain": "unsafe-cgo",
+      "title": "Raw __go__ Injection in User Code",
+      "go_concept": "Embedding raw Go code strings via reflaxe.go.macros.GoInjection.__go__",
+      "status": "excluded",
+      "priority": "p0",
+      "summary": "Raw __go__ injection is excluded from application, example, and @:goNative user modules and confined strictly to framework-owned @:goAllowRaw boundaries.",
+      "typed_api": [
+        "src/reflaxe/go/macros/GoInjection.hx",
+        "src/reflaxe/go/macros/StrictModeEnforcer.hx"
+      ],
+      "generated_shape_tests": [
+        "test/snapshot/core/strict_mode_injection_allow_raw"
+      ],
+      "runtime_evidence": [
+        "test/test_raw_injection_hygiene_contract.py"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/strict_mode_injection",
+        "test/snapshot/negative/go_metal_lane_injection",
+        "test/snapshot/negative/metal_profile_injection",
+        "test/snapshot/negative/strict_examples_injection"
+      ],
+      "npm_scripts": [
+        "test:release-contracts",
+        "test:negative"
+      ],
+      "profile_authority": {
+        "source_boundary": "Framework-only @:goAllowRaw escape; forbidden in app, example, and @:goNative code",
+        "portable_default_behavior": "Rejected in @:goNative modules and whenever strict_policy is enabled.",
+        "metal_compatibility_behavior": "Strict raw boundary enabled by default; raw __go__ fails compilation.",
+        "policy_axes": [
+          "strict_policy",
+          "native_authority"
+        ],
+        "release_scope_disposition": "explicitly excluded from user-facing APIs"
+      },
+      "gaps": [
+        "Raw string injection bypasses Haxe typing, import tracking, and Go AST validation; use typed go.* APIs or @:go.* externs instead."
+      ],
+      "follow_up_beads": []
+    },
+    {
+      "id": "cgo-interop-boundary",
+      "domain": "unsafe-cgo",
+      "title": "First-Class Haxe-Authored CGO (import \"C\") Emission",
+      "go_concept": "Authoring inline C preambles and import \"C\" directly from Haxe source",
+      "status": "excluded",
+      "priority": "p2",
+      "summary": "Direct CGO preamble emission from Haxe source is excluded; Go dependencies that require CGO integrate via existing Go module mode and typed Go externs.",
+      "typed_api": [],
+      "generated_shape_tests": [],
+      "runtime_evidence": [
+        "docs/existing-go-module-mode.md"
+      ],
+      "negative_evidence": [],
+      "npm_scripts": [],
+      "profile_authority": {
+        "source_boundary": "Excluded from Haxe source authoring; external CGO Go packages bind through @:go.import in existing-module mode",
+        "portable_default_behavior": "Pure-Go generation without emitting import \"C\"; compatible with CGO_ENABLED=0 builds when no CGO dependency is linked.",
+        "metal_compatibility_behavior": "Identical pure-Go generation boundary.",
+        "policy_axes": [
+          "build_constraints",
+          "runtime_packaging"
+        ],
+        "release_scope_disposition": "explicitly excluded; pure-Go output remains the compiler contract"
+      },
+      "gaps": [
+        "Emitting arbitrary C preambles from Haxe is outside haxe.go's typed Go AST contract; use @:goBuildConstraint(\"cgo\") / @:goBuildConstraint(\"!cgo\") with Go-side packages when a host Go project links a CGO library."
+      ],
+      "follow_up_beads": []
+    }
+  ],
+  "canonical_examples": [
+    {
+      "example_id": "interop_smoke",
+      "tier": "capability-showcase",
+      "lanes": [
+        "default",
+        "ci"
+      ],
+      "capability_ids": [
+        "go-result-error-facade",
+        "go-native-module-boundary",
+        "go-extern-metadata-surface",
+        "go-stdlib-baseline-facades",
+        "go-external-package-externs",
+        "raw-go-injection-escape"
+      ],
+      "alignment_note": "Proves preset-neutral typed Go externs, @:go.valueError -> go.Result<T>, and starter std/go/* facades without raw __go__."
+    },
+    {
+      "example_id": "worker_pool_select",
+      "tier": "capability-showcase",
+      "lanes": [
+        "default",
+        "ci"
+      ],
+      "capability_ids": [
+        "go-spawn-detached-goroutine",
+        "go-chan-facade",
+        "select-priority-polling-helpers",
+        "select-native-go-dsl",
+        "go-native-module-boundary",
+        "raw-go-injection-escape"
+      ],
+      "alignment_note": "Exercises goroutines, go.Chan<T>, and deterministic go.Select helpers today, and serves as the primary P0 priority anchor for migrating to the true Go select DSL (haxe_go-vfp.9.3)."
+    },
+    {
+      "example_id": "pulseforge",
+      "tier": "flagship-application",
+      "lanes": [
+        "ci"
+      ],
+      "capability_ids": [
+        "go-spawn-detached-goroutine",
+        "go-chan-facade",
+        "select-priority-polling-helpers",
+        "go-slice-map-facades",
+        "go-native-module-boundary",
+        "go-tooling-static-race-gates",
+        "raw-go-injection-escape"
+      ],
+      "alignment_note": "Flagship observability pipeline proving explicit Go-native worker/channel/collection hot paths under metal collection-purity and Go race/tooling gates."
+    },
+    {
+      "example_id": "fluxproxy",
+      "tier": "flagship-application",
+      "lanes": [
+        "ci"
+      ],
+      "capability_ids": [
+        "go-spawn-detached-goroutine",
+        "go-chan-facade",
+        "select-priority-polling-helpers",
+        "go-slice-map-facades",
+        "go-native-module-boundary",
+        "go-tooling-static-race-gates",
+        "raw-go-injection-escape"
+      ],
+      "alignment_note": "Flagship proxy pipeline keeping one domain contract across portable/core and explicit Go-native worker variants without raw __go__."
+    }
+  ]
+}

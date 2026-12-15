@@ -3,7 +3,11 @@
 This page is an implementation and evidence inventory. It is not the release
 support authority. The authoritative release scope is the generated
 [compatibility and support matrix](compatibility-support-matrix.md), backed by
-the [machine manifest](compatibility-support-manifest.json). A `Supported` row
+the [machine manifest](compatibility-support-manifest.json). For explicit
+Go-native capabilities (`go.*`, `@:goNative`, `@:go.*` externs, tooling, and
+unsafe/cgo boundaries), see the generated
+[Go-native capability matrix](go-native-capability-matrix.md), backed by
+[go-native-capability-manifest.json](go-native-capability-manifest.json). A `Supported` row
 here proves the covered case; it does not admit every member, error path,
 platform, or trust model.
 

@@ -14,6 +14,7 @@ Quick context:
 Go APIs and `@:goNative` when a module intentionally owns Go semantics.
 
 Reference glossary: `docs/glossary.md`.
+Go-native capability status across all Go language, runtime, stdlib, tooling, and interop domains: [Go-native capability matrix](go-native-capability-matrix.md).
 
 ## 1) Worker pool with channels
 
