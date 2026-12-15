@@ -10,7 +10,7 @@ mechanisms that keep those two products distinct.
 foreground workers: generated `main` waits for them, including nested workers.
 An uncaught Haxe throw ends only that worker after a stable stderr report.
 
-`go.Go.spawn`, `go.Chan<T>`, `go.Select.run(...)`, and `go.PriorityPoll` are explicit Go-native APIs. A
+`go.Go.spawn`, `go.Chan<T>`, `go.NativeChan<T>`/`go.NativeRecvChan<T>`/`go.NativeSendChan<T>`, `go.Select.run(...)`, and `go.PriorityPoll` are explicit Go-native APIs. A
 spawned goroutine is not joined when `main` returns, and a native panic is not a
 Haxe catch value. These semantics are API-scoped; choosing the `metal`
 compatibility preset is neither necessary nor sufficient to opt into them.
@@ -101,9 +101,12 @@ unwinding as Go panics and are not accepted by Haxe `try`/`catch`.
 simultaneously ready cases, single-evaluation of channel and send-value
 expressions in source order, nil-channel disabled arms, comma-ok receive, and
 enclosing-loop `break`/`continue` semantics without `reflect.Select` or raw
-`__go__`. Deterministic non-blocking branch-priority polling is separated under
-`go.PriorityPoll` (with legacy `go.Select.recv/recv2/send/send2` retained as
-compatibility aliases).
+`__go__`. It accepts both `go.Chan<T>` and direct native Go channel carriers
+(`go.NativeChan<T>`, `go.NativeRecvChan<T>`, `go.NativeSendChan<T>`, with
+`go.NativeValue<T>` for value-element channels such as `time.Ticker.C`'s
+`<-chan time.Time`). Deterministic non-blocking branch-priority polling is
+separated under `go.PriorityPoll` (with legacy `go.Select.recv/recv2/send/send2`
+retained as compatibility aliases).
 
 ## Evidence and no-retry policy
 
@@ -118,11 +121,12 @@ The release tooling runs these contracts without flaky-test retries:
   throw;
 - generated generic and specialized channel tests for buffered close, nil
   channels, closed/empty comma-ok behavior, send-after-close, and double-close,
-  plus generated native `go.Select.run(...)` race/checkptr/vet/staticcheck tests;
+  plus generated native `go.Select.run(...)` and `go.NativeChan<T>` (`signal.Notify` / `time.Ticker.C`) race/checkptr/vet/staticcheck tests;
 - snapshot and runtime contracts in `stdlib/sys_thread_runtime_direct`,
   `stdlib/sys_thread_primitives_direct`, `go_native/goroutine_native_panic`,
   `go_native/channel_try_recv`, `go_native/select_dsl_basic`,
   `go_native/select_dsl_metal`, `go_native/select_dsl_opt_none`,
+  `go_native/native_chan_signal_ticker`, `go_native/native_chan_ops`,
   `go_native/priority_poll_helpers`, and `core/ast_select_stmt_printer`.
 
 Run the release-facing race/static-analysis lane with:

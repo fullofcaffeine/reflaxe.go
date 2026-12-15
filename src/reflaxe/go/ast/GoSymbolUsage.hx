@@ -261,6 +261,9 @@ class GoSymbolUsage {
 				visitType(elementType);
 				visitExpr(length);
 				visitOptionalExpr(capacity);
+			case GoMakeChan(elementType, buffer):
+				visitType(elementType);
+				visitOptionalExpr(buffer);
 			case GoFuncLiteral(parameters, results, body):
 				visitParams(parameters);
 				visitTypes(results);

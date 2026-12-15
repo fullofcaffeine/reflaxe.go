@@ -428,6 +428,11 @@ class GoASTPrinter {
 				+ printExpr(length)
 				+ (capacity == null ? "" : ", " + printExpr(capacity))
 				+ ")";
+			case GoMakeChan(elementType, buffer):
+				"make(chan "
+				+ elementType.render()
+				+ (buffer == null ? "" : ", " + printExpr(buffer))
+				+ ")";
 			case GoFuncLiteral(params, results, body):
 				var out = new StringBuf();
 				out.add("func(");

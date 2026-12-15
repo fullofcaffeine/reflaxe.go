@@ -1,0 +1,1 @@
+go.NativeValue supports only String and @:go.struct/@:go.valueType extern classes

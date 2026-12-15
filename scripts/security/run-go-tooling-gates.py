@@ -68,6 +68,11 @@ TARGETS = (
         fixture="test/go_tooling/select_dsl_gate_test.go",
     ),
     Target(
+        name="go-native-chan",
+        source="test/snapshot/go_native/native_chan_signal_ticker/intended",
+        fixture="test/go_tooling/native_chan_gate_test.go",
+    ),
+    Target(
         name="pulseforge-portable",
         source="examples/pulseforge/generated/portable",
         fixture="test/go_tooling/flagship_gate_test.go",

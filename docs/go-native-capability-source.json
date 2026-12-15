@@ -428,33 +428,47 @@
       "domain": "concurrency",
       "title": "Native Go chan T / chan<- T / <-chan T Extern Interop",
       "go_concept": "Real Go channel types passable to stdlib APIs like signal.Notify and readable from fields like time.Ticker.C",
-      "status": "planned",
+      "status": "supported",
       "priority": "p0",
-      "summary": "Typed native channel carrier exposing real Go chan T, send-only chan<- T, and receive-only <-chan T types for Go stdlib and third-party interop.",
-      "typed_api": [],
-      "generated_shape_tests": [
-        "test/snapshot/core/ast_channel_send_recv_printer"
+      "summary": "go.NativeChan<T>, go.NativeRecvChan<T>, go.NativeSendChan<T>, and go.NativeValue<T> expose real Go chan T, <-chan T, and chan<- T types for Go stdlib and third-party interop alongside go.Select.run(...).",
+      "typed_api": [
+        "src/go/NativeChan.hx",
+        "src/go/NativeRecvChan.hx",
+        "src/go/NativeSendChan.hx",
+        "src/go/NativeValue.hx"
       ],
-      "runtime_evidence": [],
-      "negative_evidence": [],
-      "npm_scripts": [],
+      "generated_shape_tests": [
+        "test/snapshot/core/ast_channel_send_recv_printer",
+        "test/snapshot/go_native/native_chan_signal_ticker",
+        "test/snapshot/go_native/native_chan_ops"
+      ],
+      "runtime_evidence": [
+        "test/snapshot/go_native/native_chan_signal_ticker",
+        "test/snapshot/go_native/native_chan_ops",
+        "test/go_tooling/native_chan_gate_test.go"
+      ],
+      "negative_evidence": [
+        "test/snapshot/negative/native_chan_recv_on_send_only",
+        "test/snapshot/negative/native_chan_send_on_recv_only",
+        "test/snapshot/negative/native_value_unsupported",
+        "test/snapshot/negative/native_chan_method_value"
+      ],
+      "npm_scripts": [
+        "test:go-native",
+        "security:go-tooling"
+      ],
       "profile_authority": {
-        "source_boundary": "Planned typed native Go channel carrier for extern boundaries",
-        "portable_default_behavior": "Not yet implemented; go.Chan<T> is a wrapper class rather than a bare Go chan T parameter/field carrier.",
-        "metal_compatibility_behavior": "Not yet implemented.",
+        "source_boundary": "go.NativeChan<T>, go.NativeRecvChan<T>, go.NativeSendChan<T>, and go.NativeValue<T> at explicit Go interop boundaries",
+        "portable_default_behavior": "Explicit Go-native carrier; lowers directly to native Go chan T / <-chan T / chan<- T and works directly inside go.Select.run(...) even with -D go_opt=none.",
+        "metal_compatibility_behavior": "Explicit Go-native carrier; identical native Go chan T / <-chan T / chan<- T lowering with zero wrapper boxing.",
         "policy_axes": [
           "native_authority",
           "native_specialization"
         ],
-        "release_scope_disposition": "not implemented; excluded from current release claim"
+        "release_scope_disposition": "outside portable beta release claim (governed by compatibility-support-manifest.json)"
       },
-      "gaps": [
-        "go.Chan<T> cannot yet be passed directly to Go APIs taking chan<- os.Signal or bind receive-only fields like time.Ticker.C (<-chan time.Time)."
-      ],
-      "follow_up_beads": [
-        "haxe_go-4etb.2",
-        "haxe_go-vfp.9.4"
-      ]
+      "gaps": [],
+      "follow_up_beads": []
     },
     {
       "id": "go-sync-atomic-cancellation-surfaces",

@@ -1,0 +1,1 @@
+go.NativeChan.make must be called directly

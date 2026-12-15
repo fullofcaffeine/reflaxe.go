@@ -149,12 +149,33 @@ class Select {
 extern class __SelectIntrinsics {
 	public static function __selectBegin():Void;
 	public static function __selectEnd():Void;
+
+	@:overload(function<T>(channel:NativeRecvChan<T>):Bool {})
+	@:overload(function<T>(channel:NativeChan<T>):Bool {})
 	public static function __armRecv<T>(channel:Chan<T>):Bool;
+
+	@:overload(function<T>(channel:NativeRecvChan<T>):Bool {})
+	@:overload(function<T>(channel:NativeChan<T>):Bool {})
 	public static function __armRecvOk<T>(channel:Chan<T>):Bool;
+
+	@:overload(function<T>(channel:NativeRecvChan<T>):Bool {})
+	@:overload(function<T>(channel:NativeChan<T>):Bool {})
 	public static function __armRecvDiscard<T>(channel:Chan<T>):Bool;
+
+	@:overload(function<T>(channel:NativeSendChan<NativeValue<T>>, value:T):Bool {})
+	@:overload(function<T>(channel:NativeChan<NativeValue<T>>, value:T):Bool {})
+	@:overload(function<T>(channel:NativeSendChan<T>, value:T):Bool {})
+	@:overload(function<T>(channel:NativeChan<T>, value:T):Bool {})
 	public static function __armSend<T>(channel:Chan<T>, value:T):Bool;
+
 	public static function __armDefault():Bool;
+
+	@:overload(function<T>(channel:NativeRecvChan<NativeValue<T>>):T {})
+	@:overload(function<T>(channel:NativeChan<NativeValue<T>>):T {})
+	@:overload(function<T>(channel:NativeRecvChan<T>):T {})
+	@:overload(function<T>(channel:NativeChan<T>):T {})
 	public static function __recvValue<T>(channel:Chan<T>):T;
+
 	public static function __recvOkFlag():Bool;
 }
 #end

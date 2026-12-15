@@ -150,6 +150,8 @@ class RewriteStringOpsPass implements IGoASTPass {
 				GoExpr.GoCompositeLiteral(typeName, [for (element in elements) rewriteCompositeElement(element)]);
 			case GoExpr.GoMakeSlice(elementType, length, capacity):
 				GoExpr.GoMakeSlice(elementType, rewriteExpr(length), capacity == null ? null : rewriteExpr(capacity));
+			case GoExpr.GoMakeChan(elementType, buffer):
+				GoExpr.GoMakeChan(elementType, buffer == null ? null : rewriteExpr(buffer));
 			case GoExpr.GoFuncLiteral(params, results, body):
 				GoExpr.GoFuncLiteral(params, results, [for (stmt in body) rewriteStmt(stmt)]);
 			case GoExpr.GoTypeAssert(inner, typeName):

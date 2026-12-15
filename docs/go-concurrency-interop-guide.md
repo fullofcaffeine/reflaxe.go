@@ -7,7 +7,7 @@ Quick context:
 
 - `portable` and `metal` are compatible policy presets. See
   `docs/native-policy-presets.md`.
-- `go.*` APIs (`go.Go`, `go.Chan`, `go.Select`, `go.PriorityPoll`) are Go-native facades. They are powerful, but they are not portability-safe across non-Go targets.
+- `go.*` APIs (`go.Go`, `go.Chan`, `go.NativeChan`, `go.NativeRecvChan`, `go.NativeSendChan`, `go.Select`, `go.PriorityPoll`) are Go-native facades. They are powerful, but they are not portability-safe across non-Go targets.
 - `interop` means calling Go packages through typed extern metadata (`@:go.import`, `@:go.name`, `@:go.receiver`) instead of raw string injection.
 
 `metal` is not required for good Go output. Start with `portable`; use typed
@@ -22,7 +22,7 @@ Reference app: `examples/worker_pool_select`.
 
 Core pattern:
 
-- `go.Go.newChan<T>(buffer)` for buffered queues.
+- `go.Go.newChan<T>(buffer)` for buffered queues, or `go.NativeChan.make<T>(buffer)` / `go.NativeRecvChan<T>` / `go.NativeSendChan<T>` (with `go.NativeValue<T>` for value-element channels like `<-chan time.Time`) when interoperating directly with Go stdlib channel APIs such as `os/signal.Notify` and `time.Ticker.C`.
 - `go.Go.spawn(fn)` for worker fan-out.
 - `go.Select.run(...)` for true native Go `select` statements (`recv(ch, v -> ...)`, `recvOk(ch, (v, ok) -> ...)`, `recvDiscard(ch, () -> ...)`, `send(ch, val, () -> ...)`, `onDefault(() -> ...)`) with blocking waits, pseudo-random ready-case choice, nil-channel disabling, single-evaluation channel/value expressions in source order, and loop-targeted `break`/`continue`.
 - `go.PriorityPoll.recv/recv2/send/send2` when deterministic non-blocking branch-priority polling is explicitly wanted (legacy `go.Select.recv/recv2/send/send2` helpers remain as compatibility aliases).

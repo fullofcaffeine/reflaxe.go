@@ -1,0 +1,2 @@
+first=tick:true secondStopped=false
+stop=signal:true stopDiscard=true

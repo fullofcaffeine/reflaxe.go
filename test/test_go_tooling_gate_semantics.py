@@ -18,6 +18,7 @@ EXPECTED_TARGETS = {
     "sys-thread-runtime",
     "go-channel-runtime",
     "go-select-dsl",
+    "go-native-chan",
     "pulseforge-portable",
     "pulseforge-metal",
     "fluxproxy-portable",

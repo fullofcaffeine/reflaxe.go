@@ -144,8 +144,8 @@ class GoNativeCapabilityMatrixTest(unittest.TestCase):
         self.assertIn("src/go/PriorityPoll.hx", by_id["select-priority-polling-helpers"]["typed_api"])
         self.assertEqual(by_id["select-native-go-dsl"]["status"], "supported")
         self.assertIn("src/reflaxe/go/macros/GoSelectMacro.hx", by_id["select-native-go-dsl"]["typed_api"])
-        self.assertEqual(by_id["native-go-channel-carrier-interop"]["status"], "planned")
-        self.assertIn("haxe_go-4etb.2", by_id["native-go-channel-carrier-interop"]["follow_up_beads"])
+        self.assertEqual(by_id["native-go-channel-carrier-interop"]["status"], "supported")
+        self.assertIn("src/go/NativeChan.hx", by_id["native-go-channel-carrier-interop"]["typed_api"])
         self.assertEqual(by_id["raw-go-injection-escape"]["status"], "excluded")
         self.assertEqual(by_id["cgo-interop-boundary"]["status"], "excluded")
 

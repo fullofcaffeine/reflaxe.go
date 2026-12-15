@@ -4,10 +4,23 @@ package reflaxe.go.compiler;
 import haxe.macro.Context;
 import haxe.macro.Type;
 import haxe.macro.TypeTools;
+import reflaxe.go.ast.GoChannelDirection;
 import reflaxe.go.naming.GoNaming;
 
 typedef GoClassTypeNamer = ClassType->String;
 typedef GoEnumTypeNamer = EnumType->String;
+
+enum GoNativeChanValueKind {
+	Ordinary;
+	NativeValueString;
+	NativeValueExtern;
+}
+
+typedef GoNativeChanInfo = {
+	final direction:GoChannelDirection;
+	final elementType:Type;
+	final valueKind:GoNativeChanValueKind;
+}
 
 class GoTypeMapper {
 	/**
@@ -124,6 +137,10 @@ class GoTypeMapper {
 		}
 		if (isNativeAnyMapType(type)) {
 			return "map[string]any";
+		}
+		var nativeChanInfo = nativeChanTypeInfo(type);
+		if (nativeChanInfo != null) {
+			return nativeChanGoType(nativeChanInfo, classTypeName, enumTypeName);
 		}
 		var nativeSliceElement = nativeSliceElementType(type);
 		if (nativeSliceElement != null) {
@@ -719,6 +736,10 @@ class GoTypeMapper {
 		if (isNativeAnyMapType(type)) {
 			return "map[string]any";
 		}
+		var nativeChanInfo = nativeChanTypeInfo(type);
+		if (nativeChanInfo != null) {
+			return nativeChanGoType(nativeChanInfo, classTypeName, enumTypeName);
+		}
 		var nativeSliceElement = nativeSliceElementType(type);
 		if (nativeSliceElement != null) {
 			return "[]" + arrayElementStorageGoType(nativeSliceElement, classTypeName, enumTypeName);
@@ -992,6 +1013,148 @@ class GoTypeMapper {
 
 	/** The diagnostic for a `go.NativePointer` element outside the admitted set. */
 	public static final NATIVE_POINTER_ELEMENT_ERROR = "go.NativePointer supports only Int, String, Bool, and go.NativeAnyMap";
+
+	/** The diagnostic for a `go.NativeValue` element outside the admitted set. */
+	public static final NATIVE_VALUE_ELEMENT_ERROR = "go.NativeValue supports only String and @:go.struct/@:go.valueType extern classes";
+
+	/** Resolves the inner type of `go.NativeValue<T>` before alias following strips the abstract. */
+	public static function nativeValueInnerType(type:Type):Null<Type> {
+		var current = type;
+		while (true) {
+			switch (current) {
+				case TMono(ref):
+					var resolved = ref.get();
+					if (resolved == null) {
+						return null;
+					}
+					current = resolved;
+				case TLazy(resolve):
+					current = resolve();
+				case TType(_, _):
+					current = Context.follow(current, true);
+				case TAbstract(abstractRef, params) if (declarationPath(abstractRef) == "go.NativeValue" && params.length == 1):
+					return params[0];
+				case _:
+					return null;
+			}
+		}
+	}
+
+	/**
+		What: Resolves explicit native Go channel carriers (`go.NativeChan<T>`,
+		`go.NativeRecvChan<T>`, `go.NativeSendChan<T>`) together with their
+		channel direction and optional `go.NativeValue<T>` element wrapper.
+
+		Why: Go standard-library APIs use directional native channels (`chan T`,
+		`<-chan T`, `chan<- T`) and value-element channels such as `<-chan time.Time`.
+
+		How: Follow type aliases, monomorphs, and `Null<...>` (channels are
+		natively nil-capable) while keeping the `NativeRecvChan`/`NativeSendChan`
+		abstracts intact, then validate any `go.NativeValue<T>` element wrapper.
+	**/
+	public static function nativeChanTypeInfo(type:Type):Null<GoNativeChanInfo> {
+		var current = type;
+		while (true) {
+			switch (current) {
+				case TMono(ref):
+					var resolved = ref.get();
+					if (resolved == null) {
+						return null;
+					}
+					current = resolved;
+				case TLazy(resolve):
+					current = resolve();
+				case TType(typeRef, params) if (declarationPath(typeRef) == "Null" && params.length == 1):
+					current = params[0];
+				case TType(_, _):
+					current = Context.follow(current, true);
+				case TAbstract(abstractRef, params) if (declarationPath(abstractRef) == "Null" && params.length == 1):
+					current = params[0];
+				case TInst(classRef, params) if (declarationPath(classRef) == "go.NativeChan" && params.length == 1):
+					return buildNativeChanInfo(GoChannelDirection.Bidirectional, params[0]);
+				case TAbstract(abstractRef, params) if (declarationPath(abstractRef) == "go.NativeRecvChan" && params.length == 1):
+					return buildNativeChanInfo(GoChannelDirection.ReceiveOnly, params[0]);
+				case TInst(classRef, params) if (declarationPath(classRef) == "go._NativeRecvChan.NativeRecvChanHandle"
+					&& params.length == 1):
+					return buildNativeChanInfo(GoChannelDirection.ReceiveOnly, params[0]);
+				case TAbstract(abstractRef, params) if (declarationPath(abstractRef) == "go.NativeSendChan" && params.length == 1):
+					return buildNativeChanInfo(GoChannelDirection.SendOnly, params[0]);
+				case TInst(classRef, params) if (declarationPath(classRef) == "go._NativeSendChan.NativeSendChanHandle"
+					&& params.length == 1):
+					return buildNativeChanInfo(GoChannelDirection.SendOnly, params[0]);
+				case _:
+					return null;
+			}
+		}
+	}
+
+	static function buildNativeChanInfo(direction:GoChannelDirection, rawElement:Type):GoNativeChanInfo {
+		var valueInner = nativeValueInnerType(rawElement);
+		if (valueInner == null) {
+			return {
+				direction: direction,
+				elementType: rawElement,
+				valueKind: GoNativeChanValueKind.Ordinary
+			};
+		}
+		if (isNullablePrimitiveType(valueInner)) {
+			Context.fatalError(NATIVE_VALUE_ELEMENT_ERROR, Context.currentPos());
+		}
+		return switch (Context.follow(valueInner)) {
+			case TInst(classRef, _) if (declarationPath(classRef) == "String"):
+				{
+					direction: direction,
+					elementType: valueInner,
+					valueKind: GoNativeChanValueKind.NativeValueString
+				};
+			case TInst(classRef, _) if (isNativeGoValueExternClass(classRef.get())):
+				{
+					direction: direction,
+					elementType: valueInner,
+					valueKind: GoNativeChanValueKind.NativeValueExtern
+				};
+			case _:
+				Context.fatalError(NATIVE_VALUE_ELEMENT_ERROR, Context.currentPos());
+				{
+					direction: direction,
+					elementType: valueInner,
+					valueKind: GoNativeChanValueKind.Ordinary
+				};
+		};
+	}
+
+	static function isNativeGoValueExternClass(classType:ClassType):Bool {
+		return classType.isExtern
+			&& (classType.meta.has(":go.struct") || classType.meta.has("go.struct") || classType.meta.has(":go.valueType")
+				|| classType.meta.has("go.valueType"));
+	}
+
+	/** Maps a resolved native Go channel carrier's element type to Go syntax. */
+	public static function nativeChanElementGoType(info:GoNativeChanInfo, classTypeName:GoClassTypeNamer, enumTypeName:GoEnumTypeNamer):String {
+		return switch (info.valueKind) {
+			case NativeValueString:
+				"string";
+			case NativeValueExtern:
+				switch (Context.follow(info.elementType)) {
+					case TInst(classRef, _):
+						classTypeName(classRef.get());
+					case _:
+						"any";
+				};
+			case Ordinary:
+				arrayElementStorageGoType(info.elementType, classTypeName, enumTypeName);
+		};
+	}
+
+	/** Maps a resolved native Go channel carrier to `chan T`, `<-chan T`, or `chan<- T`. */
+	public static function nativeChanGoType(info:GoNativeChanInfo, classTypeName:GoClassTypeNamer, enumTypeName:GoEnumTypeNamer):String {
+		var elem = nativeChanElementGoType(info, classTypeName, enumTypeName);
+		return switch (info.direction) {
+			case Bidirectional: "chan " + elem;
+			case ReceiveOnly: "<-chan " + elem;
+			case SendOnly: "chan<- " + elem;
+		};
+	}
 
 	/**
 		What: Maps the admitted `go.NativePointer` elements to native Go element

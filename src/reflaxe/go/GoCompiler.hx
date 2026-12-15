@@ -44,6 +44,8 @@ import reflaxe.go.compiler.GoStdlibShimClassifier;
 import reflaxe.go.compiler.GoStdlibOwnership;
 import reflaxe.go.compiler.GoTestAstFixtureEmitter;
 import reflaxe.go.compiler.GoTypeMapper;
+import reflaxe.go.compiler.GoTypeMapper.GoNativeChanInfo;
+import reflaxe.go.compiler.GoTypeMapper.GoNativeChanValueKind;
 import reflaxe.go.compiler.emit.GoGeneratedFieldMetadataEmitter;
 import reflaxe.go.compiler.emit.GoGeneratedMethodMetadataEmitter;
 import reflaxe.go.compiler.emit.GoReflectMetadataEmitter;
@@ -4175,6 +4177,8 @@ class GoCompiler {
 					[];
 				} else if (nativeAnyMapSetTarget(callee) != null) {
 					lowerNativeAnyMapSet(callee, args);
+				} else if (matchNativeChanSend(callee, args) != null) {
+					lowerNativeChanSendStmt(callee, args);
 				} else {
 					var arrayCall = asArrayMethodCall(callee);
 					if (arrayCall != null && arrayCall.methodName == "push") {
@@ -5342,26 +5346,17 @@ class GoCompiler {
 					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
 					var discardBody = lowerSelectArmBody(armExprs);
 					selectCases.push({
-						clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName))),
+						clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(handle.chanExpr)),
 						body: discardBody
 					});
 				case "__armSend":
 					var chExpr = armCall.args[0];
 					var valExpr = armCall.args[1];
 					var handle = lowerSelectChannelHandle(chExpr, arm.cond.pos, out);
-					var loweredVal = if (handle.specialized && handle.elemType != null) {
-						var expected = lowerReturnedExprWithExpectedType(valExpr, handle.elemType);
-						out = out.concat(expected.prefix);
-						expected.expr;
-					} else {
-						lowerExpr(valExpr).expr;
-					};
-					if (handle.specialized && handle.elemGoType != "any" && exprBackedByAny(valExpr)) {
-						loweredVal = GoExpr.GoTypeAssert(loweredVal, GoType.parse(handle.elemGoType));
-					}
+					var loweredVal = lowerSelectSendValue(valExpr, handle, out);
 					var sendBody = lowerSelectArmBody(armExprs);
 					selectCases.push({
-						clause: GoSelectClause.GoSelectSend(GoExpr.GoIdent(handle.varName), loweredVal),
+						clause: GoSelectClause.GoSelectSend(handle.chanExpr, loweredVal),
 						body: sendBody
 					});
 				case "__armRecv":
@@ -5376,17 +5371,24 @@ class GoCompiler {
 					var valGoType = valueStorageGoType(valVar.t);
 					var userStmts = lowerSelectArmBody(armExprs.slice(1));
 					popLocalScope();
-					if (handle.specialized && valGoType == handle.elemGoType) {
+					if (handle.valueKind != GoNativeChanValueKind.Ordinary) {
+						var rawName = freshTempName("hx_sel_raw");
+						var prefix = lowerNativeValueChanBindFromRaw(rawName, valName, handle.valueKind);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(rawName), GoExpr.GoRecvExpr(handle.chanExpr), true),
+							body: prefix.concat(userStmts)
+						});
+					} else if (handle.specialized && valGoType == handle.elemGoType) {
 						var body = [GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))].concat(userStmts);
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(valName), GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(valName), GoExpr.GoRecvExpr(handle.chanExpr), true),
 							body: body
 						});
 					} else {
 						var rawName = freshTempName("hx_sel_raw");
 						var prefix = lowerSelectBindFromRaw(rawName, null, valName, valVar.t, valGoType, handle.specialized);
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(rawName), GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							clause: GoSelectClause.GoSelectRecvAssign(GoExpr.GoIdent(rawName), GoExpr.GoRecvExpr(handle.chanExpr), true),
 							body: prefix.concat(userStmts)
 						});
 					}
@@ -5408,15 +5410,25 @@ class GoCompiler {
 					popLocalScope();
 					if (discardVal && discardOk) {
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName))),
+							clause: GoSelectClause.GoSelectRecv(GoExpr.GoRecvExpr(handle.chanExpr)),
 							body: userStmts
 						});
 					} else if (discardVal) {
 						var body = [GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName))].concat(userStmts);
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName),
-								GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)), true),
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName), GoExpr.GoRecvExpr(handle.chanExpr), true),
 							body: body
+						});
+					} else if (handle.valueKind != GoNativeChanValueKind.Ordinary) {
+						var rawName = freshTempName("hx_sel_raw");
+						var prefix = lowerNativeValueChanBindFromRaw(rawName, valName, handle.valueKind);
+						if (!discardOk) {
+							prefix.push(GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName)));
+						}
+						var okTarget = discardOk ? GoExpr.GoIdent("_") : GoExpr.GoIdent(okName);
+						selectCases.push({
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(rawName), okTarget, GoExpr.GoRecvExpr(handle.chanExpr), true),
+							body: prefix.concat(userStmts)
 						});
 					} else if (handle.specialized && valGoType == handle.elemGoType) {
 						var okTarget = discardOk ? GoExpr.GoIdent("_") : GoExpr.GoIdent(okName);
@@ -5425,8 +5437,7 @@ class GoCompiler {
 							guards.push(GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(okName)));
 						}
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(valName), okTarget, GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)),
-								true),
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(valName), okTarget, GoExpr.GoRecvExpr(handle.chanExpr), true),
 							body: guards.concat(userStmts)
 						});
 					} else {
@@ -5437,8 +5448,7 @@ class GoCompiler {
 						}
 						var okTarget = discardOk ? GoExpr.GoIdent("_") : GoExpr.GoIdent(okName);
 						selectCases.push({
-							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(rawName), okTarget, GoExpr.GoRecvExpr(GoExpr.GoIdent(handle.varName)),
-								true),
+							clause: GoSelectClause.GoSelectRecvAssignOk(GoExpr.GoIdent(rawName), okTarget, GoExpr.GoRecvExpr(handle.chanExpr), true),
 							body: prefix.concat(userStmts)
 						});
 					}
@@ -5487,12 +5497,68 @@ class GoCompiler {
 		];
 	}
 
-	function lowerSelectChannelHandle(chExpr:TypedExpr, pos:Position, out:Array<GoStmt>):{
-		varName:String,
+	function lowerSelectSendValue(valExpr:TypedExpr, handle:{
+		chanExpr:GoExpr,
 		elemType:Null<Type>,
 		elemGoType:String,
+		valueKind:GoNativeChanValueKind,
+		specialized:Bool
+	}, out:Array<GoStmt>):GoExpr {
+		var loweredVal = if (handle.specialized && handle.elemType != null) {
+			var expected = lowerReturnedExprWithExpectedType(valExpr, handle.elemType);
+			for (stmt in expected.prefix) {
+				out.push(stmt);
+			}
+			expected.expr;
+		} else {
+			lowerExpr(valExpr).expr;
+		};
+		if (handle.valueKind == GoNativeChanValueKind.NativeValueString) {
+			return nativeGoStringValue(loweredVal);
+		}
+		if (handle.valueKind == GoNativeChanValueKind.NativeValueExtern) {
+			return GoExpr.GoUnary(GoUnaryOperator.Dereference, loweredVal);
+		}
+		if (handle.specialized && handle.elemGoType != "any" && exprBackedByAny(valExpr)) {
+			return GoExpr.GoTypeAssert(loweredVal, GoType.parse(handle.elemGoType));
+		}
+		return loweredVal;
+	}
+
+	function lowerNativeValueChanBindFromRaw(rawName:String, valName:String, valueKind:GoNativeChanValueKind):Array<GoStmt> {
+		var initExpr:GoExpr = switch (valueKind) {
+			case NativeValueString:
+				GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [GoExpr.GoIdent(rawName)]);
+			case NativeValueExtern:
+				GoExpr.GoUnary(GoUnaryOperator.AddressOf, GoExpr.GoIdent(rawName));
+			case Ordinary:
+				GoExpr.GoIdent(rawName);
+		};
+		return [
+			GoStmt.GoVarDecl(valName, null, initExpr, true),
+			GoStmt.GoAssign(GoExpr.GoIdent("_"), GoExpr.GoIdent(valName))
+		];
+	}
+
+	function lowerSelectChannelHandle(chExpr:TypedExpr, pos:Position, out:Array<GoStmt>):{
+		chanExpr:GoExpr,
+		elemType:Null<Type>,
+		elemGoType:String,
+		valueKind:GoNativeChanValueKind,
 		specialized:Bool
 	} {
+		var nativeChanInfo = GoTypeMapper.nativeChanTypeInfo(chExpr.t);
+		if (nativeChanInfo != null) {
+			var elemGoType = GoTypeMapper.nativeChanElementGoType(nativeChanInfo, classTypeName, enumTypeName);
+			return {
+				chanExpr: lowerExpr(chExpr).expr,
+				elemType: nativeChanInfo.elementType,
+				elemGoType: elemGoType,
+				valueKind: nativeChanInfo.valueKind,
+				specialized: true
+			};
+		}
+
 		var elemType = goChanElementType(chExpr.t);
 		var elemGoType = "any";
 		var specialized = false;
@@ -5535,9 +5601,10 @@ class GoCompiler {
 				GoStmt.GoAssign(GoExpr.GoIdent(nativeChanVar), GoExpr.GoTypeAssert(GoExpr.GoSelector(loweredCh, "__hx_native"), chanGoType))
 			], null));
 		return {
-			varName: nativeChanVar,
+			chanExpr: GoExpr.GoIdent(nativeChanVar),
 			elemType: elemType,
 			elemGoType: elemGoType,
+			valueKind: GoNativeChanValueKind.Ordinary,
 			specialized: specialized
 		};
 	}
@@ -7959,6 +8026,9 @@ class GoCompiler {
 				var classType = classRef.get();
 				if (asValue && classType.pack.join(".") == "go" && classType.name == "NativePointer" && resolved.name == "of")
 					Context.fatalError("go.NativePointer.of must be called directly; method values are unsupported", resolved.pos);
+				if (asValue && isNativeChanClassOrImpl(classType))
+					Context.fatalError(nativeChanOwnerName(classType) + "." + resolved.name + " must be called directly; method values are unsupported",
+						target == null ? resolved.pos : target.pos);
 				if (asValue && isNativeAnyImplClass(classType))
 					Context.fatalError("go.NativeAny." + resolved.name + " must be called directly; method values are unsupported",
 						target == null ? resolved.pos : target.pos);
@@ -7998,6 +8068,9 @@ class GoCompiler {
 				var classType = classRef.get();
 				if (asValue && classType.pack.join(".") == "go" && classType.name == "NativePointer" && resolved.name == "get")
 					Context.fatalError("go.NativePointer.get must be called directly; method values are unsupported", resolved.pos);
+				if (asValue && isNativeChanClassOrImpl(classType))
+					Context.fatalError(nativeChanOwnerName(classType) + "." + resolved.name + " must be called directly; method values are unsupported",
+						target.pos);
 				noteSourceOwnedStdlibUsage(classType);
 				var loweredTarget = lowerExpr(target).expr;
 				if (isSharedArrayElementExpr(target)) {
@@ -8165,6 +8238,9 @@ class GoCompiler {
 					var owner = classRef.c.get();
 					if (owner.pack.join(".") == "go" && owner.name == "NativePointer" && resolved.name == "get")
 						Context.fatalError("go.NativePointer.get must be called directly; method values are unsupported", resolved.pos);
+					if (isNativeChanClassOrImpl(owner))
+						Context.fatalError(nativeChanOwnerName(owner) + "." + resolved.name + " must be called directly; method values are unsupported",
+							target.pos);
 					if (owner.pack.join(".") == "go" && owner.name == "NativeAnyMap")
 						Context.fatalError("go.NativeAnyMap." + resolved.name + " must be called directly; method values are unsupported", target.pos);
 				}
@@ -8868,6 +8944,11 @@ class GoCompiler {
 			return nativePointerCall;
 		}
 
+		var nativeChanCarrierCall = lowerNativeChanCarrierCall(callee, args, returnType);
+		if (nativeChanCarrierCall != null) {
+			return nativeChanCarrierCall;
+		}
+
 		var nativeScalarConversionCall = lowerNativeScalarConversionCall(callee, args, returnType);
 		if (nativeScalarConversionCall != null) {
 			return nativeScalarConversionCall;
@@ -9361,6 +9442,194 @@ class GoCompiler {
 		a new Haxe string carrier so later native writes do not mutate snapshots.
 		A native map is a reference, so its pointer starts with the same map.
 	**/
+	function isNativeChanClassOrImpl(classType:ClassType):Bool {
+		var pack = classType.pack.join(".");
+		return (pack == "go" && classType.name == "NativeChan")
+			|| (pack == "go._NativeRecvChan" && classType.name == "NativeRecvChan_Impl_")
+			|| (pack == "go._NativeSendChan" && classType.name == "NativeSendChan_Impl_");
+	}
+
+	function nativeChanOwnerName(classType:ClassType):String {
+		var pack = classType.pack.join(".");
+		return if (pack == "go._NativeRecvChan") {
+			"go.NativeRecvChan";
+		} else if (pack == "go._NativeSendChan") {
+			"go.NativeSendChan";
+		} else {
+			"go.NativeChan";
+		};
+	}
+
+	function matchNativeChanSend(callee:TypedExpr, args:Array<TypedExpr>):Null<{channel:TypedExpr, value:TypedExpr}> {
+		return switch (callee.expr) {
+			case TField(target, FInstance(classRef, _, field))
+				if (GoTypeMapper.declarationPath(classRef) == "go.NativeChan"
+					&& GoTypeMapper.referencedFieldName(field) == "send"
+					&& args.length == 1):
+				{channel: target, value: args[0]};
+			case TField(_, FStatic(classRef, field))
+				if (GoTypeMapper.declarationPath(classRef) == "go._NativeSendChan.NativeSendChan_Impl_"
+					&& GoTypeMapper.referencedFieldName(field) == "send"
+					&& args.length == 2):
+				{channel: args[0], value: args[1]};
+			case TMeta(_, inner) | TParenthesis(inner) | TCast(inner, _):
+				matchNativeChanSend(inner, args);
+			case _:
+				null;
+		};
+	}
+
+	function lowerNativeChanSendStmt(callee:TypedExpr, args:Array<TypedExpr>):Array<GoStmt> {
+		var matched = matchNativeChanSend(callee, args);
+		if (matched == null) {
+			Context.fatalError("go.NativeChan.send expects a channel and one value", callee.pos);
+		}
+		var info = GoTypeMapper.nativeChanTypeInfo(matched.channel.t);
+		if (info == null) {
+			Context.fatalError("go.NativeChan.send requires a native Go channel receiver", callee.pos);
+		}
+		var loweredCh = lowerExprWithPrefix(matched.channel);
+		var loweredVal = lowerReturnedExprWithExpectedType(matched.value, info.elementType);
+		var sendValue:GoExpr = switch (info.valueKind) {
+			case NativeValueString:
+				nativeGoStringValue(loweredVal.expr);
+			case NativeValueExtern:
+				GoExpr.GoUnary(GoUnaryOperator.Dereference, loweredVal.expr);
+			case Ordinary:
+				loweredVal.expr;
+		};
+		return loweredCh.prefix.concat(loweredVal.prefix).concat([GoStmt.GoSendStmt(loweredCh.expr, sendValue)]);
+	}
+
+	/**
+		What: Lowers direct calls on `go.NativeChan<T>`, `go.NativeRecvChan<T>`,
+		and `go.NativeSendChan<T>` (`make`, `send`, `recv`, `close`,
+		`fromNativeChan`, `asSendOnly`, `asRecvOnly`).
+
+		Why: Native Go channels have no Go methods and allocate via `make(chan T[, n])`.
+
+		How: Emit structured `GoMakeChan`, `GoSendStmt`, `GoRecvExpr`, and `close(...)`
+		with automatic `go.NativeValue<T>` adaptation and zero-overhead directional
+		conversions.
+	**/
+	function lowerNativeChanCarrierCall(callee:TypedExpr, args:Array<TypedExpr>, returnType:Type):Null<LoweredExpr> {
+		if (isStaticCall(callee, "NativeChan", ["go"], "make")) {
+			if (args.length > 1) {
+				Context.fatalError("go.NativeChan.make expects 0 or 1 buffer argument", callee.pos);
+			}
+			var info = GoTypeMapper.nativeChanTypeInfo(returnType);
+			if (info == null) {
+				Context.fatalError("go.NativeChan.make requires a concrete native channel result type", callee.pos);
+			}
+			var elemGoType = GoTypeMapper.nativeChanElementGoType(info, classTypeName, enumTypeName);
+			if (args.length == 0 || isNullLiteralExpr(args[0])) {
+				return {
+					expr: GoExpr.GoMakeChan(GoType.parse(elemGoType), null),
+					isStringLike: false
+				};
+			}
+			var loweredBuf = lowerExprWithPrefix(args[0]);
+			return materializeExprWithPrefix({
+				prefix: loweredBuf.prefix,
+				expr: GoExpr.GoMakeChan(GoType.parse(elemGoType), recoverErasedInt(args[0], loweredBuf.expr)),
+				isStringLike: false
+			}, returnType);
+		}
+
+		var sendMatch = matchNativeChanSend(callee, args);
+		if (sendMatch != null) {
+			return {
+				expr: GoExpr.GoCall(GoExpr.GoFuncLiteral([], [], lowerNativeChanSendStmt(callee, args)), []),
+				isStringLike: false
+			};
+		}
+
+		return switch (callee.expr) {
+			case TField(_, FStatic(classRef, field))
+				if ((GoTypeMapper.declarationPath(classRef) == "go._NativeRecvChan.NativeRecvChan_Impl_"
+					|| GoTypeMapper.declarationPath(classRef) == "go._NativeSendChan.NativeSendChan_Impl_")
+					&& GoTypeMapper.referencedFieldName(field) == "fromNativeChan"):
+				if (args.length != 1) {
+					Context.fatalError("Native channel conversion expects one channel argument", callee.pos);
+				}
+				lowerExpr(args[0]);
+			case TField(_, FStatic(classRef, field))
+				if (GoTypeMapper.declarationPath(classRef) == "go._NativeRecvChan.NativeRecvChan_Impl_"
+					&& GoTypeMapper.referencedFieldName(field) == "recv"):
+				if (args.length != 1) {
+					Context.fatalError("go.NativeRecvChan.recv expects no arguments", callee.pos);
+				}
+				lowerNativeChanRecvExpr(args[0], returnType, callee.pos);
+			case TField(_, FStatic(classRef, field))
+				if (GoTypeMapper.declarationPath(classRef) == "go._NativeSendChan.NativeSendChan_Impl_"
+					&& GoTypeMapper.referencedFieldName(field) == "close"):
+				if (args.length != 1) {
+					Context.fatalError("go.NativeSendChan.close expects no arguments", callee.pos);
+				}
+				var lowered = lowerExprWithPrefix(args[0]);
+				materializeExprWithPrefix({
+					prefix: lowered.prefix,
+					expr: GoExpr.GoCall(GoExpr.GoIdent("close"), [lowered.expr]),
+					isStringLike: false
+				}, returnType);
+			case TField(target, FInstance(classRef, _, field)) if (GoTypeMapper.declarationPath(classRef) == "go.NativeChan"):
+				switch (GoTypeMapper.referencedFieldName(field)) {
+					case "recv":
+						if (args.length != 0) {
+							Context.fatalError("go.NativeChan.recv expects no arguments", callee.pos);
+						}
+						lowerNativeChanRecvExpr(target, returnType, callee.pos);
+					case "close":
+						if (args.length != 0) {
+							Context.fatalError("go.NativeChan.close expects no arguments", callee.pos);
+						}
+						var lowered = lowerExprWithPrefix(target);
+						materializeExprWithPrefix({
+							prefix: lowered.prefix,
+							expr: GoExpr.GoCall(GoExpr.GoIdent("close"), [lowered.expr]),
+							isStringLike: false
+						}, returnType);
+					case "asSendOnly" | "asRecvOnly":
+						if (args.length != 0) {
+							Context.fatalError("go.NativeChan directional view expects no arguments", callee.pos);
+						}
+						lowerExpr(target);
+					case _:
+						null;
+				}
+			case TMeta(_, inner) | TParenthesis(inner) | TCast(inner, _):
+				lowerNativeChanCarrierCall(inner, args, returnType);
+			case _:
+				null;
+		};
+	}
+
+	function lowerNativeChanRecvExpr(channelExpr:TypedExpr, returnType:Type, pos:Position):LoweredExpr {
+		var info = GoTypeMapper.nativeChanTypeInfo(channelExpr.t);
+		if (info == null) {
+			Context.fatalError("Native channel receive requires a native Go channel receiver", pos);
+		}
+		var lowered = lowerExprWithPrefix(channelExpr);
+		var rawRecv = GoExpr.GoRecvExpr(lowered.expr);
+		var adapted:GoExpr = switch (info.valueKind) {
+			case NativeValueString:
+				GoExpr.GoCall(GoExpr.GoIdent("hxrt.StringFromLiteral"), [rawRecv]);
+			case NativeValueExtern:
+				var valueName = freshTempName("hx_native_chan_value");
+				GoExpr.GoCall(GoExpr.GoFuncLiteral([], [GoType.parse(typeToGoType(info.elementType))], [
+					GoStmt.GoVarDecl(valueName, null, rawRecv, true),
+					GoStmt.GoReturn(GoExpr.GoUnary(GoUnaryOperator.AddressOf, GoExpr.GoIdent(valueName)))
+				]), []);
+			case Ordinary:
+				rawRecv;
+		};
+		return materializeExprWithPrefix({
+			prefix: lowered.prefix,
+			expr: adapted,
+			isStringLike: info.valueKind == GoNativeChanValueKind.NativeValueString || isStringType(returnType)
+		}, returnType);
+	}
+
 	function lowerNativePointerCall(callee:TypedExpr, args:Array<TypedExpr>, returnType:Type):Null<LoweredExpr> {
 		if (isStaticCall(callee, "NativePointer", ["go"], "of")) {
 			if (args.length != 1)

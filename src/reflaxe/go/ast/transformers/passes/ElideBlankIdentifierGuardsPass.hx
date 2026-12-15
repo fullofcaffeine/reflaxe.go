@@ -387,6 +387,10 @@ class ElideBlankIdentifierGuardsPass implements IGoASTPass {
 				if (capacity != null) {
 					collectExprReads(capacity);
 				}
+			case GoExpr.GoMakeChan(_, buffer):
+				if (buffer != null) {
+					collectExprReads(buffer);
+				}
 			case GoExpr.GoFuncLiteral(params, _, body):
 				pushScope();
 				for (param in params) {
@@ -717,6 +721,8 @@ class ElideBlankIdentifierGuardsPass implements IGoASTPass {
 				GoExpr.GoCompositeLiteral(typeName, [for (element in elements) rewriteCompositeElement(element)]);
 			case GoExpr.GoMakeSlice(elementType, length, capacity):
 				GoExpr.GoMakeSlice(elementType, rewriteExpr(length), capacity == null ? null : rewriteExpr(capacity));
+			case GoExpr.GoMakeChan(elementType, buffer):
+				GoExpr.GoMakeChan(elementType, buffer == null ? null : rewriteExpr(buffer));
 			case GoExpr.GoFuncLiteral(params, results, body):
 				pushScope();
 				for (param in params) {

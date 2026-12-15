@@ -33,8 +33,8 @@ EXPECTED_INVENTORY = {
         "staged_support": 5,
         "upstream_std_override": 110,
     },
-    "packagedArchiveMembers": 478,
-    "packagedManifestEntries": 477,
+    "packagedArchiveMembers": 482,
+    "packagedManifestEntries": 481,
     "trackedCrossHxFiles": 0,
 }
 

@@ -175,6 +175,16 @@ enum GoExpr {
 	**/
 	GoMakeSlice(elementType:GoType, length:GoExpr, capacity:Null<GoExpr>);
 
+	/**
+		What: A typed Go channel allocation with an optional buffer capacity.
+		Why: Native channel allocation (`go.NativeChan.make`) must preserve the
+		element type for import tracking and keep buffer expressions visible to AST
+		passes without using `GoRaw`.
+		How: The printer emits `make(chan T)` or `make(chan T, buffer)`, while
+		transforms traverse `buffer` and import analysis traverses `elementType`.
+	**/
+	GoMakeChan(elementType:GoType, buffer:Null<GoExpr>);
+
 	GoFuncLiteral(params:Array<GoParam>, results:Array<GoType>, body:Array<GoStmt>);
 	GoRaw(code:String);
 	GoTypeAssert(expr:GoExpr, typeName:GoType);
