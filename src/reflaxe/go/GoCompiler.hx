@@ -5255,6 +5255,20 @@ class GoCompiler {
 		return out;
 	}
 
+	function restoreBlockNonNullPrimitiveFacts(previous:Map<Int, Null<String>>):Void {
+		var scope = currentNonNullPrimitiveLocalScope();
+		if (scope == null) {
+			return;
+		}
+		for (variableId => old in previous) {
+			if (old == null) {
+				scope.remove(variableId);
+			} else {
+				scope.set(variableId, old);
+			}
+		}
+	}
+
 	/**
 		What: Lowers a `go.Select.run(...)` macro-expanded marker block directly into
 		a structured `GoStmt.GoSelect` statement.
@@ -5581,20 +5595,6 @@ class GoCompiler {
 			case TField(_, FStatic(classRef, _)) if (GoTypeMapper.declarationPath(classRef) == "go.__SelectIntrinsics"):
 				Context.fatalError("go.Select.__SelectIntrinsics is internal to go.Select.run(...) and cannot be called directly", callee.pos);
 			case _:
-		}
-	}
-
-	function restoreBlockNonNullPrimitiveFacts(previous:Map<Int, Null<String>>):Void {
-		var scope = currentNonNullPrimitiveLocalScope();
-		if (scope == null) {
-			return;
-		}
-		for (variableId => old in previous) {
-			if (old == null) {
-				scope.remove(variableId);
-			} else {
-				scope.set(variableId, old);
-			}
 		}
 	}
 
