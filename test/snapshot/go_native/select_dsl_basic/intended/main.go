@@ -10,7 +10,7 @@ var evalCount int = 0
 func main() {
 	defer hxrt.ReportUncaughtException()
 	ch := go__concurrency_newChan__int_95e97e5e(1)
-	sendStatus := hxrt.StringFromLiteral("")
+	var sendStatus *string
 	__hx_sel_ch_0 := pickChan(ch)
 	__hx_sel_val_0 := pickValue(42)
 	var hx_sel_ch_1 chan int
@@ -25,7 +25,7 @@ func main() {
 	}
 	var v any = any(hxrt.StringConcatAny(hxrt.StringConcatStringPtr(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("send1="), sendStatus), hxrt.StringFromLiteral(" evals=")), evalCount))
 	hxrt.Println(v)
-	secondSend := hxrt.StringFromLiteral("")
+	var secondSend *string
 	__hx_sel_ch_0_1 := ch
 	__hx_sel_val_0_1 := 99
 	var hx_sel_ch_2 chan int
@@ -40,7 +40,7 @@ func main() {
 	}
 	hxrt.Println(any(hxrt.StringConcatStringPtr(hxrt.StringFromLiteral("send2="), secondSend)))
 	var disabled *go___Chan = nil
-	got := -1
+	var got int
 	__hx_sel_ch_0_2 := disabled
 	__hx_sel_ch_1 := ch
 	var hx_sel_ch_3 chan int
@@ -65,7 +65,7 @@ func main() {
 	}
 	hxrt.Println(any(hxrt.StringConcatAny(hxrt.StringFromLiteral("recvOpen="), got)))
 	go__concurrency_close__int_95e97e5e(ch.__hx_native)
-	closedSummary := hxrt.StringFromLiteral("")
+	var closedSummary *string
 	__hx_sel_ch_0_3 := ch
 	var hx_sel_ch_6 chan int
 	if (__hx_sel_ch_0_3 != nil) && (__hx_sel_ch_0_3.__hx_native != nil) {
@@ -84,7 +84,7 @@ func main() {
 		go__concurrency_send___string_f613ccd0(ready.__hx_native, hxrt.StringFromLiteral("ping"))
 		go__concurrency_send__int_95e97e5e(done.__hx_native, 1)
 	}))
-	blockingMsg := hxrt.StringFromLiteral("")
+	var blockingMsg *string
 	__hx_sel_ch_0_4 := ready
 	var hx_sel_ch_7 chan *string
 	if (__hx_sel_ch_0_4 != nil) && (__hx_sel_ch_0_4.__hx_native != nil) {
@@ -94,7 +94,7 @@ func main() {
 	case m := <-hx_sel_ch_7:
 		blockingMsg = m
 	}
-	discarded := false
+	var discarded bool
 	__hx_sel_ch_0_5 := done
 	var hx_sel_ch_8 chan int
 	if (__hx_sel_ch_0_5 != nil) && (__hx_sel_ch_0_5.__hx_native != nil) {
@@ -142,7 +142,7 @@ hx_loop_10:
 	select {
 	case hx_sel_ch_11 <- float64(__hx_sel_val_0_2):
 	}
-	floatOk := false
+	var floatOk bool
 	__hx_sel_ch_0_8 := floatCh
 	var hx_sel_ch_12 chan float64
 	if (__hx_sel_ch_0_8 != nil) && (__hx_sel_ch_0_8.__hx_native != nil) {
@@ -154,7 +154,7 @@ hx_loop_10:
 	}
 	unusedCh := go__concurrency_newChan__int_95e97e5e(1)
 	go__concurrency_send__int_95e97e5e(unusedCh.__hx_native, 5)
-	unusedRan := false
+	var unusedRan bool
 	__hx_sel_ch_0_9 := unusedCh
 	var hx_sel_ch_13 chan int
 	if (__hx_sel_ch_0_9 != nil) && (__hx_sel_ch_0_9.__hx_native != nil) {

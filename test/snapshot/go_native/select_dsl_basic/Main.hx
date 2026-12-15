@@ -27,7 +27,7 @@ class Main {
 	static function main() {
 		// 1. Send + default + single-evaluation of channel and value expressions.
 		var ch:Chan<Int> = Go.newChan(1);
-		var sendStatus = "";
+		var sendStatus:String;
 		Select.run(send(pickChan(ch), pickValue(42), () -> {
 			sendStatus = "sent";
 		}), onDefault(() -> {
@@ -35,7 +35,7 @@ class Main {
 		}));
 		Sys.println("send1=" + sendStatus + " evals=" + evalCount);
 
-		var secondSend = "";
+		var secondSend:String;
 		Select.run(send(ch, 99, () -> {
 			secondSend = "sent";
 		}), onDefault(() -> {
@@ -45,7 +45,7 @@ class Main {
 
 		// 2. Receive + nil-channel disabled arm + recvOk on open and closed channels.
 		var disabled:Chan<Int> = null;
-		var got = -1;
+		var got:Int;
 		Select.run(recv(disabled, v -> {
 			got = v;
 		}), recvOk(ch, (v, ok) -> {
@@ -54,7 +54,7 @@ class Main {
 		Sys.println("recvOpen=" + got);
 
 		ch.close();
-		var closedSummary = "";
+		var closedSummary:String;
 		Select.run(recvOk(ch, (v, ok) -> {
 			closedSummary = v + ":" + ok;
 		}), onDefault(() -> {
@@ -69,11 +69,11 @@ class Main {
 			ready.send("ping");
 			done.send(1);
 		});
-		var blockingMsg = "";
+		var blockingMsg:String;
 		Select.run(recv(ready, m -> {
 			blockingMsg = m;
 		}));
-		var discarded = false;
+		var discarded:Bool;
 		Select.run(recvDiscard(done, () -> {
 			discarded = true;
 		}));
@@ -103,13 +103,13 @@ class Main {
 		var floatCh:Chan<Float> = Go.newChan(1);
 		var intVal:Int = 7;
 		Select.run(send(floatCh, intVal, () -> {}));
-		var floatOk = false;
+		var floatOk:Bool;
 		Select.run(recvOk(floatCh, (_, ok) -> {
 			floatOk = ok;
 		}));
 		var unusedCh:Chan<Int> = Go.newChan(1);
 		unusedCh.send(5);
-		var unusedRan = false;
+		var unusedRan:Bool;
 		Select.run(recv(unusedCh, unusedVal -> {
 			unusedRan = true;
 		}));
