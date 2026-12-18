@@ -17,7 +17,9 @@ func isAnyNil(value any) bool {
 		return true
 	}
 
-	switch value.(type) {
+	switch v := value.(type) {
+	case *string:
+		return v == nil
 	case bool, string, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64, uintptr, float32, float64:
 		return false
 	}
@@ -793,15 +795,47 @@ func StringSubstrStringPtr(value *string, pos int, length int, hasLength bool) *
 	return StringFromLiteral(sliceStringByRuneRange(raw, start, end))
 }
 
+func byteOffsetForRuneLinear(raw string, target int) int {
+	if target <= 0 {
+		return 0
+	}
+	byteIndex := 0
+	runeIndex := 0
+	for runeIndex < target && byteIndex < len(raw) {
+		_, size := utf8.DecodeRuneInString(raw[byteIndex:])
+		byteIndex += size
+		runeIndex++
+	}
+	return byteIndex
+}
+
+// isValidUTF8Needle reports whether needle is valid UTF-8. A valid UTF-8 needle
+// can only match on whole-character boundaries in any raw byte string (valid or
+// invalid UTF-8), so byte search via strings.Index / strings.LastIndex is exact.
+func isValidUTF8Needle(needle string) bool {
+	if len(needle) == 1 {
+		return needle[0] < utf8.RuneSelf
+	}
+	return utf8.ValidString(needle)
+}
+
 // StringIndexOfStringPtr implements Haxe String.indexOf in code-point space.
 // Why: Go strings expose byte indexes, but portable Haxe string operations use
 // character indexes. What: the helper returns the first matching code-point
-// offset at or after the optional start. How: it clamps the start like Haxe and
-// compares rune-range slices so multi-byte UTF-8 text keeps portable indexes.
+// offset at or after the optional start. How: it clamps start like Haxe, uses
+// byte-level strings.Index when the needle is valid UTF-8 (with O(1) offset
+// mapping for ASCII and single-pass rune counting for UTF-8), and falls back to
+// a linear whole-character scan for needles containing invalid UTF-8 bytes.
 func StringIndexOfStringPtr(value *string, search *string, startIndex int, hasStart bool) int {
+	entry := lookupStringIndex(value)
 	raw := stringValueOrNullToken(value)
 	needle := stringValueOrNullToken(search)
-	total := utf8.RuneCountInString(raw)
+	total := 0
+	if entry != nil {
+		total = entry.runeLen
+	} else {
+		total = utf8.RuneCountInString(raw)
+	}
 
 	start := 0
 	if hasStart {
@@ -824,22 +858,68 @@ func StringIndexOfStringPtr(value *string, search *string, startIndex int, hasSt
 		return start
 	}
 
-	needleLen := utf8.RuneCountInString(needle)
-	if needleLen > total-start {
-		return -1
-	}
-	for index := start; index <= total-needleLen; index++ {
-		if sliceStringByRuneRange(raw, index, index+needleLen) == needle {
-			return index
+	if isValidUTF8Needle(needle) {
+		if total == len(raw) {
+			if len(needle) > total-start {
+				return -1
+			}
+			rel := strings.Index(raw[start:], needle)
+			if rel < 0 {
+				return -1
+			}
+			return start + rel
 		}
+		startByte := 0
+		if start > 0 {
+			if entry != nil {
+				startByte = entry.byteOffsetForRune(raw, start)
+			} else {
+				startByte = byteOffsetForRuneLinear(raw, start)
+			}
+		}
+		if len(needle) > len(raw)-startByte {
+			return -1
+		}
+		rel := strings.Index(raw[startByte:], needle)
+		if rel < 0 {
+			return -1
+		}
+		return start + utf8.RuneCountInString(raw[startByte:startByte+rel])
+	}
+
+	startByte := 0
+	if start > 0 {
+		if entry != nil {
+			startByte = entry.byteOffsetForRune(raw, start)
+		} else {
+			startByte = byteOffsetForRuneLinear(raw, start)
+		}
+	}
+	runeIndex := start
+	for byteIndex := startByte; byteIndex+len(needle) <= len(raw); {
+		if strings.HasPrefix(raw[byteIndex:], needle) && endsOnCharacterBoundary(raw, byteIndex, byteIndex+len(needle)) {
+			return runeIndex
+		}
+		_, width := utf8.DecodeRuneInString(raw[byteIndex:])
+		byteIndex += width
+		runeIndex++
 	}
 	return -1
 }
 
+// StringLastIndexOfStringPtr implements Haxe String.lastIndexOf in code-point
+// space with the same valid-UTF-8 byte-search fast path and linear invalid-byte
+// fallback as StringIndexOfStringPtr.
 func StringLastIndexOfStringPtr(value *string, search *string, startIndex int, hasStart bool) int {
+	entry := lookupStringIndex(value)
 	raw := stringValueOrNullToken(value)
 	needle := stringValueOrNullToken(search)
-	total := utf8.RuneCountInString(raw)
+	total := 0
+	if entry != nil {
+		total = entry.runeLen
+	} else {
+		total = utf8.RuneCountInString(raw)
+	}
 
 	start := total
 	if hasStart {
@@ -856,20 +936,61 @@ func StringLastIndexOfStringPtr(value *string, search *string, startIndex int, h
 		return start
 	}
 
+	if isValidUTF8Needle(needle) {
+		if total == len(raw) {
+			if len(needle) > total {
+				return -1
+			}
+			maxStart := start
+			if maxStart > total-len(needle) {
+				maxStart = total - len(needle)
+			}
+			return strings.LastIndex(raw[:maxStart+len(needle)], needle)
+		}
+		needleLen := utf8.RuneCountInString(needle)
+		if needleLen > total {
+			return -1
+		}
+		maxStart := start
+		if maxStart > total-needleLen {
+			maxStart = total - needleLen
+		}
+		maxStartByte := 0
+		if entry != nil {
+			maxStartByte = entry.byteOffsetForRune(raw, maxStart)
+		} else {
+			maxStartByte = byteOffsetForRuneLinear(raw, maxStart)
+		}
+		endByte := maxStartByte + len(needle)
+		if endByte > len(raw) {
+			endByte = len(raw)
+		}
+		matchByte := strings.LastIndex(raw[:endByte], needle)
+		if matchByte < 0 {
+			return -1
+		}
+		return utf8.RuneCountInString(raw[:matchByte])
+	}
+
 	needleLen := utf8.RuneCountInString(needle)
-	if needleLen > total || start < 0 {
+	if needleLen > total {
 		return -1
 	}
 	maxStart := start
 	if maxStart > total-needleLen {
 		maxStart = total - needleLen
 	}
-	for index := maxStart; index >= 0; index-- {
-		if sliceStringByRuneRange(raw, index, index+needleLen) == needle {
-			return index
+	lastMatch := -1
+	runeIndex := 0
+	for byteIndex := 0; byteIndex+len(needle) <= len(raw) && runeIndex <= maxStart; {
+		if strings.HasPrefix(raw[byteIndex:], needle) && endsOnCharacterBoundary(raw, byteIndex, byteIndex+len(needle)) {
+			lastMatch = runeIndex
 		}
+		_, width := utf8.DecodeRuneInString(raw[byteIndex:])
+		byteIndex += width
+		runeIndex++
 	}
-	return -1
+	return lastMatch
 }
 
 func StringSplitStringPtr(value *string, delimiter *string) []*string {

@@ -12,8 +12,10 @@ func StringMapNew() *StringMapCell {
 	return &StringMapCell{values: make(map[string]any)}
 }
 
+// stringMapKey resolves a nullable Haxe String pointer directly to a Go map key
+// without routing through erased StdString/reflect.ValueOf.
 func stringMapKey(key *string) string {
-	return *StdString(key)
+	return stringValueOrNullToken(key)
 }
 
 func StringMapSet(cell *StringMapCell, key *string, value any) {
