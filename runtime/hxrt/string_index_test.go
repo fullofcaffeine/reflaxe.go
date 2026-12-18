@@ -130,3 +130,187 @@ func TestStringIndexConcurrentRaceFree(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func naiveIndexOf(raw string, needle string, startIndex int, hasStart bool) int {
+	total := utf8.RuneCountInString(raw)
+	start := 0
+	if hasStart {
+		start = startIndex
+		if start < 0 {
+			if needle == "" {
+				return 0
+			}
+			start = total + start
+			if start < 0 {
+				start = 0
+			}
+		}
+		if start > total {
+			start = total
+		}
+	}
+	if needle == "" {
+		return start
+	}
+	needleLen := utf8.RuneCountInString(needle)
+	if needleLen > total-start {
+		return -1
+	}
+	for index := start; index <= total-needleLen; index++ {
+		if sliceStringByRuneRange(raw, index, index+needleLen) == needle {
+			return index
+		}
+	}
+	return -1
+}
+
+func naiveLastIndexOf(raw string, needle string, startIndex int, hasStart bool) int {
+	total := utf8.RuneCountInString(raw)
+	start := total
+	if hasStart {
+		start = startIndex
+		if start < 0 {
+			return -1
+		}
+		if start > total {
+			start = total
+		}
+	}
+	if needle == "" {
+		return start
+	}
+	needleLen := utf8.RuneCountInString(needle)
+	if needleLen > total || start < 0 {
+		return -1
+	}
+	maxStart := start
+	if maxStart > total-needleLen {
+		maxStart = total - needleLen
+	}
+	for index := maxStart; index >= 0; index-- {
+		if sliceStringByRuneRange(raw, index, index+needleLen) == needle {
+			return index
+		}
+	}
+	return -1
+}
+
+func TestStringIndexOfAndLastIndexOfMatchNaive(t *testing.T) {
+	haystacks := []string{
+		"",
+		"abcabcabc",
+		strings.Repeat("{\"id\":\"bd-123\",\"title\":\"hello\"}\n", 4),
+		"aé€😀aé€😀b",
+		"€\xe2\x82x€\x82",
+		"\xe2\x82€a\xffb\xfe€",
+		"a\xffb\xffc",
+	}
+	needles := []string{
+		"",
+		"a",
+		"abc",
+		"title",
+		"missing",
+		"€",
+		"é€",
+		"😀",
+		"\xff",
+		"\x82",
+		"\xe2\x82",
+		"\uFFFD",
+	}
+	for _, raw := range haystacks {
+		ptr := StringFromLiteral(raw)
+		total := utf8.RuneCountInString(raw)
+		starts := []int{-total - 2, -2, -1, 0, 1, total / 2, total - 1, total, total + 3}
+		for _, needle := range needles {
+			nPtr := StringFromLiteral(needle)
+			if got, want := StringIndexOfStringPtr(ptr, nPtr, 0, false), naiveIndexOf(raw, needle, 0, false); got != want {
+				t.Fatalf("indexOf(%q, %q, none) = %d, want %d", raw, needle, got, want)
+			}
+			if got, want := StringLastIndexOfStringPtr(ptr, nPtr, 0, false), naiveLastIndexOf(raw, needle, 0, false); got != want {
+				t.Fatalf("lastIndexOf(%q, %q, none) = %d, want %d", raw, needle, got, want)
+			}
+			for _, st := range starts {
+				if got, want := StringIndexOfStringPtr(ptr, nPtr, st, true), naiveIndexOf(raw, needle, st, true); got != want {
+					t.Fatalf("indexOf(%q, %q, %d) = %d, want %d", raw, needle, st, got, want)
+				}
+				if got, want := StringLastIndexOfStringPtr(ptr, nPtr, st, true), naiveLastIndexOf(raw, needle, st, true); got != want {
+					t.Fatalf("lastIndexOf(%q, %q, %d) = %d, want %d", raw, needle, st, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestStringIndexOfLinearPerformance(t *testing.T) {
+	ascii := StringFromLiteral(strings.Repeat("0123456789abcdef", 2000) + "NEEDLE")
+	needle := StringFromLiteral("NEEDLE")
+	start := time.Now()
+	for i := 0; i < 50; i++ {
+		if got := StringIndexOfStringPtr(ascii, needle, 0, false); got != 32000 {
+			t.Fatalf("ascii indexOf = %d, want 32000", got)
+		}
+		if got := StringLastIndexOfStringPtr(ascii, needle, 0, false); got != 32000 {
+			t.Fatalf("ascii lastIndexOf = %d, want 32000", got)
+		}
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("50x 32k ASCII indexOf/lastIndexOf took %v, expected linear time", elapsed)
+	}
+
+	unicodeText := StringFromLiteral(strings.Repeat("aé€😀", 5000) + "🎯")
+	target := StringFromLiteral("🎯")
+	start = time.Now()
+	for i := 0; i < 50; i++ {
+		if got := StringIndexOfStringPtr(unicodeText, target, 0, false); got != 20000 {
+			t.Fatalf("unicode indexOf = %d, want 20000", got)
+		}
+		if got := StringLastIndexOfStringPtr(unicodeText, target, 0, false); got != 20000 {
+			t.Fatalf("unicode lastIndexOf = %d, want 20000", got)
+		}
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("50x 20k Unicode indexOf/lastIndexOf took %v, expected linear time", elapsed)
+	}
+}
+
+var stringIndexOfBenchSink int
+
+func BenchmarkStringIndexOf(b *testing.B) {
+	ascii := StringFromLiteral(strings.Repeat("0123456789abcdef", 256) + "NEEDLE")
+	asciiNeedle := StringFromLiteral("NEEDLE")
+	b.Run("ascii_4k", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			stringIndexOfBenchSink = StringIndexOfStringPtr(ascii, asciiNeedle, 0, false)
+		}
+	})
+	unicodeText := StringFromLiteral(strings.Repeat("aé€😀", 1024) + "🎯")
+	unicodeNeedle := StringFromLiteral("🎯")
+	b.Run("unicode_4k", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			stringIndexOfBenchSink = StringIndexOfStringPtr(unicodeText, unicodeNeedle, 0, false)
+		}
+	})
+}
+
+func BenchmarkStringLastIndexOf(b *testing.B) {
+	ascii := StringFromLiteral("NEEDLE" + strings.Repeat("0123456789abcdef", 256))
+	asciiNeedle := StringFromLiteral("NEEDLE")
+	b.Run("ascii_4k", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			stringIndexOfBenchSink = StringLastIndexOfStringPtr(ascii, asciiNeedle, 0, false)
+		}
+	})
+	unicodeText := StringFromLiteral("🎯" + strings.Repeat("aé€😀", 1024))
+	unicodeNeedle := StringFromLiteral("🎯")
+	b.Run("unicode_4k", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			stringIndexOfBenchSink = StringLastIndexOfStringPtr(unicodeText, unicodeNeedle, 0, false)
+		}
+	})
+}
