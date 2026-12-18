@@ -73,6 +73,9 @@ class GoExistingModuleOutputTransaction {
 		preflightDestinations(oldOwnership, artifacts);
 
 		final newManifestBytes = GoExistingModuleOwnership.render(project, plan.ownershipRecords());
+		if (oldOwnership.exists() && GoExistingModuleOwnership.digest(newManifestBytes) == oldOwnership.sourceDigest) {
+			return;
+		}
 		prepareWorkspace(oldOwnership, artifacts, newManifestBytes);
 		var journalPublished = false;
 		try {
@@ -214,10 +217,20 @@ class GoExistingModuleOutputTransaction {
 			throw transactionError("transaction control paths already exist");
 		}
 		boundary.saveBytes(workspaceFile(GoExistingModuleOwnership.WORKSPACE_MARKER_NAME), GoExistingModuleOwnership.renderProjectIdentity(project));
+		final newByPath:Map<String, GoExistingModuleArtifact> = [];
 		for (artifact in artifacts) {
+			newByPath.set(GoExistingModuleOwnership.pathKey(artifact.path), artifact);
+			final previous = oldOwnership.record(artifact.path);
+			if (isUnchangedArtifact(previous, artifact)) {
+				continue;
+			}
 			boundary.saveBytes(workspaceFile("stage/" + artifact.path), artifact.bytes);
 		}
 		for (record in oldOwnership.files) {
+			final nextArtifact = newByPath.get(GoExistingModuleOwnership.pathKey(record.path));
+			if (nextArtifact != null && isUnchangedArtifact(record, nextArtifact)) {
+				continue;
+			}
 			final current = boundary.readBytes(record.path);
 			if (current == null || digests.digest(record.path, current) != record.sha256) {
 				throw conflict("a previously owned generated file changed while staging");
@@ -246,7 +259,11 @@ class GoExistingModuleOutputTransaction {
 		final newPaths:Map<String, Bool> = [];
 		for (artifact in artifacts) {
 			newPaths.set(GoExistingModuleOwnership.pathKey(artifact.path), true);
-			if (oldOwnership.record(artifact.path) != null) {
+			final previous = oldOwnership.record(artifact.path);
+			if (isUnchangedArtifact(previous, artifact)) {
+				continue;
+			}
+			if (previous != null) {
 				boundary.moveFile(artifact.path, workspaceFile("displaced/" + artifact.path));
 			}
 			boundary.moveFile(workspaceFile("stage/" + artifact.path), artifact.path);
@@ -256,6 +273,15 @@ class GoExistingModuleOutputTransaction {
 				boundary.moveFile(record.path, workspaceFile("displaced/" + record.path));
 			}
 		}
+	}
+
+	/**
+		Whether `artifact` already exists at the exact same path with identical
+		verified bytes, so staging, backup, displacement, and mtime churn can be
+		skipped without changing crash-recovery invariants.
+	**/
+	static inline function isUnchangedArtifact(previous:Null<GoOwnedFileRecord>, artifact:GoExistingModuleArtifact):Bool {
+		return previous != null && previous.path == artifact.path && previous.sha256 == artifact.sha256;
 	}
 
 	function installOwnership(oldOwnership:GoExistingModuleOwnershipSnapshot):Void {
