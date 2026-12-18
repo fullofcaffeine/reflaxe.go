@@ -46,7 +46,7 @@ def write_project(module_root: Path, *, with_go_sum: bool = True) -> tuple[bytes
     return go_mod, go_sum
 
 
-def run_compiler(module_root: Path) -> subprocess.CompletedProcess[str]:
+def run_compiler(module_root: Path, extra_args: list[str] | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             shutil.which("haxe") or "haxe",
@@ -78,6 +78,7 @@ def run_compiler(module_root: Path) -> subprocess.CompletedProcess[str]:
             "no-traces",
             "-D",
             "reflaxe.dont_output_metadata_id",
+            *(extra_args or []),
             "-main",
             "Main",
         ],
@@ -206,6 +207,87 @@ class ExistingModulePreservationTest(unittest.TestCase):
             assert_module_files_unchanged(self, module_root, go_mod, go_sum)
             self.assertEqual([], list(outside.iterdir()))
             self.assertNotIn(str(module_root), output)
+
+    def test_noop_rebuild_preserves_generated_file_mtimes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="haxe-go-existing-module-") as raw:
+            module_root = Path(raw)
+            go_mod, go_sum = write_project(module_root)
+
+            first = run_compiler(module_root)
+            self.assertEqual(0, first.returncode, first.stdout + first.stderr)
+            assert_module_files_unchanged(self, module_root, go_mod, go_sum)
+
+            ownership = module_root / ".reflaxe-go-owned.json"
+            main_go = module_root / "haxego_generated_main.go"
+            hxrt_files = sorted((module_root / "hxrt").glob("*.go"))
+            self.assertTrue(main_go.is_file())
+            self.assertTrue(ownership.is_file())
+            self.assertTrue(len(hxrt_files) > 0)
+
+            old_ns = 1_700_000_000_000_000_000
+            tracked = [main_go, ownership, *hxrt_files]
+            for path in tracked:
+                os.utime(path, ns=(old_ns, old_ns))
+
+            second = run_compiler(module_root)
+            self.assertEqual(0, second.returncode, second.stdout + second.stderr)
+            for path in tracked:
+                self.assertEqual(
+                    old_ns,
+                    path.stat().st_mtime_ns,
+                    f"no-op rebuild unexpectedly rewrote {path.name}",
+                )
+
+    def test_partial_edit_preserves_unchanged_generated_file_mtimes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="haxe-go-existing-module-") as raw:
+            module_root = Path(raw)
+            write_project(module_root)
+            (module_root / "Helper.hx").write_text(
+                'class Helper { public static function label():String { return "v1"; } }\n',
+                encoding="utf-8",
+            )
+            (module_root / "Main.hx").write_text(
+                'class Main { static function main():Void { trace(Helper.label()); } }\n',
+                encoding="utf-8",
+            )
+
+            first = run_compiler(module_root)
+            self.assertEqual(0, first.returncode, first.stdout + first.stderr)
+
+            hxrt_files = sorted((module_root / "hxrt").glob("*.go"))
+            self.assertTrue(len(hxrt_files) > 0)
+            old_ns = 1_700_000_000_000_000_000
+            for path in hxrt_files:
+                os.utime(path, ns=(old_ns, old_ns))
+
+            (module_root / "Helper.hx").write_text(
+                'class Helper { public static function label():String { return "v2"; } }\n',
+                encoding="utf-8",
+            )
+            second = run_compiler(module_root)
+            self.assertEqual(0, second.returncode, second.stdout + second.stderr)
+            for path in hxrt_files:
+                self.assertEqual(
+                    old_ns,
+                    path.stat().st_mtime_ns,
+                    f"partial edit unexpectedly rewrote unchanged {path.name}",
+                )
+
+    def test_profile_phases_define_emits_phase_timings_without_changing_output(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="haxe-go-existing-module-") as raw:
+            module_root = Path(raw)
+            write_project(module_root)
+
+            baseline = run_compiler(module_root)
+            self.assertEqual(0, baseline.returncode, baseline.stdout + baseline.stderr)
+            self.assertNotIn("[reflaxe.go:profile]", baseline.stderr)
+            main_before = (module_root / "haxego_generated_main.go").read_bytes()
+
+            profiled = run_compiler(module_root, ["-D", "reflaxe_go_profile_phases"])
+            self.assertEqual(0, profiled.returncode, profiled.stdout + profiled.stderr)
+            self.assertIn("[reflaxe.go:profile]", profiled.stderr)
+            self.assertIn("commit=", profiled.stderr)
+            self.assertEqual(main_before, (module_root / "haxego_generated_main.go").read_bytes())
 
 
 if __name__ == "__main__":

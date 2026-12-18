@@ -288,6 +288,15 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 
 	var lastTypeUsageReport:GoTypeUsageLedgerSnapshot = GoTypeUsageLedger.emptySnapshot();
 	var lastSurfaceContractReport:GoSurfaceContractRegistrySnapshot = GoSurfaceContractRegistry.emptySnapshot();
+	var profilePhasesEnabled:Bool = false;
+	var profileStartStamp:Float = 0.0;
+	var profileStartDurationMs:Float = 0.0;
+	var profileCollectStartStamp:Float = 0.0;
+	var profileCollectDurationMs:Float = 0.0;
+	var profileAnalyzeDurationMs:Float = 0.0;
+	var profileCompileDurationMs:Float = 0.0;
+	var profileEmitDurationMs:Float = 0.0;
+	var profileCommitDurationMs:Float = 0.0;
 
 	public function new() {
 		super();
@@ -299,6 +308,15 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	}
 
 	override public function onCompileStart():Void {
+		profilePhasesEnabled = Context.defined(GoCompilerDefine.DefineProfilePhases);
+		profileStartStamp = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
+		profileStartDurationMs = 0.0;
+		profileCollectStartStamp = 0.0;
+		profileCollectDurationMs = 0.0;
+		profileAnalyzeDurationMs = 0.0;
+		profileCompileDurationMs = 0.0;
+		profileEmitDurationMs = 0.0;
+		profileCommitDurationMs = 0.0;
 		compilationContext = null;
 		selectedClasses = [];
 		selectedEnums = [];
@@ -336,9 +354,18 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 				output.setOutputDir(project.moduleRoot);
 		}
 		buildContext = resolvedBuildContext;
+		if (profilePhasesEnabled) {
+			final now = haxe.Timer.stamp();
+			profileStartDurationMs = (now - profileStartStamp) * 1000.0;
+			profileCollectStartStamp = now;
+		}
 	}
 
 	override public function onCompileEnd():Void {
+		final analyzeStart = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
+		if (profilePhasesEnabled && profileCollectStartStamp > 0.0) {
+			profileCollectDurationMs = (analyzeStart - profileCollectStartStamp) * 1000.0;
+		}
 		var resolvedBuildContext = effectiveBuildContext();
 		var boundarySnapshot = GoNativeBoundaryAnalyzer.collect(allModules);
 		resolvedBuildContext = resolvedBuildContext.withNativeBoundaryModules(boundarySnapshot.modules);
@@ -353,12 +380,19 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 		lastSurfaceContractReport = surfaceContractSnapshot;
 		var compiler = new GoCompiler(context, resolveSelectedMainIdentity(), outputIdentity);
 		retainSuppliedPortableFacadeEnums();
+		final compileStart = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
+		if (profilePhasesEnabled) {
+			profileAnalyzeDurationMs = (compileStart - analyzeStart) * 1000.0;
+		}
 		if (selectedClasses.length == 0 && selectedEnums.length == 0) {
 			generatedFiles = compiler.compileModule(allModules);
 		} else {
 			generatedFiles = compiler.compileSelectedTypes(selectedClasses, selectedEnums);
 		}
 		lastTypeUsageReport = typeUsageLedger.snapshot(context.inferredHxrtFeatureReasons, context.runtimeImportPath);
+		if (profilePhasesEnabled) {
+			profileCompileDurationMs = (haxe.Timer.stamp() - compileStart) * 1000.0;
+		}
 	}
 
 	function resolveOutputIdentity(buildContext:GoBuildContext):GoOutputIdentity {
@@ -497,6 +531,7 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 		try {
 			switch (projectMode) {
 				case Standalone:
+					final emitStart = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
 					final boundary = new GoGeneratedOutputBoundary(configuredRoot);
 					boundary.validateManagedFileMetadata();
 					for (path in extraFiles.keys()) {
@@ -504,7 +539,11 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 					}
 					outputBoundary = boundary;
 					super.generateFiles();
+					if (profilePhasesEnabled) {
+						profileEmitDurationMs = (haxe.Timer.stamp() - emitStart) * 1000.0;
+					}
 				case ExistingModule(project):
+					final emitStart = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
 					moduleFileGuard = new GoModuleFileGuard(project.moduleRoot);
 					final boundary = new GoGeneratedOutputBoundary(configuredRoot, ["go.mod", "go.sum"]);
 					outputBoundary = boundary;
@@ -513,10 +552,22 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 					generateFilesManually();
 					collectExistingModuleExtraFiles(plan);
 					existingModuleOutputPlan = null;
+					final commitStart = profilePhasesEnabled ? haxe.Timer.stamp() : 0.0;
+					if (profilePhasesEnabled) {
+						profileEmitDurationMs = (commitStart - emitStart) * 1000.0;
+					}
 					new GoExistingModuleOutputTransaction(project, boundary, contentDigests).commit(plan);
+					if (profilePhasesEnabled) {
+						profileCommitDurationMs = (haxe.Timer.stamp() - commitStart) * 1000.0;
+					}
 			}
 			if (moduleFileGuard != null) {
 				moduleFileGuard.verify();
+			}
+			if (profilePhasesEnabled) {
+				final totalMs = (haxe.Timer.stamp() - profileStartStamp) * 1000.0;
+				Sys.stderr()
+					.writeString('[reflaxe.go:profile] start=${formatProfileMs(profileStartDurationMs)}ms collect=${formatProfileMs(profileCollectDurationMs)}ms analyze=${formatProfileMs(profileAnalyzeDurationMs)}ms compile=${formatProfileMs(profileCompileDurationMs)}ms emit=${formatProfileMs(profileEmitDurationMs)}ms commit=${formatProfileMs(profileCommitDurationMs)}ms total=${formatProfileMs(totalMs)}ms files=${generatedFiles.length}\n');
 			}
 		} catch (error:GoOutputPathError) {
 			if (moduleFileGuard != null) {
@@ -531,6 +582,11 @@ class GoReflaxeCompiler extends GenericCompiler<GoReflaxeStagedOutput, GoReflaxe
 	}
 
 	/** Preserve Reflaxe's priority ordering while adding macro extra files to one plan. */
+	static function formatProfileMs(ms:Float):String {
+		final rounded = Math.round(ms * 10.0) / 10.0;
+		return Std.string(rounded);
+	}
+
 	function collectExistingModuleExtraFiles(plan:GoExistingModuleOutputPlan):Void {
 		for (path in extraFiles.keys()) {
 			final content = extraFiles.get(path);
