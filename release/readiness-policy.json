@@ -52,19 +52,19 @@
       "4.3.7"
     ],
     "go": [
-      "1.26.11",
-      "1.27.4"
+      "1.26.12",
+      "1.27.5"
     ],
     "node": [
       "24"
     ]
   },
   "requiredSecurityGates": [
-    "dependency-audit:go1.26.11",
-    "dependency-audit:go1.27.4",
+    "dependency-audit:go1.26.12",
+    "dependency-audit:go1.27.5",
     "gitleaks",
-    "go-tooling:go1.26.11",
-    "go-tooling:go1.27.4"
+    "go-tooling:go1.26.12",
+    "go-tooling:go1.27.5"
   ],
   "requiredArtifactRoles": [
     "checksum",

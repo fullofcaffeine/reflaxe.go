@@ -53,8 +53,8 @@
     },
     "go": {
       "resolved": [
-        "1.26.11",
-        "1.27.4"
+        "1.26.12",
+        "1.27.5"
       ]
     },
     "node": {
@@ -67,12 +67,12 @@
     "reachableVulnerabilities": [],
     "gates": [
       {
-        "id": "dependency-audit:go1.26.11",
+        "id": "dependency-audit:go1.26.12",
         "result": "pass",
         "testedSha": "1111111111111111111111111111111111111111"
       },
       {
-        "id": "dependency-audit:go1.27.4",
+        "id": "dependency-audit:go1.27.5",
         "result": "pass",
         "testedSha": "1111111111111111111111111111111111111111"
       },
@@ -82,12 +82,12 @@
         "testedSha": "1111111111111111111111111111111111111111"
       },
       {
-        "id": "go-tooling:go1.26.11",
+        "id": "go-tooling:go1.26.12",
         "result": "pass",
         "testedSha": "1111111111111111111111111111111111111111"
       },
       {
-        "id": "go-tooling:go1.27.4",
+        "id": "go-tooling:go1.27.5",
         "result": "pass",
         "testedSha": "1111111111111111111111111111111111111111"
       }

@@ -38,7 +38,7 @@ does not establish production or security support.
 | --- | --- | --- | --- | --- |
 | Haxe compiler | `4.3.7` | `4.3.7` | `4.3.7` | Exact current stable Haxe compiler used by the target and semantic baselines. |
 | Generated Go language floor | `1.22` | n/a | n/a | Language and module semantics permitted in generated `go.mod`; not a patched build-toolchain claim. |
-| Go build and test toolchain | `1.26.11` and `1.27.4` | `1.27.4` | `1.26.11`, `1.27.4` | Exact approved patches from the two current upstream-supported Go release lines. |
+| Go build and test toolchain | `1.26.12` and `1.27.5` | `1.27.5` | `1.26.12`, `1.27.5` | Exact approved patches from the two current upstream-supported Go release lines. |
 | Node repository tooling | latest patch of `24` | latest patch of `24` | `24` | Maintenance LTS line for npm and release tooling. |
 | npm lock and CI executor | exact `packageManager` value | exact `packageManager` value | `npm@11.16.0` | One reviewed npm version generates and consumes the lock; `package.json` owns the exact value. |
 
@@ -83,6 +83,15 @@ The 2026-11-11 refresh moves CI to Go 1.26.11 and 1.27.4. Both patches fix
 caused by a header race. The dependency audit detected this reachable
 standard-library issue on both prior pins. The generated language floor stays
 at Go 1.22.
+
+The 2026-12-23 refresh moves CI to Go 1.26.12 and 1.27.5. Both patches fix
+reachable `net/http` issues
+([GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052),
+[GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051), and
+[GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049)), and Go 1.27.5 also fixes
+[GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038) in `encoding/json`. The
+fail-closed dependency audit detected these reachable standard-library issues
+on the prior pins. The generated language floor stays at Go 1.22.
 
 Setting `check-latest: true` on a wildcard was considered and rejected for
 release evidence. It would avoid preferring an older matching cache entry, but

@@ -7,7 +7,7 @@
     "compatibility_source": "docs/compatibility-support-source.json",
     "compatibility_source_sha256": "350bb0ce49a3f9a347399a5a7843e3bcd0f9d7031e6e4122e112ec256bc31a50",
     "toolchain_policy": "docs/toolchain-policy.json",
-    "toolchain_policy_sha256": "f17f048f2cce333b97a12a0b6e3824532d4514c14ed8e35dbadbdd3081f1d4a8",
+    "toolchain_policy_sha256": "3e22705a5dafe88822df18459d7c64eea1b226f54af44bb920bbf9bc1741f2ae",
     "portable_stdlib_inventory": "test/portable_stdlib_inventory.json",
     "portable_stdlib_inventory_sha256": "ec214c2b34ec77863ca2a8cc655602ec35ab3de364cf5ad7c7eb464243b5b855"
   },
@@ -49,7 +49,7 @@
   },
   "toolchains": {
     "schema_version": 2,
-    "effective_date": "2026-11-11",
+    "effective_date": "2026-12-23",
     "haxe": {
       "supported_versions": [
         "4.3.7"
@@ -66,10 +66,10 @@
         "1.27"
       ],
       "recommended_build_line": "1.27",
-      "recommended_build_version": "1.27.4",
+      "recommended_build_version": "1.27.5",
       "ci_versions": [
-        "1.26.11",
-        "1.27.4"
+        "1.26.12",
+        "1.27.5"
       ],
       "patch_policy": "exact latest available patch pins, refreshed deliberately from the official Go release history",
       "source": "https://go.dev/doc/devel/release"
